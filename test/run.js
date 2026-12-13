@@ -1540,6 +1540,31 @@ resetState();
 removeSet(0,0,3);
 eq(extraFor(0,0),0,"removing with no extras leaves the count at zero");
 
+section("Session cards — short rx, Cues, folded blocks");
+var RS=function(rx){ var o=rxSplit(rx); return o.short+" | "+o.rest.join(" / "); };
+eq(RS("4 × 4–5 @ RPE 8 · 1–2 ramp sets, not logged · then all working sets at one weight · barbell"),"4 × 4–5 · RPE 8 | 1–2 ramp sets, not logged / then all working sets at one weight / barbell","main lift: sets × reps · RPE, the rest to Cues");
+eq(RS("3 × 10–12/leg · DB in each hand, arms straight · right → left → rest"),"3 × 10–12/leg | DB in each hand, arms straight / right → left → rest","accessory");
+eq(RS("2 × 15 · light, first in session"),"2 × 15 | light, first in session","activation");
+eq(RS("3–4 × 8/side @ RPE 6–7, pain-free only"),"3–4 × 8/side · RPE 6–7 | pain-free only","older rx: RPE kept, the comma's tail to Cues");
+eq(RS("1 × 30 s each — center / left / right"),"1 × 30 s each | center / left / right","a dash tail to Cues");
+eq(RS("18–20 min · conversational · log minutes when done")," | ","no count up front: no short form (the rx stays on show)");
+eq(RS("")," | ","no rx");
+resetState(); DAY="meso03Mon";
+var CB={blocks:[{letter:"A",t:"Activation",mins:4,bells:2,ex:[{key:"Prone Y-Raises",n:"Prone Y-Raises",rx:"2 × 15 · light, first in session",sets:2,note:"Standing note"}]}]};
+var ch=blockHtml(CB,0);
+ok(ch.indexOf('<div class="ex-short">2 × 15</div>')>0,"card: short rx on line 1");
+ok(ch.indexOf('<div class="ex-cues"><div>light, first in session</div><div><span class="ex-note">Standing note</span></div></div>')>0,"...cues and the standing note behind Cues");
+ok(ch.indexOf("toggleCues(0,0)")>0&&ch.indexOf("openFocus(0,0,'note')")>0&&ch.indexOf("openFocus(0,0,true)")>0,"...one row: + Set, Cues, Note, Pain");
+ok(ch.indexOf('<span>A · Activation · <b>Prone Y-Raises</b> 2 × 15 done</span>')>0,"...and the folded line, ready for when every set is logged");
+ok(ch.indexOf('<div class="bells">2 × 1:30</div>')>0,"block header: rounds × duration");
+extraSets[setKey(0,0)]=0; painEvents={}; DOM.r_0_0_0={id:"r_0_0_0",value:"15"}; DOM.r_0_0_1={id:"r_0_0_1",value:""};
+eq(blockComplete(CB.blocks[0],0),false,"block not complete with a set to go");
+DOM.r_0_0_1.value="15"; eq(blockComplete(CB.blocks[0],0),true,"...complete once every set has reps");
+DOM.r_0_0_1.value=""; painEvents[setKey(0,0)]=[{set:1,kind:"ache",resolved:false}];
+eq(blockComplete(CB.blocks[0],0),true,"...or the exercise was stopped for pain");
+eq(blockComplete({ex:[{n:"Bike",sets:0}]},0),false,"a block with no set rows never folds");
+delete DOM.r_0_0_0; delete DOM.r_0_0_1; resetState();
+
 section("Extra sets — the rendered controls");
 resetState();
 var BLK={blocks:[{letter:"A",t:"Main",mins:12,bells:4,
@@ -1690,7 +1715,14 @@ onDate(2026,11,10,function(){ /* week 4, Volume: main 5 × 6–8, accessories 3 
   var RPB={blocks:[{letter:"B",t:"Hinge",mins:12,bells:5,ex:[exOf("meso03Mon","Rack Pull")]}]}, rh=blockHtml(RPB,0);
   ok(/placeholder="195" id="w_0_0_0"/.test(rh),"rendered: set 1 hints 195");
   ok(/placeholder="wt" id="w_0_0_1"/.test(rh),"...sets 2+ wait for set 1, as before");
-  ok(rh.indexOf('id="w_0_0_0"')<rh.indexOf('<div class="why">↑ all sets hit 8 last time</div>')&&rh.indexOf('<div class="why">')<rh.indexOf('id="pl_0_0"'),"...the reason under set 1, above the plate line");
+  ok(rh.indexOf('id="w_0_0_0"')<rh.indexOf('<div class="why">↑ all sets hit 8 last time</div>')&&rh.indexOf('id="pl_0_0"')<rh.indexOf('id="w_0_0_0"'),"...the reason under set 1; the plate line is up in line 2");
+  ok(rh.indexOf('<div class="ex-l2"><span class="up">↑ try 195</span><span class="plates" id="pl_0_0"></span></div>')>0,"line 2: the step in green, then set 1's plates");
+  var L2=function(ex,last,step){ return exLine2Html(ex,0,0,last,step).replace(/<[^>]+>/g,"|").replace(/\|+/g,"|"); };
+  eq(L2({key:"Rack Pull",rx:"5 × 6–8",plates:true},[{w:"185",r:"8"},{w:"185",r:"7"}],{w:195,why:"↑ all sets hit 8 last time"}),"|Last 185 × 8|↑ try 195|","line 2: Last time's top set, then ↑ try");
+  eq(L2({key:"Bulgarian SS",rx:"3 × 10–12/leg · right → left → rest"},[{w:"25",r:"12"}],{w:25,why:"hold: symptom logged last time"}),"|Last 25 × 12|hold|R → L|","...hold, and R → L on single-side work");
+  eq(L2({key:"Suitcase Carry",rx:"2 × 40 yd/side",rUnit:"yd"},[{w:"45",r:"40"}],null),"|Last 45 × 40 yd|","...the second box's unit");
+  eq(L2({key:"Backward Walking Lunges",rx:"3 × 8/leg"},[{w:"",r:"8"}],null),"|Last 8 reps|","...bodyweight: reps only");
+  eq(L2({key:"Pallof",rx:"3 × 8"},null,null),"|","...nothing last time: an empty line");
   ok(!/value="\d/.test(rh),"...and no box is given a value");
   LOGS=[LG("Rack Pull",VOL,x(5,185,8),{symptoms:SYM(true)})]; rh=blockHtml(RPB,0);
   ok(/placeholder="185" id="w_0_0_0"/.test(rh)&&rh.indexOf('<div class="why">hold: symptom logged last time</div>')>0,"pain-flagged: holds at 185, and says why");
@@ -1771,7 +1803,7 @@ var PBB={blocks:[{letter:"B",t:"Hinge",mins:12,bells:3,ex:[{key:"Rack Pull",n:"R
 var pbh=blockHtml(PBB,0);
 eq((pbh.match(/class="plates"/g)||[]).length,3,"a plate line under each of the plate lift's sets");
 ok(pbh.indexOf('id="rp_0_0"')<pbh.indexOf('id="w_0_0_0"'),"...the ramps above set 1");
-ok(pbh.indexOf('id="w_0_0_0"')<pbh.indexOf('id="pl_0_0"')&&pbh.indexOf('id="pl_0_0"')<pbh.indexOf('id="w_0_0_1"'),"...set 1's line between set 1 and set 2");
+ok(pbh.indexOf('id="pl_0_0"')<pbh.indexOf('id="w_0_0_0"')&&pbh.indexOf('id="w_0_0_1"')<pbh.indexOf('id="pl_0_0_1"'),"...set 1's line up in line 2, each later set's under its own row");
 ok(pbh.indexOf('id="pl_0_1')<0&&pbh.indexOf('id="rp_0_1"')<0,"...and none on a lift that isn't plate-loaded");
 /* Live: follows set 1's typed weight, else its hint; nothing written to any input. */
 DOM.w_0_0_0={id:"w_0_0_0",value:"",placeholder:"185"}; DOM.w_0_0_1={id:"w_0_0_1",value:"",placeholder:"wt"};
@@ -2093,7 +2125,7 @@ onDate(2027,1,3,function(){ pvReset(); eq(JSON.stringify(previewRange()),'{"min"
 ok(SRC.indexOf('if(viewWeeks){ backToThisWeek(); toast("Back to this week — WHOOP is tracking"); }')>=0,"WHOOP accruing during a preview drops back to this week");
 ok(SRC.indexOf("flushDraft(); viewWeeks=0; }")>=0,"leaving the Session tab ends a preview");
 ok(SRC.indexOf("if(viewWeeks) return \"\"; /* RPE, strain, notes and Finish")>=0,"preview: no RPE/strain/notes/Finish card");
-ok(SRC.indexOf("if(!viewWeeks){\n    h+=staleDraftBannerHtml();")>=0,"preview: no draft banner or HEP panel");
+ok(SRC.indexOf("if(!viewWeeks) h+=staleDraftBannerHtml();")>=0&&SRC.indexOf("if(!viewWeeks) h+=hepPanelHtml();")>=0&&SRC.indexOf("const hep=!viewWeeks")>=0,"preview: no draft banner or HEP panel (lift days: no HEP button in the summary card)");
 /* Six: lift days, Tue/Thu Zone 2, Meso 03's Tuesday stations, Sat with and without blocks, Sun. */
 eq((SRC.match(/restoreSessionDraft\(\);[^\n]*lockPreviewForm\(m\);/g)||[]).length,6,"every Session render path locks the preview form");
 ok(SRC.indexOf("blockTag(blockFor(planDate()))")>=0,"the title shows the previewed week");

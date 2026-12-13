@@ -36,13 +36,17 @@ button,input,select,textarea{font-family:inherit}
 /* Room for the block-timer dock and, under it, the tab bar and the iPhone home indicator. */
 body{background:var(--bg); color:var(--text); font-family:var(--body); font-size:15px; padding-bottom:calc(130px + var(--tabbar-h) + env(safe-area-inset-bottom))}
 body.nav-hidden{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
-.topbar{position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:2px solid var(--amber); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px}
-.topbar h1{font-family:var(--disp); font-weight:700; font-size:19px; letter-spacing:.04em; text-transform:uppercase}
-.clock{font-family:var(--disp); font-weight:700; font-size:26px; color:var(--amber); min-width:74px; text-align:right; font-variant-numeric:tabular-nums}
+.apphead{position:sticky; top:0; z-index:20}
+.topbar{background:var(--surface); border-bottom:2px solid var(--amber); padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px}
+.tb-l{min-width:0}
+.tb-sub{font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tb-sub:empty{display:none}
+.topbar h1{font-family:var(--disp); font-weight:700; font-size:26px; line-height:1.05; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.clock{font-family:var(--disp); font-weight:700; font-size:30px; color:var(--amber); min-width:74px; text-align:right; font-variant-numeric:tabular-nums}
 .clock.paused{color:var(--muted)}
 
 /* ===== HR / RKD band ===== */
-#hrband{position:sticky; top:52px; z-index:19; padding:8px 14px 7px; background:var(--surface); border-bottom:1px solid var(--line); transition:background-color .6s ease}
+#hrband{padding:8px 14px 7px; background:var(--surface); border-bottom:1px solid var(--line); transition:background-color .6s ease}
 #hrband.z1{background:var(--zg1)}
 #hrband.z2{background:var(--zg2)}
 #hrband.z3{background:var(--zg3)}
@@ -80,7 +84,25 @@ body.ivt-run #hrBar{height:12px; margin-top:9px}
 .wkstep span{min-width:74px; text-align:center; font-family:var(--disp); font-weight:700; letter-spacing:.04em; color:var(--text); font-size:15px}
 .wkstep span.pv{color:var(--amber)}
 .pvbar{display:flex; align-items:center; gap:10px; justify-content:space-between}
-#main.pv .savebtn,#main.pv .restbtn,#main.pv .focusbtn,#main.pv .playb,#main.pv .setbtn,#main.pv .plan-chip{display:none}
+#main.pv .savebtn,#main.pv .restbtn,#main.pv .focusbtn,#main.pv .playb,#main.pv .setbtn,#main.pv .plan-chip,#main.pv .sum-count,#main.pv .sum-bar,#main.pv .sum-med{display:none}
+/* Lift days: one summary card in place of the stack of info boxes. Its buttons open the same
+   content in place (toggleSum), one panel at a time. */
+.sumcard{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px}
+.sum-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.sum-count{font-family:var(--disp); font-weight:700; font-size:22px; letter-spacing:.02em}
+.sum-est{font-size:13px; color:var(--muted); white-space:nowrap}
+.sum-est.warn{color:var(--amber)}
+.sum-bar{height:4px; border-radius:2px; background:var(--line); margin:8px 0; overflow:hidden}
+.sum-bar span{display:block; height:100%; width:0; background:var(--amber); transition:width .3s ease}
+.sum-med{font-size:12px; color:var(--muted); margin-bottom:8px}
+.sum-med:empty{display:none}
+.sum-btns{display:flex; gap:8px; margin-top:4px}
+.sum-btn{flex:1; min-height:44px; border-radius:8px; border:1px solid var(--input); background:transparent; color:var(--text); font-size:13px; font-weight:600}
+.sum-btn[data-st=ok]{color:var(--green)} .sum-btn[data-st=warn]{color:var(--amber)} .sum-btn[data-st=bad]{color:var(--pain)}
+.sum-btn.on{border-color:var(--amber)}
+.sum-panel{display:none; margin-top:12px}
+.sum-panel.open{display:block}
+.sum-panel .notecard,.sum-panel .meta,.sum-panel .howto{margin-bottom:8px}
 select{flex:1; background:var(--card); color:var(--text); border:1px solid var(--input); border-radius:8px; padding:9px 10px; font-size:15px}
 /* Bottom tab bar. Fixed under the dock, clear of the iPhone home indicator; hidden in set mode
    and while a timer run is counting (syncNav). */
@@ -100,15 +122,36 @@ main{padding:12px 14px}
 .block{background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:14px; overflow:hidden; transition:border-color .3s}
 .block.live{background:var(--raised); border-color:var(--amber); box-shadow:0 0 0 1px var(--amber)}
 .block.finished{border-color:var(--green)}
-.block-h{display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--raised); gap:8px}
-.block-h .t{font-family:var(--disp); font-weight:700; font-size:17px; letter-spacing:.05em; text-transform:uppercase; flex:1}
-.bells{font-family:var(--disp); font-weight:700; font-size:14px; color:var(--muted); white-space:nowrap}
-.playb{width:52px; height:40px; border-radius:9px; border:none; background:var(--amber); color:var(--bg); font-size:18px; font-weight:800}
+.block-h{display:flex; align-items:center; padding:10px 12px; background:var(--raised); gap:10px}
+.bh-t{flex:1; min-width:0}
+.block-h .t{font-family:var(--disp); font-weight:700; font-size:18px; letter-spacing:.05em; text-transform:uppercase}
+.bells{font-size:13px; color:var(--muted); margin-top:1px}
+.playb{width:48px; height:48px; flex:0 0 48px; border-radius:50%; border:none; background:var(--amber); color:var(--bg); font-size:18px; font-weight:800}
+/* A block with every set logged folds to one line (syncBlockCollapse); its inputs stay in the
+   DOM, hidden, so drafts, Finish and set mode read them exactly as before. Tap to reopen. */
+.blk-sum{display:none}
+.block.collapsed{border-color:rgba(52,199,123,.45)}
+.block.collapsed .block-h,.block.collapsed .blk-body{display:none}
+.block.collapsed .blk-sum{display:flex; gap:8px; align-items:baseline; padding:12px; font-size:14px; color:var(--muted); cursor:pointer}
+.blk-sum .ck{color:var(--green); font-weight:800}
+.blk-sum b{color:var(--text); font-weight:600}
 .playb.live{background:var(--red); color:#fff}
 .playb.done{background:var(--green)}
 .ex{padding:10px 12px; border-top:1px solid var(--line)}
 .ex-name{font-weight:700; font-size:15px}
 .ex-rx{color:var(--muted); font-size:13px; margin:2px 0 8px}
+/* Exercise card: name with the short prescription in amber; a muted line with Last time, the
+   loading hint, plates or R → L; the rest of the rx behind Cues. */
+.ex-l1{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.ex-l1 .ex-name{flex:1; min-width:0}
+.ex-short{color:var(--amber); font-family:var(--disp); font-weight:600; font-size:16px; text-align:right; max-width:55%}
+.ex-l2{display:flex; flex-wrap:wrap; gap:2px 12px; font-size:13px; color:var(--muted); margin:3px 0 8px}
+.ex-l2 .up{color:var(--green); font-weight:600}
+.ex-l2 .plates{margin:0}
+.ex-cues{display:none}
+.ex.cues-open .ex-cues{display:block; font-size:13px; line-height:1.4; color:var(--muted); background:var(--surface); border-radius:8px; padding:8px 10px; margin:0 0 8px}
+.ex-cues div+div{margin-top:4px}
+.ex-cues .ex-note{margin:4px 0 0}
 .ex-note{color:var(--muted); font-size:12px; font-style:italic; margin:-4px 0 8px}
 .ex-name-input{font-weight:700; font-size:15px; background:var(--surface); border:1px solid var(--input); border-radius:7px; color:var(--text); padding:8px 10px; font-family:var(--body); width:100%}
 .sets{display:flex; flex-direction:column; gap:6px}
@@ -118,11 +161,13 @@ main{padding:12px 14px}
    glance, without hiding that the extra work happened. */
 .set.extra .n{color:var(--amber)}
 .set.extra input{border-color:rgba(245,166,35,.45)}
-.setctl{display:flex; align-items:center; gap:8px; margin-top:8px}
-.setbtn{padding:7px 12px; border-radius:8px; border:1px solid var(--input); background:var(--surface); color:var(--muted); font-size:13px; font-weight:700}
-.setbtn.del{color:var(--pain); border-color:rgba(224,91,91,.4)}
-.setbtn.confirm{background:var(--red); border-color:var(--red); color:#fff}
-.setx{font-size:11px; color:var(--amber); text-transform:uppercase; letter-spacing:.08em; font-weight:700}
+/* One plain row of text buttons under the sets — no boxes; Pain sits on the right. */
+.setctl{display:flex; align-items:center; gap:2px; margin:4px -8px 0}
+.setbtn,.cuebtn{min-height:44px; padding:0 8px; border:none; border-radius:8px; background:transparent; color:var(--muted); font-size:14px; font-weight:600}
+.cuebtn.on{color:var(--text)}
+.setbtn.del{color:var(--pain)}
+.setbtn.confirm{background:var(--red); color:#fff; padding:0 14px}
+.setx{padding:0 4px; font-size:11px; color:var(--amber); text-transform:uppercase; letter-spacing:.08em; font-weight:700}
 .setx.del{color:var(--pain); flex:1}
 .set.now .n{color:var(--amber)}
 .set input{width:80px; background:var(--surface); border:1px solid var(--input); border-radius:7px; color:var(--text); font-family:var(--mono); font-size:15px; padding:8px; text-align:center}
@@ -370,7 +415,7 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 .n-open.has{border-color:rgba(92,168,255,.7); color:#A9D0FF}
 .n-text{width:100%; min-height:88px; font-family:inherit; font-size:17px; line-height:1.35; padding:10px 12px; background:rgba(0,0,0,.28); color:var(--text); border:1px solid rgba(255,255,255,.3); border-radius:10px; resize:none}
 .ex-xnote{font-size:12px; color:#A9D0FF; margin-top:6px}
-.setbtn.pain{color:var(--pain); border-color:rgba(224,91,91,.45)}
+.setbtn.pain{color:var(--pain); margin-left:auto}
 /* ===== Bell flash: iPhone browsers ignore navigator.vibrate and tones drown under headphone
    music, so every cue is also a full-screen flash. Never takes a touch. ===== */
 #flash{position:fixed; inset:0; z-index:60; pointer-events:none; opacity:0}
@@ -383,8 +428,9 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 </style>
 </head>
 <body>
+<header class="apphead">
 <div class="topbar">
-  <h1 id="title">8-Week Block</h1>
+  <div class="tb-l"><div class="tb-sub" id="subtitle"></div><h1 id="title">8-Week Block</h1></div>
   <div class="clock paused" id="clock">0:00</div>
 </div>
 
@@ -398,6 +444,7 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
   </div>
   <div id="hrBar"><div id="hrBarSegs"><span></span><span></span><span></span><span></span><span></span></div><div id="hrBarFill"></div></div>
 </div>
+</header>
 
 <div class="selects">
   <select id="weekSel" onchange="stopBlock();render()"></select>
@@ -764,6 +811,8 @@ function phaseForWeek(weekNum,blockId){
 const blockText=b=>b.label+" · Wk "+b.week+(b.id.startsWith("meso")?" · "+phaseForWeek(b.week,b.id)+" Phase":"");
 const BLOCK_SHORT={pre:"PRE",legacy:"B1",meso01:"M1",meso02:"M2",meso03:"M3",open:"OFF"};
 const blockTag=b=>(BLOCK_SHORT[b.id]||b.id)+"·W"+b.week+(b.id.startsWith("meso")?"·"+phaseForWeek(b.week,b.id)[0]:"");
+/* The header's small line ("M3 · Week 9 · Performance", uppercased by CSS). */
+const blockLine=b=>(BLOCK_SHORT[b.id]||b.id)+" · Week "+b.week+(b.id.startsWith("meso")?" · "+phaseForWeek(b.week,b.id):"");
 function hrText(day,w){
   if(day==="lower"&&w===8) return "Taper: Z1–Z2 only. Save everything for Wednesday's test day.";
   return {
@@ -2267,6 +2316,7 @@ function hepPanelHtml(){
 function toggleHep(i){
   const arr=loadHep(); arr[i]=document.getElementById("hep"+i).checked; saveHep(arr);
   document.getElementById("hepStatus").innerHTML=hepRowHtml(hepCount(arr));
+  const sb=document.getElementById("sumHep"); if(sb){ const n=hepCount(arr); sb.textContent="HEP "+n+"/"+hepTargetIdx().length; sb.dataset.st=hepCls(n); }
 }
 
 /* ================= HEP DETAIL TAB (B1 Gym + Float logged, Library reference — no scoring) ================= */
@@ -2981,14 +3031,19 @@ function openFocus(bi,ei,pain){
   } else k=steps.findIndex(focusEmpty);
   const wasOpen=focusIdx!=null;
   focusIdx=k<0?0:k;
-  focusPain=pain?{stage:"kind",side:""}:null;
+  focusPain=pain===true?{stage:"kind",side:""}:null;
+  if(pain==="note"&&bi!=null) focusNoteKey=setKey(bi,ei); /* the session page's Note button */
   if(!wasOpen) keepAwake(); /* the screen sleeping between sets is the thing this mode exists to prevent */
   renderFocus();
+  if(pain==="note"){ const ta=document.getElementById("fNote"); if(ta) ta.focus(); }
 }
 function closeFocus(){
   if(focusIdx==null) return;
   focusIdx=null; focusPain=null; focusNoteKey=null; releaseAwake();
   document.getElementById("focus").hidden=true; syncNav();
+  /* Set mode writes the page's own inputs; bring the notes and the folded blocks up to date. */
+  document.querySelectorAll('[id^="xn_"]').forEach(el=>{ const p=el.id.split("_"); el.innerHTML=exNoteHtml(+p[1],+p[2]); });
+  syncBlockCollapse();
 }
 /* Moving forward skips the rest of an exercise stopped by the pain check — its remaining sets
    aren't going to happen. Moving back doesn't, so a stopped set can still be revisited. */
@@ -3481,13 +3536,14 @@ function infoBox(id,cls,label,body){
    Back. Info boxes and the Form Reference open with taps on divs, so they still work. */
 function lockPreviewForm(m){
   if(!viewWeeks) return;
-  m.querySelectorAll("input,textarea,select,button").forEach(el=>{ if(!el.classList.contains("pv-back")) el.disabled=true; });
+  m.querySelectorAll("input,textarea,select,button").forEach(el=>{ if(!el.classList.contains("pv-back")&&!el.classList.contains("pv-ok")) el.disabled=true; });
 }
 function render(){
   renderDock();
   ivtSyncChrome(); /* leaving the RKD tab has to drop the ambient wash and the enlarged readout */
   syncWeekSel(); /* before the view early-returns below — .selects is visible on every tab */
   syncWeekStepper();
+  document.getElementById("subtitle").textContent=blockLine(blockFor(planDate()));
   const w=+document.getElementById("weekSel").value, day=curDay();
   const m=document.getElementById("main");
   if(view==="history"){renderHistory(m);return;}
@@ -3495,18 +3551,20 @@ function render(){
   if(view==="hep"){renderHepTab(m);return;}
   finishedBlocks=new Set();
   const s=getSession(w,day);
-  /* Label comes from the calendar block, not weekSel — see BLOCK / WEEK IDENTITY */
-  document.getElementById("title").textContent=blockTag(blockFor(planDate()))+" · "+s.name.split(" — ")[0];
+  /* The block/week line above it comes from the calendar block, not weekSel — see BLOCK / WEEK
+     IDENTITY. The title keeps the half of the name before " — " (Saturday's cap lives there). */
+  document.getElementById("title").textContent=s.name.split(" — ")[0];
   m.classList.toggle("pv",!!viewWeeks);
   let h="";
   if(viewWeeks) h+=`<div class="meta warn pvbar"><span><b>Preview · ${blockText(blockFor(planDate()))}</b> (${previewWeekText()}) · read-only</span><button class="btn2 pv-back" onclick="backToThisWeek()">Back to this week</button></div>`;
   if(!storageOK) h+=`<div class="warnbar">Preview mode: saving is in-memory only here. Hosted on GitHub Pages (or opened locally / in Bluefy), your log persists on this device.</div>`;
-  /* Both are today's, not the previewed week's — and both can write — so a preview leaves them out. */
-  if(!viewWeeks){
-    h+=staleDraftBannerHtml(); /* above everything else — an unfinished session outranks today's plan */
-    h+=hepPanelHtml();
+  /* Both are today's, not the previewed week's — and both can write — so a preview leaves them out.
+     Lift days move the HEP panel and the Form Reference into the summary card (summaryCardHtml). */
+  if(!viewWeeks) h+=staleDraftBannerHtml(); /* above everything else — an unfinished session outranks today's plan */
+  if(s.type!=="lift"){
+    if(!viewWeeks) h+=hepPanelHtml();
+    h+=formReferenceHtml(s);
   }
-  h+=formReferenceHtml(s);
 
   /* ---- Meso 03 Tue: Zone 2 stations ---- */
   if(s.type==="stations"){
@@ -3596,12 +3654,25 @@ function render(){
 
   /* ---- Lifting days ---- */
   if(s.retest) h+=`<div class="meta warn"><b>Deload retest:</b> ${s.retest.replace(/^Retest: /,"")}</div>`;
-  if(PLAN_DAYS.includes(day)){ const est=estText(s); h+=`<div class="meta${est.over?" warn":""}"><b>Estimated time:</b> ${est.text}</div>`; }
-  h+=infoBox("ibHow","howto","How it runs",
-    `press ▶ when you reach the block's equipment. <b>Bell = start your set.</b> Rest for the remainder of the interval. Link WHOOP up top and RKD scores itself while you follow the bells.`);
-  h+=infoBox("ibHr","meta","HR target",hrText(day,w));
+  h+=summaryCardHtml(s,day,w);
+  h+=`<button class="focusbtn" onclick="openFocus()">Set mode — one set at a time</button>`;
+  s.blocks.forEach((b,bi)=>{ h+=blockHtml(s,bi);
+    if(day==="strengthFree") h+=`<div class="row2" style="margin:-6px 0 14px"><button class="btn2" onclick="addFreeformEx()">+ Add exercise</button></div>`;
+  });
+  h+=rpeNoteSaveHtml();
+  m.innerHTML=h; curRPE=0; restoreSessionDraft(); updatePlanChip(); refreshWeightHints(); lockPreviewForm(m); syncBlockCollapse();
+}
+/* Lift days' summary card: sets logged with a progress bar, the time estimate and block count,
+   and three buttons that open what used to be the stack of info boxes — HEP (today's checkboxes),
+   How it runs (with HR target, equipment and the Form Reference) and Scoring. The count is
+   painted by updatePlanChip(). */
+let sumOpen=null;
+function summaryCardHtml(s,day,w){
   const planDay=PLAN_DAYS.includes(day);
-  h+=infoBox("ibScore","meta px","Scoring", day==="strengthFree"
+  /* Plan days have the modelled estimate (estText, spelled out under How it runs); other lift
+     days show the blocks' own minutes. */
+  const est=planDay?estText(s):null, mins=planDay?estSessionMins(s):s.blocks.reduce((a,b)=>a+(b.mins||0),0);
+  const scoring=day==="strengthFree"
     ? `${MODEL_DESC[curModel()]} RKD reference only — no target/medal, nothing prescribed to grade against.`
     : planDay
     ? `${MODEL_DESC[curModel()]} RKD accrues and counts in weekly totals, but the medal is the plan: sets done ÷ sets prescribed, every exercise. A ⚠ Pain entry not marked "went away" counts that exercise as complete. A progression = top set beats Last time on load, or on reps at the same load, with no pain logged on it. `
@@ -3609,28 +3680,56 @@ function render(){
         ? `${day==="meso03Sat"?"Saturday (cap 7/10)":"Deload week"}: Gold = 100%, no progression needed · Bronze 80%+ · below that, Partial.`
         : `Gold = 100% + a progression · Silver 100% · Bronze 80%+ · below that, Partial.`)
       +`<br><br><b>Loading:</b> ${MESO03_LOADING_RULE}`
-    : `${MODEL_DESC[curModel()]} Target ${pxiSet.target} · Gold ±5%.`);
-  if(planDay) h+=`<div class="plan-chip" id="planChip"></div>`;
-  h+=infoBox("ibEq","meta eq","Equipment",EQ[day]);
-  h+=`<button class="focusbtn" onclick="openFocus()">Set mode — one set at a time</button>`;
-  s.blocks.forEach((b,bi)=>{ h+=blockHtml(s,bi);
-    if(day==="strengthFree") h+=`<div class="row2" style="margin:-6px 0 14px"><button class="btn2" onclick="addFreeformEx()">+ Add exercise</button></div>`;
-  });
-  h+=rpeNoteSaveHtml();
-  m.innerHTML=h; curRPE=0; restoreSessionDraft(); updatePlanChip(); refreshWeightHints(); lockPreviewForm(m);
+    : `${MODEL_DESC[curModel()]} Target ${pxiSet.target} · Gold ±5%.`;
+  const hep=!viewWeeks, n=hep?hepCount(loadHep()):0;
+  const btn=(k,label,extra)=>`<button class="sum-btn pv-ok${sumOpen===k?" on":""}" data-k="${k}"${extra||""} onclick="toggleSum('${k}')">${label}</button>`;
+  const panel=(k,body)=>`<div class="sum-panel${sumOpen===k?" open":""}" data-k="${k}">${body}</div>`;
+  if(sumOpen==="hep"&&!hep) sumOpen=null;
+  return `<div class="sumcard" id="sumCard">
+    <div class="sum-top"><span class="sum-count" id="sumCount"></span>
+      <span class="sum-est${est&&est.over?" warn":""}">~${mins} min · ${s.blocks.length} block${s.blocks.length===1?"":"s"}</span></div>
+    <div class="sum-bar"><span id="sumFill"></span></div>
+    <div class="sum-med" id="sumMed"></div>
+    <div class="sum-btns">${hep?btn("hep","HEP "+n+"/"+hepTargetIdx().length,` id="sumHep" data-st="${hepCls(n)}"`):""}${btn("how","How it runs")}${btn("score","Scoring")}</div>
+    ${hep?panel("hep",hepPanelHtml()):""}
+    ${panel("how",(est?`<div class="meta${est.over?" warn":""}"><b>Estimated time:</b> ${est.text}</div>`:"")+`<div class="howto"><b>How it runs:</b> press ▶ when you reach the block's equipment. <b>Bell = start your set.</b> Rest for the remainder of the interval. Link WHOOP up top and RKD scores itself while you follow the bells.</div>`
+      +`<div class="meta"><b>HR target:</b> ${hrText(day,w)}</div>`
+      +(EQ[day]?`<div class="meta eq"><b>Equipment:</b> ${EQ[day]}</div>`:"")
+      +formReferenceHtml(s))}
+    ${panel("score",`<div class="meta px"><b>Scoring:</b> ${scoring}</div>`)}
+  </div>`;
+}
+/* Opens one panel and closes the others, in place — no re-render, so nothing typed is touched. */
+function toggleSum(k){
+  sumOpen=sumOpen===k?null:k;
+  document.querySelectorAll("#sumCard .sum-btn").forEach(b=>b.classList.toggle("on",b.dataset.k===sumOpen));
+  document.querySelectorAll("#sumCard .sum-panel").forEach(p=>p.classList.toggle("open",p.dataset.k===sumOpen));
 }
 /* Meso 03's live plan count, recounted from the form on every edit. livePlan keeps the last
    count for the RKD tab, which has no session form to read. */
 let livePlan=null;
 function updatePlanChip(){
-  const el=document.getElementById("planChip"), day=curDay();
-  if(!el||!PLAN_CHIP_DAYS.includes(day)) return;
-  const thu=day==="meso03Thu", prior=thu?null:loadLogs(), entries=sessionEntries(focusSession());
+  const el=document.getElementById("planChip"), sum=document.getElementById("sumCount"), day=curDay();
+  if(!el&&!sum) return;
+  const entries=sessionEntries(focusSession());
+  if(!PLAN_CHIP_DAYS.includes(day)){
+    /* Other lift days: the same count of sets logged, with no medal or progressions. */
+    if(sum) paintSummary(planScore(entries,()=>null),null,false);
+    return;
+  }
+  const thu=day==="meso03Thu", prior=thu?null:loadLogs();
   const plan=thu?thuPlan(entries):planScore(entries,k=>lastFor(k,prior));
   const md=plan.done>0?planMedalFor(plan,thu||planCapped(day)):null;
   livePlan={day,plan,md};
-  el.textContent=planText(plan)+(md?" · "+md.t:"");
-  el.style.color=md?md.c:"var(--muted)";
+  if(el){ el.textContent=planText(plan)+(md?" · "+md.t:""); el.style.color=md?md.c:"var(--muted)"; }
+  if(sum) paintSummary(plan,md,true);
+}
+function paintSummary(plan,md,planDay){
+  document.getElementById("sumCount").textContent=plan.done+" of "+plan.total+" sets";
+  document.getElementById("sumFill").style.width=(plan.total?Math.round(plan.done/plan.total*100):0)+"%";
+  const med=document.getElementById("sumMed");
+  med.innerHTML=planDay?(plan.prog==null?"":plan.prog+" progression"+(plan.prog===1?"":"s"))
+    +(md?` · <b style="color:${md.c}">${md.t}</b>`:""):"";
 }
 /* Anything logged in Thursday's mobility rows (blocks 1+): a typed box, an added set, a symptom
    or an exercise note. Those rows are positional, so a routine swap would move it all onto
@@ -3654,18 +3753,24 @@ function setThuPick(what,val){
 }
 function blockHtml(s,bi){
   const b=s.blocks[bi], ivl=interval(b);
-  let h=`<div class="block" id="blk${bi}"><div class="block-h"><div class="t">${b.letter} · ${b.t}</div>
-    <div class="bells">${b.bells?(b.bells===1?fmt(b.mins*60)+" straight":b.bells+" × "+fmt(ivl))+" · ":""}${b.mins} min</div>
-    ${b.bells?`<button class="playb" onclick="playBlock(${bi})">▶</button>`:""}</div>`;
+  /* Folded line, shown by .collapsed once every set is logged: names with their short rx. */
+  const sum=b.ex.filter(ex=>ex.sets>0&&ex.n).map(ex=>`<b>${ex.n}</b> ${rxSplit(ex.rx).short}`).join(" + ");
+  let h=`<div class="block" id="blk${bi}"><div class="blk-sum pv-ok" onclick="reopenBlock(${bi})"><span class="ck">✓</span><span>${b.letter} · ${b.t} · ${sum} done</span></div>
+    <div class="block-h"><div class="bh-t"><div class="t">${b.letter} · ${b.t}</div>
+    <div class="bells">${b.bells?(b.bells===1?fmt(b.mins*60):b.bells+" × "+fmt(ivl)):b.mins+" min"}</div></div>
+    ${b.bells?`<button class="playb" onclick="playBlock(${bi})">▶</button>`:""}</div><div class="blk-body">`;
   b.ex.forEach((ex,ei)=>{
-    h+=`<div class="ex">`;
+    const rx=rxSplit(ex.rx), cues=rx.rest.concat(ex.note?[`<span class="ex-note">${ex.note}</span>`]:[]), k=setKey(bi,ei);
+    h+=`<div class="ex${cuesOpen.has(k)?" cues-open":""}" id="ex_${bi}_${ei}">`;
     h+=ex.editableName
       ?`<div style="display:flex;gap:8px"><input class="ex-name-input" style="flex:1" placeholder="Exercise name" value="${escAttr(ex.n)}" oninput="updateFreeformName(${ei},this.value)"><button class="btn2" style="flex:0 0 auto" onclick="removeFreeformEx(${ei})">✕</button></div>`
-      :`<div class="ex-name">${ex.n}</div>`;
-    if(ex.rx)h+=`<div class="ex-rx">${ex.rx}</div>`;
-    if(ex.note)h+=`<div class="ex-note">${ex.note}</div>`;
+      :`<div class="ex-l1"><div class="ex-name">${ex.n}</div>${rx.short?`<div class="ex-short">${rx.short}</div>`:""}</div>`;
+    /* No short form to pull out (a free-text rx): it stays on show, as before. */
+    if(!rx.short&&ex.rx) h+=`<div class="ex-rx">${ex.rx}</div>`;
     if(ex.sets>0){
       const last=lastFor(ex.key), step=loadStep(curDay(),ex);
+      h+=exLine2Html(ex,bi,ei,last,step);
+      if(cues.length) h+=`<div class="ex-cues">${cues.map(c=>`<div>${c}</div>`).join("")}</div>`;
       /* Rows past ex.sets are the ones you added — same ids, same positional scheme, so the
          draft captures them without knowing anything about extras. */
       const extra=extraFor(bi,ei), total=ex.sets+extra;
@@ -3678,7 +3783,8 @@ function blockHtml(s,bi){
           <span class="x">×</span>
           <input inputmode="numeric" placeholder="${pr||ex.rUnit||'reps'}" id="r_${bi}_${ei}_${i}" oninput="onSetInput()"></div>`;
         if(i===0&&step&&step.why) h+=`<div class="why">${step.why}</div>`;
-        if(ex.plates) h+=`<div class="plates" id="pl_${bi}_${ei}${i?"_"+i:""}"></div>`; /* filled by refreshWeightHints() */
+        /* Set 1's plate line sits in line 2 (exLine2Html); later sets get their own when they differ. */
+        if(ex.plates&&i) h+=`<div class="plates" id="pl_${bi}_${ei}_${i}"></div>`; /* filled by refreshWeightHints() */
       }
       h+=`</div>`;
       h+=`<div class="setctl">`;
@@ -3690,14 +3796,75 @@ function blockHtml(s,bi){
       } else {
         h+=`<button class="setbtn" onclick="addSet(${bi},${ei})">+ Set</button>`;
         if(extra) h+=`<button class="setbtn del" onclick="armRemoveSet(${bi},${ei})">− Set</button><span class="setx">+${extra} over ${ex.sets}</span>`;
+        if(cues.length) h+=`<button class="cuebtn pv-ok${cuesOpen.has(k)?" on":""}" onclick="toggleCues(${bi},${ei})">Cues</button>`;
+        h+=`<button class="setbtn" onclick="openFocus(${bi},${ei},'note')">Note</button>`;
         h+=`<button class="setbtn pain" onclick="openFocus(${bi},${ei},true)">⚠ Pain</button>`;
       }
       h+=`</div>`;
       h+=`<div id="pain_${bi}_${ei}">${painLinesHtml(bi,ei)}</div>`;
-    }
+      h+=`<div class="ex-xnote" id="xn_${bi}_${ei}">${exNoteHtml(bi,ei)}</div>`;
+    } else if(cues.length) h+=`<div class="ex-rx">${cues.join(" · ")}</div>`; /* no sets, so no Cues button: show it */
     h+=`</div>`;
   });
-  return h+`</div>`;
+  return h+`</div></div>`;
+}
+/* The short prescription for line 1 — sets × reps, and RPE — and the rest of the rx for Cues.
+   Only an rx that opens with a count ("4 × 4–5 @ RPE 8 · …") has a short form; anything else
+   returns no short form and stays on show as written. */
+function rxSplit(rx){
+  if(!rx) return {short:"",rest:[]};
+  const parts=String(rx).split(" · ");
+  let first=parts[0], rest=parts.slice(1);
+  const cut=(sep)=>{ const i=first.indexOf(sep); if(i>0){ rest.unshift(first.slice(i+sep.length)); first=first.slice(0,i); } };
+  cut(" — "); cut(", ");
+  if(!/^\d+(?:–\d+)?\s*×/.test(first)) return {short:"",rest:[]};
+  return {short:first.replace(/\s*@\s*/," · "), rest};
+}
+/* Line 2: last time's top set, the loading hint (green), set 1's plate line (filled live by
+   refreshWeightHints) and R → L on single-side work. */
+function exLine2Html(ex,bi,ei,last,step){
+  const t=topSet(last), u=ex.rUnit||"";
+  const items=[];
+  if(t) items.push("Last "+(t.w?t.w+" × "+t.r+(u?" "+u:""):t.r+" "+(u||"reps")));
+  if(step&&step.why) items.push(`<span class="up">${step.why.charAt(0)==="↑"?"↑ try "+step.w:"hold"}</span>`);
+  if(ex.plates) items.push(`<span class="plates" id="pl_${bi}_${ei}"></span>`);
+  if(/right → left/.test(ex.rx||"")) items.push("R → L");
+  return `<div class="ex-l2">${items.map(x=>x.charAt(0)==="<"?x:`<span>${x}</span>`).join("")}</div>`;
+}
+const exNoteHtml=(bi,ei)=>{ const n=exNoteFor(bi,ei).trim(); return n?"✎ "+escAttr(n):""; };
+/* Cues open per exercise, by position like the other per-exercise state; kept across re-renders. */
+let cuesOpen=new Set();
+function toggleCues(bi,ei){
+  const k=setKey(bi,ei), el=document.getElementById("ex_"+bi+"_"+ei);
+  if(cuesOpen.has(k)) cuesOpen.delete(k); else cuesOpen.add(k);
+  if(el){ el.classList.toggle("cues-open",cuesOpen.has(k)); const b=el.querySelector(".cuebtn"); if(b) b.classList.toggle("on",cuesOpen.has(k)); }
+}
+/* A block folds once every set row in it has reps (an exercise stopped by an unresolved pain
+   entry counts as done, as in the plan score), and not while you're typing in it, while its
+   timer runs, or after you've tapped it open. Blocks with no set rows never fold. */
+let blocksReopened=new Set();
+function blockComplete(b,bi){
+  const ex=b.ex.filter(e=>e.sets>0); if(!ex.length) return false;
+  return b.ex.every((e,ei)=>{
+    if(!(e.sets>0)) return true;
+    if(painFor(bi,ei).some(x=>x.resolved!==true)) return true;
+    for(let i=0;i<e.sets+extraFor(bi,ei);i++){ const r=document.getElementById("r_"+bi+"_"+ei+"_"+i); if(!r||!(parseFloat(r.value)>0)) return false; }
+    return true;
+  });
+}
+function syncBlockCollapse(){
+  if(view!=="session"||viewWeeks) return;
+  const day=curDay();
+  focusSession().blocks.forEach((b,bi)=>{
+    const el=document.getElementById("blk"+bi); if(!el) return;
+    const k=day+"|"+bi, done=blockComplete(b,bi);
+    if(!done) blocksReopened.delete(k);
+    el.classList.toggle("collapsed",done&&!blocksReopened.has(k)&&!el.contains(document.activeElement)&&!(run&&run.bi===bi));
+  });
+}
+function reopenBlock(bi){
+  blocksReopened.add(curDay()+"|"+bi);
+  const el=document.getElementById("blk"+bi); if(el) el.classList.remove("collapsed");
 }
 /* ---- Extra sets ---- */
 /* Two-tap removal, same convention as the draft banner's armDiscard and the timer presets:
@@ -4494,6 +4661,8 @@ function confirmPastedWorkout(){
 }
 
 /* ================= INIT ================= */
+/* Fold a finished block once focus has left it — never while you're still typing in it. */
+document.getElementById("main").addEventListener("focusout",()=>setTimeout(syncBlockCollapse,0));
 const ws=document.getElementById("weekSel");
 /* Labelled "Block 1 · Wk N" — these are the OLD 8-week program's weeks, not the current
    block's. Reuses LEGACY_START so the date isn't defined in two places. The clamp to 8 is
