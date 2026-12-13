@@ -1,12 +1,15 @@
 # RKD Mesocycle 03
 
-**Dates:** Mon 10/19 – Sun 12/13 (8 weeks)
+**Dates:** Mon 10/19 – Sun 12/27 (10 weeks; planned as 8 weeks to 12/13, extended 2026-12-13)
+**Next:** Meso 04 starts Mon 12/28.
 **Follows:** Mesocycle 02 (9/7–10/18), which ran Baseline ×2 then Volume ×4 for muscle gain.
 **Basis:** Same Mon/Wed/Fri split structure as Meso 02, plus a scored Saturday. Goblet Squat and Floor Push-Ups are not in this block. The Wednesday squat slot is a straight-bar **Back Squat** (renamed from "Safety Bar Squat" 2026-11-25 — there's no safety bar; it was always a straight-bar back squat). It still logs under the `Safety Bar Squat` key so Last time, the loading rule and past logs link up.
 
 ## Design Logic
 
-**Phases.** Eight weeks: Baseline ×2, Volume ×3, Performance ×2, then one Deload week. It's the first block with a Performance phase actually in use (Meso 02's plan dropped it) and the first with a Deload.
+**Phases.** Ten weeks: Baseline ×2, Volume ×3, Performance ×2, Deload, then one more Performance week and a second Deload. It's the first block with a Performance phase actually in use (Meso 02's plan dropped it) and the first with a Deload.
+
+**Extension (2026-12-13).** The block was planned as eight weeks ending with the week 8 Deload (12/7–12/13), which ran and was logged as planned; those sessions are unchanged. Two weeks were added after it: **week 9 (12/14–12/20) is Performance and repeats week 7's templates** — the same rx on every day, week 7's Tuesday stations and Thursday routine A — and **week 10 (12/21–12/27) is the Deload and repeats week 8's** — Deload rx and retest, the 3-station Tuesday with the Deload medal tiers, Thursday routine B. In the app, `PHASE_PLAN` carries the two extra weeks and `meso03TplWeek()` maps 9 → 7 and 10 → 8 for the week-keyed programming (Tuesday stations, Thursday rotation).
 
 **Main lifts vs accessories.** One lift per training day follows the main-lift progression: Rack Pull (Mon), Back Squat (Wed), Romanian Deadlift (Fri). Everything else follows the accessory progression, except the activation slots and the carry/grip work, which stay fixed.
 
@@ -36,8 +39,8 @@
 |---|---|---|---|
 | 1–2 | Baseline | 4×6 @ RPE 6–7 | 3×8–10 |
 | 3–5 | Volume | 5×6–8 @ RPE 7–8 | 3×10–12 |
-| 6–7 | Performance | 4×4–5 @ RPE 8 | 3×8, heavier |
-| 8 | Deload | 3×5 @ RPE 6 | 2×8 |
+| 6–7, 9 | Performance | 4×4–5 @ RPE 8 | 3×8, heavier |
+| 8, 10 | Deload | 3×5 @ RPE 6 | 2×8 |
 
 **Main lifts:** 1–2 ramp sets, not logged, then all working sets at one weight. Ramp sets are never set rows in the app, so they don't count toward the plan score.
 
@@ -69,7 +72,7 @@ Sled Push had no weight target: 0.8 mph is a speed, not a load.
 
 **Single-arm lifts** (Chest Press, Rope Triceps Pressdown, Neutral-Grip Row): optional extra set, right arm only. Log it with + Set; it doesn't change the prescribed sets or the plan score.
 
-**Week 8 retest (Mon/Wed/Fri):** repeat Baseline loads for carries and single-arm lifts; log both sides. The pinch hold retests in the HEP, where it's now logged. The app shows this as a banner on those days and tags each affected exercise with "retest". Results go in the plan's Right-Side Tracker tab.
+**Deload-week retest (weeks 8 and 10, Mon/Wed/Fri):** repeat Baseline loads for carries and single-arm lifts; log both sides. The pinch hold retests in the HEP, where it's now logged. The app shows this as a banner on those days and tags each affected exercise with "retest". Results go in the plan's Right-Side Tracker tab.
 
 ---
 
@@ -171,14 +174,16 @@ Fixed sets all block; the Deload week takes 2 sets of everything (Sled Push 2 ro
 | 6 | Assault bike (legs drive, hands light) | Skater lunge | Squat with overhead reach (bodyweight, arms straight) | Box step-ups | Pallof walkout |
 | 7 | Incline walk 10–12% | Split-squat pulses | Bodyweight good morning | Low line hops | Light farmer carry |
 | 8 Deload | Upright bike | Reverse lunge | — | — | Dead bug |
+| 9 | *(week 7's card)* | | | | |
+| 10 Deload | *(week 8's card)* | | | | |
 
 Each station carries a hotel swap for travel (e.g. stair climber → incline walk, bike or elliptical). *The hotel swaps are drafted, not clinician-reviewed.*
 
 **Thursday — Zone 2 + Mobility (since 2026-11-25):** this block's Thursday is its own template (`meso03Thu`); the shared `thu` (straight Zone 2, medal on % of session time in Z2) stays as-is for history and outside the window, and every Thursday already logged keeps its medal.
 
-- **Rule:** "Check WHOOP recovery first: green → Zone 2, 18–20 min · yellow/red → easy 15-min walk instead. Mobility either way. If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6–8)."
+- **Rule:** "Check WHOOP recovery first: green → Zone 2, 18–20 min · yellow/red → easy 15-min walk instead. Mobility either way. If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6, 7 and 9)."
 - **Cardio half (picked on the day):** green = 18–20 min Zone 2 (bike, treadmill, incline walk or easy jog; no rower/SkiErg) with the live zone card: 15–20 min Z2, ≤5 min Z3, zero Z4/Z5. Yellow/red = 15-min easy walk, no zone target. Either is one row, minutes logged in the second box.
-- **Mobility half:** set rows like a lift day — reps or seconds in the second box, weight blank. Rotates by block week: **A** weeks 1, 4, 7 · **B** weeks 2, 5, 8 · **C** weeks 3, 6. Swappable on the day until something is logged in the routine. **Every routine:** "Keep weight off the elbows; if pinky/ring finger tingles, shorten the range." No hand-loaded positions.
+- **Mobility half:** set rows like a lift day — reps or seconds in the second box, weight blank. Rotates by block week: **A** weeks 1, 4, 7, 9 · **B** weeks 2, 5, 8, 10 · **C** weeks 3, 6 (weeks 9–10 repeat 7–8). Swappable on the day until something is logged in the routine. **Every routine:** "Keep weight off the elbows; if pinky/ring finger tingles, shorten the range." No hand-loaded positions.
 - **Medal:** plan completion across both halves — sets done ÷ sets prescribed, a pain entry not marked "went away" counts that movement complete. Gold = 100% · Bronze = 80%+ · below that, Partial (no Silver, no progression counted, as on Saturday). RKD still accrues on the strength curve and counts in weekly totals. "Log full rest day" stays.
 
 | Routine | Movement | Rx | Cue |
@@ -207,7 +212,7 @@ Each station carries a hotel swap for travel (e.g. stair climber → incline wal
 
 **Sunday:** CS4, active recovery. Never scored.
 
-**Lift-day medal (Mon/Wed/Fri/Sat):** plan completion, not heart rate. RKD still accrues on the strength curve and counts in weekly totals, but the medal is sets done ÷ sets prescribed across every exercise, activation and the right-side slots included. A pain entry not marked "went away" counts that exercise as complete. A progression is a top set that beats Last time on load, or on reps at the same load, with no pain logged on it. Gold = 100% + a progression · Silver = 100% · Bronze = 80%+ · below that, Partial. Saturday (cap 7/10) and the week 8 Deload take Gold at 100% with no progression needed.
+**Lift-day medal (Mon/Wed/Fri/Sat):** plan completion, not heart rate. RKD still accrues on the strength curve and counts in weekly totals, but the medal is sets done ÷ sets prescribed across every exercise, activation and the right-side slots included. A pain entry not marked "went away" counts that exercise as complete. A progression is a top set that beats Last time on load, or on reps at the same load, with no pain logged on it. Gold = 100% + a progression · Silver = 100% · Bronze = 80%+ · below that, Partial. Saturday (cap 7/10) and the Deload weeks (8 and 10) take Gold at 100% with no progression needed.
 
 ---
 

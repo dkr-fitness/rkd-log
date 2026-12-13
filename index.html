@@ -387,7 +387,7 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
        top — so the list opens on one complete Mon–Sun week for the block you're training, with
        the other blocks' lifting days below. Each block group carries its date range. -->
   <select id="daySel" onchange="onDayChange()">
-    <optgroup id="ogMeso03" label="Mesocycle 03 · 10/19–12/13">
+    <optgroup id="ogMeso03" label="Mesocycle 03 · 10/19–12/27">
       <option value="meso03Mon">Mon · Hinge Lead</option>
       <option value="meso03Tue">Tue · Z2 Stations</option>
       <option value="meso03Wed">Wed · Squat + Push</option>
@@ -505,11 +505,12 @@ function inMeso02Window(){
   const days=Math.floor((new Date()-MESO02_START)/864e5);
   return days>=0&&days<=MESO02_END_DAY;
 }
-// Mesocycle 03 — 8-week block, 10/19–12/13. Mon/Wed/Fri split like Meso 02 (hinge lead, squat +
-// push, pull + hinge) plus a scored Saturday full-range session. Phases come from PHASE_PLAN
-// (Baseline ×2, Volume ×3, Performance ×2, Deload) — see RKD_Mesocycle_03.md.
+// Mesocycle 03 — 10-week block, 10/19–12/27 (8 weeks to 12/13, extended 2026-12-13). Mon/Wed/Fri
+// split like Meso 02 (hinge lead, squat + push, pull + hinge) plus a scored Saturday full-range
+// session. Phases come from PHASE_PLAN (Baseline ×2, Volume ×3, Performance ×2, Deload, then
+// Performance and a second Deload) — see RKD_Mesocycle_03.md.
 const MESO03_START=new Date(2026,9,19); // Mon Oct 19, 2026
-const MESO03_END_DAY=55; // Sun 12/13 — last day of the 8-week window (day 0 = Mon 10/19)
+const MESO03_END_DAY=69; // Sun 12/27 — last day of the 10-week window (day 0 = Mon 10/19)
 /* Week preview (2026-10-31): the Session tab's ‹ › stepper reads other weeks of the current
    block. viewWeeks is that offset — session-only, 0 on load — and planDate() is the date the
    programming reads (Meso 03's week and window). Everything that saves, stamps or keys data stays
@@ -523,9 +524,14 @@ function inMeso03Window(){
 /* Meso 03's week by its own calendar rather than blockFor(), so its templates preview as week 1
    before 10/19 instead of borrowing Meso 02's week number. phaseForWeek() clamps either end. */
 function meso03Week(){ return Math.floor((planDate()-MESO03_START)/864e5/7)+1; }
+/* The extension (2026-12-13) repeats earlier weeks' templates: week 9 runs week 7's, week 10 runs
+   week 8's Deload. The week-keyed programming (Tuesday's stations, Thursday's routine) reads
+   this; the phase comes from PHASE_PLAN, which carries weeks 9–10 itself. */
+const MESO03_TPL_WEEK={9:7,10:8};
+const meso03TplWeek=()=>{ const w=meso03Week(); return MESO03_TPL_WEEK[w]||w; };
 /* Thursday's Zone 2 is gated on WHOOP recovery in Meso 03 only; other blocks' Thursdays unchanged. */
 const MESO03_THU_RECOVERY="Check WHOOP recovery first: green → Zone 2, 25–35 min · yellow/red → easy walk or mobility 20–30 min instead.";
-const thuRuleText=()=>(inMeso03Window()?MESO03_THU_RECOVERY+" ":"")+"If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6–8).";
+const thuRuleText=()=>(inMeso03Window()?MESO03_THU_RECOVERY+" ":"")+"If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6, 7 and 9).";
 const meso03Deload=()=>phaseForWeek(meso03Week(),"meso03")==="Deload";
 /* Meso 03 Thursday (2026-11-25): Zone 2 + mobility, its own template id (meso03Thu) like the
    Tuesday stations, so the shared "thu" and every Thursday already logged are untouched. The
@@ -534,7 +540,7 @@ const meso03Deload=()=>phaseForWeek(meso03Week(),"meso03")==="Deload";
    The mobility half rotates by Meso 03 week (A 1/4/7 · B 2/5/8 · C 3/6) and can be swapped on the
    day. Every row is a set row (reps or seconds in the second box, weight blank), so the medal is
    plan completion across both halves. Each movement is [name, sets, rx, rUnit, cue]. */
-const MESO03_THU_RULE="Check WHOOP recovery first: green → Zone 2, 18–20 min · yellow/red → easy 15-min walk instead. Mobility either way. If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6–8).";
+const MESO03_THU_RULE="Check WHOOP recovery first: green → Zone 2, 18–20 min · yellow/red → easy 15-min walk instead. Mobility either way. If you did Tuesday, strongly consider full rest today — one optional session per week is plenty during heavy weeks (6, 7 and 9).";
 const MESO03_THU_ELBOW="Keep weight off the elbows; if pinky/ring finger tingles, shorten the range.";
 const MESO03_THU_CARDIO={
  green:{key:"Thursday Zone 2",t:"Zone 2",mins:20,label:"Green · Zone 2",
@@ -565,8 +571,8 @@ const MESO03_THU_ROUTINES={
    ["Straight-Arm Low Doorway Pec Stretch",2,"2 × 30 s/side","sec","Arm low on the frame for the lower chest; soften the elbow if it tingles."],
    ["Standing Lat Stretch on Rack",2,"2 × 30 s","sec","Hands on a rack post at hip height, arms straight, sit the hips back and let the chest drop."],
    ["Foam Roller Snow Angels",1,"1 × 8",null,"Lying lengthwise, arms mostly straight — never force the right shoulder."]]}};
-/* Week 1 → A, 2 → B, 3 → C, then round again (8 is B). */
-const meso03ThuAuto=()=>"ABC"[(((meso03Week()-1)%3)+3)%3];
+/* Week 1 → A, 2 → B, 3 → C, then round again (8 is B). Weeks 9–10 repeat 7–8: A, then B. */
+const meso03ThuAuto=()=>"ABC"[(((meso03TplWeek()-1)%3)+3)%3];
 /* The day's picks. routine null = this week's rotation. Carried in the durable draft (applyDraft /
    persistDraft) because the rows are positional — restoring into the wrong routine would put
    values on the wrong movements — and stamped on the log at Finish. A preview of another week
@@ -576,8 +582,8 @@ const thuRoutine=()=>(!viewWeeks&&thuPick.routine)||meso03ThuAuto();
 /* Meso 03 Tuesday (2026-11-09): Zone 2 intervals on stations that rotate weekly, in place of the
    shared straight Zone 2 (its own template id, meso03Tue, so other blocks' Tuesdays and old logs
    are untouched). Order is machine → lunge → squat/hinge → footwork → core/carry; the Deload week
-   keeps three. Week 1 had no card and falls back to week 2's. Each station is [name, hotel swap];
-   the hotel swaps are drafted, not clinical. */
+   keeps three. Week 1 had no card and falls back to week 2's; weeks 9–10 reuse 7–8
+   (meso03TplWeek). Each station is [name, hotel swap]; the hotel swaps are drafted, not clinical. */
 const MESO03_TUE_INFO="Steady effort, not all-out: HR in Z2 (60s %HRR, about 130–143 bpm), peak low Z3 (low 70s %HRR). No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows). Carries light.";
 const MESO03_TUE_FORMAT="5 min easy bike, then each station 20 s work / 10 s rest × 8 (4 min), 1 min to switch. Order: machine → lunge → squat/hinge → footwork → core/carry. Load the 20/10 × 8 timer on the RKD tab and start it at each station.";
 const MESO03_TUE_STATIONS={
@@ -614,7 +620,7 @@ const MESO03_TUE_STATIONS={
  8:[["Upright bike","any bike or the elliptical"],
     ["Reverse lunge","bodyweight — no change"],
     ["Dead bug","on a towel"]]};
-const meso03TueStations=()=>MESO03_TUE_STATIONS[meso03Week()]||MESO03_TUE_STATIONS[2];
+const meso03TueStations=()=>MESO03_TUE_STATIONS[meso03TplWeek()]||MESO03_TUE_STATIONS[2];
 const MESO03_PHASE_CUE={
  Baseline:"RPE 6–7. Establish working loads; leave reps in reserve. First working set RPE 8+ → drop 10%. RPE 5 → add 5–10 lb.",
  Volume:"RPE 7–8. Fill the rep range before adding load.",
@@ -643,7 +649,7 @@ function mesoPhase3(){
    session after that — across Meso01 and Meso02, two unrelated blocks — as "week 8".
    weekSel is left in place and still selects the legacy upper/lower/mixed loads (DL/OHP/ROW);
    it is just no longer the source of truth for the displayed label or for log grouping.
-   The four windows tile with no gap: Jul 6–Aug 16, Aug 17–Sep 6, Sep 7–Oct 18, Oct 19–Dec 13. */
+   The four windows tile with no gap: Jul 6–Aug 16, Aug 17–Sep 6, Sep 7–Oct 18, Oct 19–Dec 27. */
 const LEGACY_START=new Date(2026,6,6); // Mon Jul 6, 2026 — the original 8-week block
 const LEGACY_END_DAY=41;               // Sun Aug 16 — Meso01 supersedes it the next day
 const BLOCKS=[
@@ -661,7 +667,7 @@ function blockFor(when){
   /* FALLBACK for dates no block covers — FLAGGED FOR CONFIRMATION. Past the end of the last
      defined block we keep counting weeks ("Off-block · Wk 1, 2, …") so totals keep advancing
      and unrelated weeks never merge into one bucket — i.e. the exact failure being fixed here
-     does not just reappear after Dec 13. Anything before Block 1 began is "Pre-block". */
+     does not just reappear after Dec 27. Anything before Block 1 began is "Pre-block". */
   const last=BLOCKS[BLOCKS.length-1];
   const past=Math.floor((t-last.start)/864e5)-last.lastDay;
   return past>0?{id:"open",label:"Off-block",week:Math.ceil(past/7)}
@@ -719,13 +725,14 @@ function previewWeekText(){
    3–4 Volume, 5–6 Performance — so a future block needs nothing here unless it deviates. A
    block that does deviates via PHASE_PLAN: Meso 02 runs a second Volume phase in weeks 5–6
    instead of Performance, because the goal is muscle gain and 3×3–5 heavy builds strength more
-   than size. Meso 03 runs 8 weeks — a third Volume week, two Performance, then a Deload week,
-   the only block with that phase. A block shorter than its plan (Meso 1's 3 weeks) or one that overruns clamps to the
+   than size. Meso 03 runs 10 weeks — a third Volume week, two Performance, a Deload week, then
+   (extended 2026-12-13) one more Performance week and a second Deload; the only block with
+   Deload. A block shorter than its plan (Meso 1's 3 weeks) or one that overruns clamps to the
    nearest defined week. Distinct from mesoPhase()/mesoPhase2() above, which are hand-authored,
    per-meso RPE/exercise guidance text — this is the plain display/prescription label. */
 const PHASE_PLAN_DEFAULT=["Baseline","Baseline","Volume","Volume","Performance","Performance"];
 const PHASE_PLAN={meso02:["Baseline","Baseline","Volume","Volume","Volume","Volume"],
-                  meso03:["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload"]};
+                  meso03:["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload","Performance","Deload"]};
 function phaseForWeek(weekNum,blockId){
   const plan=PHASE_PLAN[blockId]||PHASE_PLAN_DEFAULT;
   return plan[Math.min(plan.length,Math.max(1,weekNum))-1];
@@ -1665,8 +1672,8 @@ function getSession(w,day){
     const sets=meso3Phase==="Deload"?1:2;
     return {sets, rx:sets+" × "+text+startTag(start)+(note?" · "+note:"")+(meso3Phase==="Deload"?" · retest":"")};
   };
-  /* Week 8 retest (Meso03_Plan.xlsx, Overview): Baseline loads again for the carries and
-     single-arm lifts, both sides logged, to compare against week 1. The pinch hold left the
+  /* Deload-week retest, weeks 8 and 10 (Meso03_Plan.xlsx, Overview): Baseline loads again for
+     the carries and single-arm lifts, both sides logged, to compare against week 1. The pinch hold left the
      lift days for the HEP (b1_platepinch), so it retests there. Shown as a banner on the
      session page and tagged onto each affected rx so set mode carries it too. */
   const MESO3_RETEST="Retest: repeat Baseline loads for carries and single-arm lifts; log both sides. Pinch hold retests in the HEP.";
@@ -3561,7 +3568,7 @@ function render(){
   }
 
   /* ---- Lifting days ---- */
-  if(s.retest) h+=`<div class="meta warn"><b>Week 8 retest:</b> ${s.retest.replace(/^Retest: /,"")}</div>`;
+  if(s.retest) h+=`<div class="meta warn"><b>Deload retest:</b> ${s.retest.replace(/^Retest: /,"")}</div>`;
   if(PLAN_DAYS.includes(day)){ const est=estText(s); h+=`<div class="meta${est.over?" warn":""}"><b>Estimated time:</b> ${est.text}</div>`; }
   h+=infoBox("ibHow","howto","How it runs",
     `press ▶ when you reach the block's equipment. <b>Bell = start your set.</b> Rest for the remainder of the interval. Link WHOOP up top and RKD scores itself while you follow the bells.`);
@@ -4489,7 +4496,7 @@ const BLOCK_THU={meso03:"meso03Thu"};
    A block with its own Saturday (a 4th BLOCK_LIFTS entry, Meso 03) takes the Sat slot, and one
    with its own Tuesday (BLOCK_TUE) or Thursday (BLOCK_THU) that slot; the shared "tue"/"thu"/"sat" move to the end of the
    group so they stay selectable for history.
-   Off-block (after 12/13, before 7/6) there is no current block, so the static layout stands
+   Off-block (after 12/27, before 7/6) there is no current block, so the static layout stands
    and Tue/Thu/Sat/Sun stay in their own "Every week" group. */
 function orderDaySel(){
   const id=blockFor().id, lifts=BLOCK_LIFTS[id], og=document.getElementById(BLOCK_OG[id]||"");

@@ -247,11 +247,13 @@ eq(blockFor(D(2026,9,7)).week,1,"Sep 7 -> Meso 2 wk 1");
 eq(blockFor(D(2026,10,18)).week,6,"Oct 18 -> Meso 2 wk 6 (last day)");
 eq(blockFor(D(2026,10,19)).id,"meso03","Oct 19 -> Meso 3 starts, no gap after Meso 2");
 eq(blockFor(D(2026,10,19)).week,1,"Oct 19 -> Meso 3 wk 1");
-eq(blockFor(D(2026,12,13)).id,"meso03","Dec 13 -> still Meso 3 (last day)");
 eq(blockFor(D(2026,12,13)).week,8,"Dec 13 -> Meso 3 wk 8");
-eq(blockFor(D(2026,12,14)).id,"open","Dec 14 -> off-block");
-eq(blockFor(D(2026,12,14)).week,1,"first off-block week is 1");
-eq(blockFor(D(2026,12,21)).week,2,"off-block keeps counting (never re-freezes)");
+eq(blockFor(D(2026,12,14)).id+" "+blockFor(D(2026,12,14)).week,"meso03 9","Dec 14 -> Meso 3 wk 9 (extended 2026-12-13)");
+eq(blockFor(D(2026,12,27)).id,"meso03","Dec 27 -> still Meso 3 (last day)");
+eq(blockFor(D(2026,12,27)).week,10,"Dec 27 -> Meso 3 wk 10");
+eq(blockFor(D(2026,12,28)).id,"open","Dec 28 -> off-block");
+eq(blockFor(D(2026,12,28)).week,1,"first off-block week is 1");
+eq(blockFor(D(2027,1,4)).week,2,"off-block keeps counting (never re-freezes)");
 eq(blockTag(blockFor(D(2026,9,5))),"M1·W3·V","blockTag is the compact form, with the phase's initial for a meso block");
 eq(blockText(blockFor(D(2026,9,5))),"Meso 1 · Wk 3 · Volume Phase","blockText is the verbose form, with the phase spelled out");
 
@@ -271,18 +273,22 @@ eq(phaseForWeek(2,"meso02"),"Baseline","...its weeks 1–2 are still Baseline");
 eq(blockText(blockFor(D(2026,10,5))),"Meso 2 · Wk 5 · Volume Phase","the label follows the per-block plan");
 eq(blockTag(blockFor(D(2026,10,12))),"M2·W6·V","...in the compact form too");
 eq(blockTag(blockFor(D(2026,7,6))),"B1·W1","non-meso blocks (Block 1) carry no phase suffix");
-eq(blockText(blockFor(D(2026,12,14))),"Off-block · Wk 1","off-block carries no phase suffix either");
+eq(blockText(blockFor(D(2026,12,28))),"Off-block · Wk 1","off-block carries no phase suffix either");
 
-section("Meso 3 — 8-week plan ending in a Deload week");
-["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload"].forEach(function(p,i){
+section("Meso 3 — 10-week plan: Deload in week 8, one more Performance week, Deload again");
+["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload","Performance","Deload"].forEach(function(p,i){
   eq(phaseForWeek(i+1,"meso03"),p,"Meso 3 week "+(i+1)+" -> "+p);
 });
-eq(phaseForWeek(9,"meso03"),"Deload","past week 8 clamps to Deload rather than erroring");
+eq(phaseForWeek(11,"meso03"),"Deload","past week 10 clamps to Deload rather than erroring");
 /* Monday of each week, so a week boundary slip shows up as the wrong phase. */
 eq(blockText(blockFor(D(2026,11,2))),"Meso 3 · Wk 3 · Volume Phase","Nov 2 -> wk 3, Volume");
 eq(blockText(blockFor(D(2026,11,23))),"Meso 3 · Wk 6 · Performance Phase","Nov 23 -> wk 6, Performance");
 eq(blockText(blockFor(D(2026,12,7))),"Meso 3 · Wk 8 · Deload Phase","Dec 7 -> wk 8, Deload, spelled out");
 eq(blockTag(blockFor(D(2026,12,13))),"M3·W8·D","...and as D in the compact tag");
+eq(blockText(blockFor(D(2026,12,14))),"Meso 3 · Wk 9 · Performance Phase","Dec 14 -> wk 9, Performance");
+eq(blockTag(blockFor(D(2026,12,21))),"M3·W10·D","Dec 21 -> wk 10, Deload");
+/* Week 8 is over and logged: its stamped sessions keep reading as Deload. */
+eq(blockText(blockOf({date:"2026-12-09T18:00:00Z",block:"meso03",blockLabel:"Meso 3",blockWeek:8})),"Meso 3 · Wk 8 · Deload Phase","a stamped week-8 log still reads Deload");
 eq(blockTag(blockFor(D(2026,10,25))),"M3·W1·B","Oct 25 (Sun) is still week 1");
 /* The fall-back clock change lands in week 2 (Sun Nov 1); a 25-hour day must not shift a week. */
 eq(blockFor(D(2026,11,1)).week,2,"Nov 1 (DST ends) -> wk 2");
@@ -306,6 +312,24 @@ Object.keys(PHASE_DATES).forEach(function(ph){
     });
   });
 });
+/* The extension (2026-12-13): week 9 runs week 7's templates, week 10 week 8's Deload, day for day. */
+var M3ALL=["meso03Mon","meso03Tue","meso03Wed","meso03Thu","meso03Fri","meso03Sat"];
+[[[2026,11,30],[2026,12,14],"9","7"],[[2026,12,7],[2026,12,21],"10","8"]].forEach(function(c){
+  var snap=function(d){ var out={}; onDate(d[0],d[1],d[2],function(){ thuPick={cardio:"green",routine:null};
+    M3ALL.forEach(function(day){ out[day]=JSON.stringify(realSession(8,day))+" | "+hrText(day,8); }); out.deload=meso03Deload(); }); return out; };
+  var a=snap(c[0]), b=snap(c[1]);
+  M3ALL.forEach(function(day){ eq(b[day],a[day],"week "+c[2]+" "+day+" is week "+c[3]+"'s template"); });
+  eq(b.deload,a.deload,"...and week "+c[2]+(a.deload?" is":" isn't")+" a Deload week, as week "+c[3]);
+});
+onDate(2026,12,21,function(){
+  ok(/Retest: repeat Baseline loads/.test(realSession(8,"meso03Mon").retest||""),"week 10 carries the Deload retest banner");
+  eq(tueMedalFor([16,0,0,0,0,0],meso03Deload()).t,"GOLD","...and the Deload Tuesday tiers (16 min is Gold)");
+  ok(planCapped("meso03Mon"),"...and the capped Deload plan medal");
+});
+onDate(2026,12,14,function(){
+  ok(!planCapped("meso03Mon"),"week 9 is not capped: Silver at 100% without a progression");
+  eq(realSession(8,"meso03Mon").retest,null,"...and has no retest banner");
+});
 onDate(2026,10,19,function(){
   eq(exOf("meso03Mon","Rack Pull").sets,4,"Baseline main lift: 4 sets");
   ok(/^4 × 6 @ RPE 6–7/.test(exOf("meso03Mon","Rack Pull").rx),"...4 × 6 @ RPE 6–7");
@@ -324,7 +348,7 @@ onDate(2026,10,19,function(){
   ok(/ribs down, slow/.test(exOf("meso03Fri","Bird Dog").rx),"core cue: ribs down, slow");
   ok(/3 s lowering/.test(exOf("meso03Sat","Leg Press").rx),"Sat Baseline tempo: 3 s lowering");
   ok(!/3 s lowering|pause at the bottom|normal tempo/.test(exOf("meso03Sat","Face Pull").rx),"Face Pull: no tempo cue");
-  eq(realSession(8,"meso03Mon").retest,null,"no retest banner outside week 8");
+  eq(realSession(8,"meso03Mon").retest,null,"no retest banner outside the Deload weeks");
   ok(!/retest/.test(exOf("meso03Wed","SA Chest Press").rx),"...and no retest tag either");
 });
 onDate(2026,11,2,function(){
@@ -391,7 +415,8 @@ onDate(2026,10,19,function(){
 });
 onDate(2026,10,22,function(){ ok(thuRuleText().indexOf(MESO03_THU_RECOVERY)===0,"Meso 3 Thursday: WHOOP recovery check leads the rule"); });
 onDate(2026,10,8,function(){ ok(thuRuleText().indexOf("WHOOP")<0,"Meso 2 Thursday: no recovery check"); });
-onDate(2026,12,17,function(){ ok(thuRuleText().indexOf("WHOOP")<0,"after Meso 3: no recovery check"); });
+onDate(2026,12,31,function(){ ok(thuRuleText().indexOf("WHOOP")<0,"after Meso 3: no recovery check"); });
+ok(/heavy weeks \(6, 7 and 9\)\.$/.test(thuRuleText())&&/heavy weeks \(6, 7 and 9\)\.$/.test(MESO03_THU_RULE),"Thursday rules name the heavy weeks as 6, 7 and 9 (extension, 2026-12-13)");
 eq(MESO03_THU_RECOVERY,"Check WHOOP recovery first: green → Zone 2, 25–35 min · yellow/red → easy walk or mobility 20–30 min instead.","recovery check wording");
 
 section("Meso 3 shorter sessions — rounds, supersets, time estimate");
@@ -574,7 +599,7 @@ section("Meso 3 Tuesday — Zone 2 stations");
 loadRegions(region("function lastFor(key,logs){","function rpeNoteSaveHtml(){").replace("function lastFor(","function sourceLastFor("),
   region("function complianceRows(dayType,deload){","function updateCompliance(){"),
   "function defaultDayFor(now){\n"+region("const mesoDefaultDay=","if(mesoDefaultDay)")+"\nreturn mesoDefaultDay; }");
-var TUE_DATES={1:[2026,10,20],2:[2026,10,27],3:[2026,11,3],4:[2026,11,10],5:[2026,11,17],6:[2026,11,24],7:[2026,12,1],8:[2026,12,8]};
+var TUE_DATES={1:[2026,10,20],2:[2026,10,27],3:[2026,11,3],4:[2026,11,10],5:[2026,11,17],6:[2026,11,24],7:[2026,12,1],8:[2026,12,8],9:[2026,12,15],10:[2026,12,22]};
 var TUE_CARDS={
   2:["Assault bike (legs drive, hands light)","Rocket lunge","Squat with overhead reach (bodyweight, arms straight)","Side lunge","Step-ups"],
   3:["Stair climber","Reverse lunge","Sumo squat","Lateral shuffle","Dead bug"],
@@ -584,6 +609,7 @@ var TUE_CARDS={
   7:["Incline walk 10–12%","Split-squat pulses","Bodyweight good morning","Low line hops","Light farmer carry"],
   8:["Upright bike","Reverse lunge","Dead bug"]};
 TUE_CARDS[1]=TUE_CARDS[2]; /* week 1 had no card: it falls back to week 2's */
+TUE_CARDS[9]=TUE_CARDS[7]; TUE_CARDS[10]=TUE_CARDS[8]; /* the extension repeats weeks 7–8 */
 var stationsOf=function(s){ return s.blocks.slice(1).map(function(b){return b.ex[0];}); };
 var EXCL_SENTENCE="No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows).";
 Object.keys(TUE_DATES).forEach(function(wk){
@@ -591,7 +617,7 @@ Object.keys(TUE_DATES).forEach(function(wk){
   onDate(d[0],d[1],d[2],function(){
     eq(meso03Week(),+wk,"Tue "+d[1]+"/"+d[2]+" is Meso 3 week "+wk);
     var s=realSession(8,"meso03Tue"), st=stationsOf(s);
-    eq(st.map(function(e){return e.n;}).join(" | "),TUE_CARDS[wk].join(" | "),"week "+wk+": the right card, in order"+(wk==="1"?" (week 2's)":wk==="8"?" (Deload, 3 stations)":""));
+    eq(st.map(function(e){return e.n;}).join(" | "),TUE_CARDS[wk].join(" | "),"week "+wk+": the right card, in order"+(wk==="1"?" (week 2's)":wk==="8"||wk==="10"?" (Deload, 3 stations)":wk==="9"?" (week 7's)":""));
     eq(s.type,"stations","...typed as stations");
     eq(s.blocks[0].t+" "+s.blocks[0].mins,"Warm-up 5","...after a 5-min warm-up");
     ok(st.every(function(e){return e.key==="Conditioning Station"&&e.sets===1&&e.rUnit==="rds";}),"...one shared key, one row per station, logged as rounds");
@@ -601,7 +627,7 @@ Object.keys(TUE_DATES).forEach(function(wk){
     var txt=[s.name,s.info.replace(EXCL_SENTENCE,"")].concat(exList("meso03Tue").map(function(e){return e.n+" "+(e.rx||"")+" "+(e.note||"");})).join(" | ");
     ok(!EXCLUDED.test(txt),"week "+wk+": no back squat, goblet, overhead pressing or rower/SkiErg");
     ok(!/battle rope|wall ball|slam|forearm plank|crawl/i.test(txt),"...and none of the elbow exclusions");
-    eq(meso03Deload(),wk==="8","...Deload only in week 8");
+    eq(meso03Deload(),wk==="8"||wk==="10","...Deload only in weeks 8 and 10");
   });
 });
 eq(MESO03_TUE_INFO,"Steady effort, not all-out: HR in Z2 (60s %HRR, about 130–143 bpm), peak low Z3 (low 70s %HRR). "+EXCL_SENTENCE+" Carries light.","info line as written, exclusions after the HR line");
@@ -675,7 +701,7 @@ ok(!parsePastedWorkout("RKD-WORKOUT\nDATE: 2026-11-10\nConditioning Station | 1x
 ok(SRC.indexOf('meso03Mon:"Mon",meso03Tue:"Tue",')>=0,"history labels it Tue");
 ok(/Zone 2 stations/.test(hrText("meso03Tue",8)),"HR target box covers it");
 /* Other blocks' Tuesdays, and Thursday, are unchanged. */
-[[2026,9,22,"Meso 2"],[2026,12,15,"after Meso 3"],[2026,11,12,"Meso 3 Thursday"]].forEach(function(c){
+[[2026,9,22,"Meso 2"],[2026,12,29,"after Meso 3"],[2026,11,12,"Meso 3 Thursday"]].forEach(function(c){
   onDate(c[0],c[1],c[2],function(){
     var day=c[3].indexOf("Thursday")>=0?"thu":"tue", s=realSession(8,day);
     eq(s.name+" | "+s.type+" | "+s.blocks.length+" | "+s.blocks[0].t,"ZONE 2 — Optional | zone2 | 1 | Zone 2 · straight",c[3]+": "+day+" is still the straight Zone 2");
@@ -683,7 +709,8 @@ ok(/Zone 2 stations/.test(hrText("meso03Tue",8)),"HR target box covers it");
   });
 });
 onDate(2026,9,22,function(){ eq(defaultDayFor(new Date()),undefined,"Meso 2 Tuesday opens on the shared tue"); });
-onDate(2026,12,15,function(){ eq(defaultDayFor(new Date()),null,"after Meso 3, Tuesday opens on the shared tue"); });
+onDate(2026,12,29,function(){ eq(defaultDayFor(new Date()),null,"after Meso 3, Tuesday opens on the shared tue"); });
+onDate(2026,12,15,function(){ eq(defaultDayFor(new Date()),"meso03Tue","week 9 Tuesday still opens on the stations"); });
 onDate(2026,11,10,function(){ eq(defaultDayFor(new Date()),"meso03Tue","Meso 3 Tuesday opens on the stations"); });
 onDate(2026,11,12,function(){
   /* Meso 3's Thursday has its own template since 2026-11-25 (next section); the shared thu kept
@@ -698,7 +725,7 @@ var THU_ROUTINES={
   C:["Foam Roller T-Spine Extension","Half-Kneeling T-Spine Rotation","Wall Scap Push-Up","Straight-Arm Low Doorway Pec Stretch","Standing Lat Stretch on Rack","Foam Roller Snow Angels"]};
 var THU_SETS={A:"2,2,2,1,2,1,2",B:"2,1,2,2,2,2",C:"1,2,2,2,2,1"};
 var THU_SEC={A:"Half-Kneeling Hip Flexor Stretch,Child's Pose Side Reach,Supported Deep Squat Hold",B:"Wall Calf Stretch,Supported Deep Squat Pry",C:"Straight-Arm Low Doorway Pec Stretch,Standing Lat Stretch on Rack"};
-var THU_DATES={1:[2026,10,22,"A"],2:[2026,10,29,"B"],3:[2026,11,5,"C"],4:[2026,11,12,"A"],5:[2026,11,19,"B"],6:[2026,11,26,"C"],7:[2026,12,3,"A"],8:[2026,12,10,"B"]};
+var THU_DATES={1:[2026,10,22,"A"],2:[2026,10,29,"B"],3:[2026,11,5,"C"],4:[2026,11,12,"A"],5:[2026,11,19,"B"],6:[2026,11,26,"C"],7:[2026,12,3,"A"],8:[2026,12,10,"B"],9:[2026,12,17,"A"],10:[2026,12,24,"B"]};
 var mobOf=function(s){ return s.blocks.slice(1).map(function(b){return b.ex[0];}); };
 thuPick={cardio:"green",routine:null};
 Object.keys(THU_DATES).forEach(function(wk){
@@ -1924,8 +1951,8 @@ onDate(2026,10,18,function(){
   eq(currentCycle().id,"meso02","on Meso 2's last day the cycle is Meso 2");
   exportCycle(); eq(SHARED[0].data.logs.map(function(l){return l.n;}).join("|"),"meso2 last day","...and a later block's entries are left out");
 });
-onDate(2026,12,20,function(){
-  var c=currentCycle(); eq(c.id+" "+(c.start.getMonth()+1)+"/"+c.start.getDate(),"open 12/14","after Meso 3: Off-block, from Dec 14");
+onDate(2027,1,3,function(){
+  var c=currentCycle(); eq(c.id+" "+(c.start.getMonth()+1)+"/"+c.start.getDate(),"open 12/28","after Meso 3: Off-block, from Dec 28");
 });
 onDate(2026,7,1,function(){
   resetState(); SHARED=[]; TOASTS=[]; eq(currentCycle(),null,"before Block 1: no cycle");
@@ -2006,15 +2033,15 @@ onDate(2026,10,31,function(){
   ok(planCapped("meso03Mon"),"...and the Deload medal rule");
   viewWeeks=0;
   eq(meso03Week(),2,"back at 0: week 2 again");
-  /* Range comes from BLOCKS: Meso 3 runs weeks 1–8, so from week 2 it's -1 … +6. */
-  eq(JSON.stringify(previewRange()),'{"min":-1,"max":6}',"range from BLOCKS: back 1, forward 6");
+  /* Range comes from BLOCKS: Meso 3 runs weeks 1–10, so from week 2 it's -1 … +8. */
+  eq(JSON.stringify(previewRange()),'{"min":-1,"max":8}',"range from BLOCKS: back 1, forward 8");
   pvReset(); stepWeek(-1); stepWeek(-1);
   eq(viewWeeks,-1,"stepping past the block's first week does nothing");
   syncWeekStepper();
   eq(DOM.wkPrev.disabled+" "+DOM.wkNext.disabled,"true false","...the ‹ arrow greys out at the start");
   eq(DOM.wkLbl.textContent+" "+DOM.wkLbl.className,"M3·W1·B pv","...label shows the previewed week, marked as preview");
   for(var i=0;i<10;i++) stepWeek(1);
-  eq(viewWeeks,6,"stepping past the block's last week does nothing");
+  eq(viewWeeks,8,"stepping past the block's last week does nothing");
   syncWeekStepper(); eq(DOM.wkPrev.disabled+" "+DOM.wkNext.disabled,"false true","...the › arrow greys out at the end");
   backToThisWeek(); eq(viewWeeks,0,"Back to this week returns to 0");
   syncWeekStepper(); eq(DOM.wkLbl.textContent+" "+DOM.wkLbl.className,"M3·W2·B ","...label is this week, unmarked");
@@ -2059,8 +2086,8 @@ onDate(2026,10,31,function(){
   viewWeeks=0; logRest(); eq(LOGS.length,nLogs+1,"...and logRest() works again at week 0");
 });
 onDate(2026,10,19,function(){ pvReset(); stepWeek(-1); eq(viewWeeks,0,"Meso 3 week 1: can't step back before Oct 19"); });
-onDate(2026,12,13,function(){ pvReset(); stepWeek(1); eq(viewWeeks,0,"Meso 3's last day: can't step past Dec 13"); });
-onDate(2026,12,20,function(){ pvReset(); eq(JSON.stringify(previewRange()),'{"min":0,"max":0}',"Off-block: nowhere to step");
+onDate(2026,12,27,function(){ pvReset(); stepWeek(1); eq(viewWeeks,0,"Meso 3's last day: can't step past Dec 27"); });
+onDate(2027,1,3,function(){ pvReset(); eq(JSON.stringify(previewRange()),'{"min":0,"max":0}',"Off-block: nowhere to step");
   stepWeek(1); stepWeek(-1); eq(viewWeeks,0,"...stepping does nothing"); });
 /* Wiring outside the loaded regions, guarded at the source. */
 ok(SRC.indexOf('if(viewWeeks){ backToThisWeek(); toast("Back to this week — WHOOP is tracking"); }')>=0,"WHOOP accruing during a preview drops back to this week");
