@@ -353,12 +353,18 @@ body.ivt-amb .selects{background:transparent}
 .imp-d{white-space:nowrap}
 #impConfirm .imp-cancel{background:var(--amber); border-color:var(--amber); color:var(--bg)}
 #impConfirm .imp-go{color:var(--pain); border-color:var(--red)}
-/* Same zone wash as the page behind it, so colour still reads at a glance with the overlay up. */
-body.ivt-amb.z1 #focus{background-image:var(--zg1)}
-body.ivt-amb.z2 #focus{background-image:var(--zg2)}
-body.ivt-amb.z3 #focus{background-image:var(--zg3)}
-body.ivt-amb.z4 #focus{background-image:var(--zg4)}
-body.ivt-amb.z5 #focus{background-image:var(--zg5)}
+/* Same zone wash as the page behind it, so colour still reads at a glance with the overlay up —
+   under a 25% black layer, because set mode's small text sits straight on it. With that layer,
+   near-white text is ≥6.3:1 on every zone stop (Z5's #C24E00 is the worst); without it even
+   white is ~4:1 on Z5, and the muted grey drops below 2:1. Checked in test/run.js. */
+body.ivt-amb #focus{--fwash:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25))}
+body.ivt-amb.z1 #focus{background-image:var(--fwash),var(--zg1)}
+body.ivt-amb.z2 #focus{background-image:var(--fwash),var(--zg2)}
+body.ivt-amb.z3 #focus{background-image:var(--fwash),var(--zg3)}
+body.ivt-amb.z4 #focus{background-image:var(--fwash),var(--zg4)}
+body.ivt-amb.z5 #focus{background-image:var(--fwash),var(--zg5)}
+/* On the wash, the secondary lines go near-white; muted grey is kept for the plain background. */
+body.ivt-amb #focus :is(.f-hr,.f-rx,.f-plates,.f-why,.f-ramps,.f-row label,.f-next,.f-nav span,.f-sub){color:rgba(255,255,255,.9)}
 .f-top{display:flex; align-items:center; gap:10px}
 .f-sub{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.7)}
 .f-x,.f-voice{flex:0 0 44px; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:18px; font-weight:800}
@@ -503,6 +509,7 @@ body.st-live #dock:has(> .dock-idle){display:none} /* "press ▶ on that block" 
 .stn-ctl button{flex:1; min-height:52px; border-radius:12px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-family:var(--disp); font-weight:700; font-size:18px; letter-spacing:.05em; text-transform:uppercase}
 .stn-ctl .stn-pause{flex:2; min-height:64px; background:var(--amber); border-color:var(--amber); color:var(--bg); font-size:22px}
 .stn-ctl .stn-end{color:var(--pain)}
+.stn-ctl .stn-fill{flex:2; font-size:16px; letter-spacing:.03em}
 .stn-ctl .stn-end.on{flex:2; background:var(--red); border-color:var(--red); color:#fff}
 /* The station list while it runs: name, load × rounds, and where each stands. */
 body.st-live .block .playb,body.st-live .block.st-stn .bells{display:none}
@@ -3145,6 +3152,8 @@ function highlightSet(bi,setNo){
    and mapped onto a flat script of phases, so a throttled or briefly backgrounded tab catches up
    instead of drifting, and a reload can pick the run up again from a few numbers in the draft. */
 const STN_WORK=20, STN_REST=10, STN_ROUNDS=8, STN_SWITCH=60;
+/* Coming back to a live run more than this long past its end asks instead of finishing (stTick). */
+const STN_LATE_SECS=600;
 /* The flat script, from the day's blocks — so the Deload week's 3 stations come with it. Round 8's
    rest is dropped: its work runs straight into the switch (or the end). */
 function stationScript(blocks){
@@ -3195,7 +3204,26 @@ const stScript=()=>stationScript(focusSession().blocks);
 const stSnap=r=>({start:r.start,paused:r.paused,pausedAt:r.pausedAt,skip:r.skip,skipped:r.skipped.slice(),filled:r.filled.slice()});
 function stSaved(){ return stLive()?stSnap(stRun):stPending?Object.assign({},stPending):undefined; }
 function stPlay(){ stBegin({start:Date.now(),paused:0,pausedAt:null,skip:0,skipped:[],filled:[]}); }
-function stResume(){ const p=stPending; stPending=null; if(p) stBegin(Object.assign({paused:0,pausedAt:null,skip:0,skipped:[],filled:[]},p)); }
+const stFull=p=>Object.assign({paused:0,pausedAt:null,skip:0,skipped:[],filled:[]},p);
+/* A saved run whose clock has already passed its last round: the app was closed (or the day left,
+   or the tab sat in the background past STN_LATE_SECS) until after it would have finished.
+   Whether those rounds happened is unknown, so it is never resumed or filled on its own — the
+   page asks (stFillEnded / stLeaveEnded). */
+const stEnded=p=>!!p&&!stationAt(stScript(),stElapsed(stFull(p),Date.now())).seg;
+function stResume(){ const p=stPending; if(!p||stEnded(p)){ render(); return; } stPending=null; stBegin(stFull(p)); }
+/* "Fill unfinished stations": each station not yet filled gets its rounds — all 8, less any round
+   skipped before the app closed — into an empty rounds box only, as a finished run would. */
+function stFillEnded(){
+  const p=stPending; if(!stEnded(p)) return;
+  const sc=stScript(); stPending=null;
+  stRun=Object.assign(stFull(p),{done:true,natural:false,int:null,awake:false});
+  stRun.filled=stRun.filled.slice(); stRun.skipped=stRun.skipped.slice();
+  sc.stations.forEach((s,si)=>{ if(stRun.filled.indexOf(si)<0) stFill(sc,si,sc.total); });
+  stRun.doneRounds=sc.stations.map((s,si)=>stRoundsDone(sc,si,sc.total,stRun.skipped));
+  scheduleDraftSave(); render();
+}
+/* "Leave as is": drop the run; whatever is in the rounds boxes stays exactly as it is. */
+function stLeaveEnded(){ if(!stEnded(stPending)) return; stPending=null; scheduleDraftSave(); render(); }
 function stStartOver(){ stPending=null; stPlay(); }
 function stBegin(state){
   if(stRun) stHalt();
@@ -3210,6 +3238,10 @@ function stBegin(state){
 function stTick(){
   if(!stLive()) return;
   const sc=stScript(), el=stElapsed(stRun,Date.now()), p=stationAt(sc,el);
+  /* Back to a run that ended over STN_LATE_SECS ago (Bluefy backgrounded, the tab kept): whether
+     those rounds happened is unknown, so it stops here and asks, exactly as a reload would. Before
+     any filling, so nothing goes in unasked. A shorter gap is the tab catching up: finish as usual. */
+  if(!p.seg&&el-sc.total>STN_LATE_SECS){ stAskEnded(); return; }
   /* Each station's rounds go in as it finishes, so a killed tab keeps the stations already done. */
   sc.stations.forEach((s,si)=>{ if(stRun.filled.indexOf(si)<0&&stStationOver(sc,si,el)) stFill(sc,si,el); });
   if(!p.seg){ stFinish(true); return; }
@@ -3252,6 +3284,13 @@ function stPauseResume(){
 function stSkip(){ if(!stLive()) return; stSkipAt(stScript(),stRun,Date.now()); scheduleDraftSave(); stTick(); }
 /* End is two taps, like every other way of throwing work away here. */
 function stArmEnd(on){ if(!stLive()) return; stRun.armEnd=on; stTick(); }
+/* The live run becomes a saved one waiting on the ended card (stFillEnded / stLeaveEnded). */
+function stAskEnded(){
+  stPending=stSnap(stRun);
+  clearInterval(stRun.int); if(stRun.awake) releaseAwake();
+  stRun=null; document.body.classList.remove("st-live"); syncNav();
+  scheduleDraftSave(); render();
+}
 function stFinish(natural){
   const sc=stScript(), el=natural?sc.total:stElapsed(stRun,Date.now());
   sc.stations.forEach((s,si)=>{ if(stRun.filled.indexOf(si)<0) stFill(sc,si,el); });
@@ -3339,9 +3378,12 @@ function stWrapHtml(){
       <div class="stn-next">Rounds filled in for ${filled} of ${sc.stations.length} station${sc.stations.length===1?"":"s"} — check the loads below, then Finish.</div>
       <div class="stn-ctl"><button class="stn-skip" onclick="stClose()">OK</button></div></div>`;
   }
+  if(stPending&&stEnded(stPending)) return `<div class="stn-card resume"><div class="stn-top"><span class="stn-chip">Run over</span></div>
+      <div class="stn-name">This run ended while the app was closed</div>
+      <div class="stn-ctl"><button class="stn-fill" onclick="stFillEnded()">Fill unfinished stations (${STN_ROUNDS} rounds)</button><button class="stn-skip" onclick="stLeaveEnded()">Leave as is</button></div></div>`;
   if(stPending){
     const el=stElapsed(stPending,Date.now()), p=stationAt(sc,el);
-    const where=p.seg?stPhaseLabel[p.seg.kind]+" · "+stWhere(sc,p.seg)+(stPending.pausedAt!=null?" · paused":""):"past the end";
+    const where=stPhaseLabel[p.seg.kind]+" · "+stWhere(sc,p.seg)+(stPending.pausedAt!=null?" · paused":"");
     return `<div class="stn-card resume"><div class="stn-top"><span class="stn-chip">Run in progress</span></div>
       <div class="stn-next">${escAttr(where)}</div>
       <div class="stn-ctl"><button class="stn-pause" onclick="stResume()">▶ Resume run</button><button class="stn-skip" onclick="stStartOver()">Start over</button></div></div>`;

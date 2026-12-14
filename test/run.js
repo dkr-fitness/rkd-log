@@ -712,6 +712,69 @@ DAY="meso03Wed"; stRun=null; stPending={start:1,paused:0,pausedAt:null,skip:0,sk
 sessionDraft={key:draftKey(),day:"meso03Wed",fields:{"w_1_0_0":"135"},rpe:0,strain:"",note:"",activity:null};
 persistDraft();
 eq(JSON.parse(LS["dtp-draft_2026-10-27_meso03Wed"]).stations,undefined,"...and only Tuesday's draft carries one");
+/* A saved run whose clock is already past its end (the app was closed until after it would have
+   finished): Resume never fills it on its own; the page asks. */
+resetState(); DAY="meso03Tue"; TODAY="2026-10-27";
+var keepFocusSession=focusSession, tueBlocks=onDate(2026,10,27,function(){ return realSession(8,"meso03Tue").blocks; });
+focusSession=function(){ return {blocks:tueBlocks}; };
+var stBoxes=function(){ return [1,2,3,4,5].map(function(b){ return DOM["r_"+b+"_0_0"].value; }).join(); };
+var stEndedSetup=function(){
+  [1,2,3,4,5].forEach(function(b){ DOM["r_"+b+"_0_0"]={id:"r_"+b+"_0_0",value:""}; });
+  DOM.r_1_0_0.value="6";                                     /* typed by hand */
+  /* station 3's round 1 (a work phase) was skipped before the app closed */
+  var sk=sc5.segs.findIndex(function(g){ return g.kind==="work"&&g.si===2&&g.round===1; });
+  stRun=null; stPending={start:Date.now()-3*3600e3,paused:0,pausedAt:null,skip:0,skipped:[sk],filled:[]};
+};
+stEndedSetup();
+ok(stEnded(stPending),"a run 3 h old is past its end");
+var endedCard=stWrapHtml();
+ok(endedCard.indexOf("This run ended while the app was closed")>=0,"the page says the run ended while the app was closed");
+ok(endedCard.indexOf("Fill unfinished stations (8 rounds)")>=0&&endedCard.indexOf("Leave as is")>=0,"...and offers Fill unfinished stations (8 rounds) / Leave as is");
+ok(endedCard.indexOf("Resume run")<0,"...not Resume run");
+stResume();
+eq(stBoxes(),"6,,,,","Resume on an ended run fills nothing");
+ok(stRun===null&&!!stPending,"...starts nothing, and the question stays");
+stFillEnded();
+eq(stBoxes(),"6,8,7,8,8","Fill: every empty box gets its rounds (a skipped round doesn't count); a typed number stays");
+ok(stPending===null&&stRun&&stRun.done,"...and the run is closed out");
+ok(stWrapHtml().indexOf("This run ended")<0,"...so the question isn't asked again");
+stEndedSetup();
+stLeaveEnded();
+eq(stBoxes(),"6,,,,","Leave as is: nothing is filled");
+ok(stPending===null&&stRun===null,"...and the run is dropped");
+stRun=null; stPending={start:Date.now()-60e3,paused:0,pausedAt:null,skip:0,skipped:[],filled:[]};
+ok(!stEnded(stPending),"a run still under way is not ended");
+ok(stWrapHtml().indexOf("Resume run")>=0&&stWrapHtml().indexOf("This run ended")<0,"...and still offers Resume run");
+stFillEnded(); stLeaveEnded();
+ok(!!stPending,"...Fill / Leave do nothing to a run that hasn't ended");
+stPending={start:Date.now()-3*3600e3,paused:0,pausedAt:Date.now()-3*3600e3+60e3,skip:0,skipped:[],filled:[]};
+ok(!stEnded(stPending),"a run paused before its end is not ended, however long ago");
+/* The same card when a backgrounded tab (run still live in memory) comes back over 10 min past
+   the end; under that, the run finishes on its own as before. */
+["syncNav","releaseAwake","keepAwake","flashAlert","say","bell","chime","stPaint","stCue","clearInterval"].forEach(function(f){ if(typeof this[f]!=="function") this[f]=function(){}; },this);
+if(typeof focusIdx==="undefined") focusIdx=null;
+if(typeof run==="undefined") run=null;
+var keepPaint=stPaint; stPaint=function(){};
+var stLiveAt=function(secsPastEnd){
+  stEndedSetup();
+  stRun=Object.assign(stPending,{start:Date.now()-(sc5.total+secsPastEnd)*1000,done:false,lastI:-1,warnedI:-1,armEnd:false,awake:false,int:null});
+  stPending=null;
+};
+stLiveAt(11*60); stTick();
+eq(stBoxes(),"6,,,,","back 11 min after the end: nothing filled on its own");
+ok(stRun===null&&!!stPending&&stEnded(stPending),"...the run waits on the ended card");
+ok(stWrapHtml().indexOf("This run ended while the app was closed")>=0,"...which says so");
+stFillEnded();
+eq(stBoxes(),"6,8,7,8,8","...and Fill still fills from there");
+stLiveAt(11*60); stTick(); stLeaveEnded();
+eq(stBoxes(),"6,,,,","...or Leave as is leaves it");
+stLiveAt(9*60); stTick();
+eq(stBoxes(),"6,8,7,8,8","back 9 min after the end: it finishes on its own, as before");
+ok(stRun&&stRun.done&&stRun.natural&&stPending===null,"...as a natural finish, no card");
+stLiveAt(10*60-1); stTick();
+ok(stRun&&stRun.done&&stPending===null,"just under 10 min: still finishes normally (the card is for more than 10)");
+stPaint=keepPaint;
+focusSession=keepFocusSession;
 stRun=null; stPending=null; resetState();
 ok(SRC.indexOf("function onDayChange(){ closeFocus(); flushDraft(); stopBlock(); stHalt(); render(); }")>=0,"a day change saves the run first, then stops it");
 ok(SRC.indexOf("resetCurDraft(); draftHold=true; stClear();")>=0,"Finish clears the run");
@@ -1173,6 +1236,36 @@ eq(fx.map(function(s){return s.bi+"."+s.ei+"."+s.i;}).join(" "),"1.0.0 1.1.0 1.0
    "an extra set extends only the exercise it was added to");
 eq(fx[4].total,3,"...and its total counts the extra");
 eq(focusStepsFor([],function(){return 0;}).length,0,"no blocks -> no steps");
+
+section("Set mode — readable on every zone colour");
+/* Set mode shows the zone wash once the strap has streamed for 2 min. Its secondary lines (HR,
+   rx, plates/reason, Weight/Reps labels, Next) must stay ≥4.5:1 on every stop of every zone
+   gradient. Computed from the CSS itself: the dark layer over the wash and the text colour. */
+(function(){
+  var hex=function(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; };
+  var lum=function(c){ c=c.map(function(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; };
+  var over=function(fg,a,bg){ return bg.map(function(b,i){ return fg[i]*a+b*(1-a); }); };
+  var ratio=function(a,b){ var x=lum(a),y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+  var wash=SRC.match(/body\.ivt-amb #focus\{--fwash:linear-gradient\(rgba\(0,0,0,([\d.]+)\),rgba\(0,0,0,\1\)\)\}/);
+  ok(!!wash,"set mode lays a dark layer over the zone wash");
+  var a=wash?+wash[1]:0;
+  var rule=SRC.match(/body\.ivt-amb #focus :is\(([^)]*)\)\{color:rgba\(255,255,255,([\d.]+)\)\}/);
+  ok(!!rule,"...and gives its secondary lines a near-white colour on it");
+  var sels=rule?rule[1].split(","):[];
+  [".f-hr",".f-rx",".f-plates",".f-why",".f-row label",".f-next"].forEach(function(c){ ok(sels.indexOf(c)>=0,"...including "+c); });
+  var ta=rule?+rule[2]:0, worst=99, where="";
+  [1,2,3,4,5].forEach(function(z){
+    ok(SRC.indexOf("body.ivt-amb.z"+z+" #focus{background-image:var(--fwash),var(--zg"+z+")}")>=0,"Z"+z+" wash in set mode carries the dark layer");
+    var g=SRC.match(new RegExp("--zg"+z+":linear-gradient\\(160deg,(#[0-9A-Fa-f]{6}),(#[0-9A-Fa-f]{6})\\)"));
+    ok(!!g,"Z"+z+" gradient stops found");
+    if(!g) return;
+    [g[1],g[2]].forEach(function(stop){
+      var bg=over([0,0,0],a,hex(stop)), fg=over([255,255,255],ta,bg), r=ratio(fg,bg);
+      if(r<worst){ worst=r; where="Z"+z+" "+stop; }
+    });
+  });
+  ok(worst>=4.5,"worst contrast "+worst.toFixed(2)+":1 ("+where+") is at least 4.5:1");
+})();
 
 section("Durable drafts — autosave");
 resetState();
