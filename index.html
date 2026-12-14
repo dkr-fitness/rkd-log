@@ -281,14 +281,9 @@ body.ivt-amb .selects{background:transparent}
 /* Scales with the viewport so it stays big on a phone without overflowing a narrow one. */
 .ivt-phase .time{font-family:var(--disp); font-weight:700; font-size:clamp(76px,24vw,116px); line-height:.95; font-variant-numeric:tabular-nums; margin:6px 0}
 .ivt-phase .rd{font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
-.hist-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px}
-.hist-card .h{display:flex; justify-content:space-between; align-items:center; font-weight:700; margin-bottom:4px; gap:8px}
-.hist-card .sub{color:var(--muted); font-size:13px}
 .pxi-pill{font-family:var(--disp); font-weight:700; font-size:15px; color:var(--z4); white-space:nowrap}
 .medal-pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--surface); border:1px solid var(--line)}
 .plan-chip{display:inline-block; margin:0 0 12px; padding:4px 12px; border-radius:999px; font-family:var(--disp); font-weight:700; font-size:14px; letter-spacing:.04em; background:var(--surface); border:1px solid var(--line)}
-.note-ic{color:var(--muted); vertical-align:middle; flex-shrink:0}
-.note-full{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; font-size:13px; white-space:pre-wrap}
 .pr-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px}
 /* PR grid grouping: what the active block programmes leads, the rest folds away. */
 .pr-h{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:7px}
@@ -407,6 +402,42 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 .f-nav button{flex:1; min-height:48px; border-radius:10px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-size:16px; font-weight:700}
 .f-nav span{font-size:14px; color:var(--muted); min-width:56px; text-align:center}
 .f-next{font-size:14px; color:var(--muted)}
+/* ===== History list + session snapshot ===== */
+.hchips{display:flex; gap:8px; margin:0 0 12px}
+.hchip{flex:0 0 auto; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:14px; font-weight:600}
+.hchip.on{background:var(--amber); border-color:var(--amber); color:var(--bg)}
+.hg-h{display:flex; justify-content:space-between; align-items:center; gap:8px; margin:14px 2px 6px; font-family:var(--disp); font-weight:700; font-size:14px; letter-spacing:.08em; color:var(--muted)}
+.hg-t{display:flex; gap:10px; font-family:var(--body); font-size:13px; letter-spacing:0}
+.ht{display:inline-flex; align-items:center; gap:4px; color:var(--text)} .ht i{width:9px; height:9px; border-radius:50%}
+.hg{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.hrow{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; background:none; border:none; border-top:1px solid var(--line); color:var(--text); text-align:left; font:inherit}
+.hrow:first-child{border-top:none}
+.hr-l{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.hr-d{font-size:12px; color:var(--muted)}
+.hr-n{font-family:var(--disp); font-weight:700; font-size:17px; text-transform:uppercase; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hr-s{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hr-r{flex:0 0 auto; display:flex; align-items:center; gap:6px}
+.hr-go{color:var(--muted); font-size:20px}
+.hio{display:flex; gap:8px; margin:6px 0 4px}
+.hio button{flex:1; min-height:40px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:13px; font-weight:600}
+.snap-top{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.snap-back{flex:0 0 auto; min-height:44px; padding:0 4px; background:none; border:none; color:var(--amber); font-size:16px; font-weight:700}
+.snap-sel{flex:1; min-width:0; min-height:40px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:14px; padding:0 8px}
+.snap-d{font-size:13px; color:var(--muted)}
+.snap-n{font-family:var(--disp); font-weight:700; font-size:24px; line-height:1.1; text-transform:uppercase; letter-spacing:.02em}
+.snap-sum{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; font-size:14px; color:var(--text)}
+.snap-sum .dot{color:var(--muted)}
+.snap-card{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.snap-b{padding:7px 12px; border-top:1px solid var(--line)} .snap-b:first-child{border-top:none}
+.snap-bh{display:flex; justify-content:space-between; gap:8px; font-family:var(--disp); font-weight:700; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.snap-tm{color:var(--amber); flex:0 0 auto}
+.snap-ex{padding:2px 0}
+.snap-en{font-size:14px; font-weight:700}
+.snap-rx{font-weight:400; color:var(--muted)}
+.snap-chips{display:flex; flex-wrap:wrap; gap:4px; margin-top:3px}
+.schip{font-family:var(--mono); font-size:12px; padding:1px 6px; border-radius:5px; background:var(--raised); border:1px solid var(--line)}
+.snap-none,.snap-empty{font-size:13px; color:var(--muted)}
+.snap-note{margin-top:10px; padding:10px 12px; border-left:3px solid var(--blue); background:var(--card); border-radius:8px; font-size:14px; white-space:pre-wrap}
 /* ===== Tuesday stations run ===== */
 #stWrap{display:contents} /* so the live card pins against the page, not its own wrapper */
 body.st-live #dock:has(> .dock-idle){display:none} /* "press ▶ on that block" doesn't apply mid-run */
@@ -3781,6 +3812,7 @@ function onDayChange(){ closeFocus(); flushDraft(); stopBlock(); stHalt(); rende
 function setView(v){
   if(view==="session"&&v!=="session"){ closeFocus(); captureSessionDraft(); flushDraft(); viewWeeks=0; }
   if(view==="hep"&&v!=="hep") stopHepClock();
+  if(v==="history") histSnap=null; /* the History tab always opens on the list */
   view=v;
   document.getElementById("tabS").className="tab"+(v==="session"?" active":"");
   document.getElementById("tabP").className="tab"+(v==="pxi"?" active":"");
@@ -4541,9 +4573,177 @@ function toggleWeeklyRest(){
    stored name is untouched, and Meso 01's "Goblet or Safety Bar Squat" entries keep theirs.
    SQUAT_NAME sits with MESO03_RECOVERY. */
 const entryName=e=>e&&e.name==="Safety Bar Squat"?SQUAT_NAME:e?e.name:"";
+/* ================= HISTORY: LIST + SESSION SNAPSHOT =================
+   Read-only views over the saved logs. Nothing here writes, and the saved format is unchanged. */
+let histFilter="cycle"; /* cycle | lifts | all — this session only */
+let histSnap=null;      /* loadLogs() index of the session open in the snapshot, or null for the list */
+let histScroll=0;       /* the list's scroll position, put back on the way out of a snapshot */
+const isLiftLog=l=>l.type!=="rest"&&(LIFT_DAYS.includes(l.day)||l.day==="strengthFree");
+const logDay=l=>{ const d=new Date(l&&l.date); return isNaN(d)?null:d; };
+const medalColorOf=m=>m==="GOLD"?"var(--gold)":m==="SILVER"?"var(--silver)":m==="BRONZE"?"var(--bronze)":(m==="Rest ✓"||m==="Done ✓")?"var(--green)":"var(--muted)";
+const medalPillHtml=m=>m?`<span class="medal-pill" style="color:${medalColorOf(m)}">${escAttr(m)}</span>`:"";
+/* "RACK PULL + SQUAT" from "MONDAY — RACK PULL + SQUAT": the day is already on the row. */
+const histName=n=>String(n||"").replace(/^(MON|TUES|WEDNES|THURS|FRI|SATUR|SUN)DAY\s*—\s*/i,"");
+const dropParens=n=>String(n||"").replace(/\s*\([^)]*\)/g,"").trim();
+/* Monday of a date's calendar week, local time. Blocks start on Mondays, so a Mon–Sun week is
+   always one block week. */
+function weekMonday(d){ const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()); m.setDate(m.getDate()-((m.getDay()+6)%7)); return m; }
+/* The list's weeks, newest first: each with its sessions (log indices, newest first) and a tally
+   of medals. "lifts" is every lift day on record; "cycle" is everything since the current cycle
+   began; "all" is everything. */
+function histGroups(logs,filter,cycleStart){
+  const from=filter==="cycle"&&cycleStart?cycleStart:null;
+  const items=logs.map((l,idx)=>({l,idx,d:logDay(l)}))
+    .filter(o=>o.d&&(!from||o.d>=from)&&(filter!=="lifts"||isLiftLog(o.l)))
+    .sort((a,b)=>b.d-a.d||b.idx-a.idx);
+  const groups=[], byKey={};
+  items.forEach(o=>{
+    const mon=weekMonday(o.d), k=mon.getTime();
+    let g=byKey[k];
+    if(!g){ const sun=new Date(mon); sun.setDate(sun.getDate()+6);
+      g=byKey[k]={mon,sun,block:blockOf(o.l),items:[],tally:{GOLD:0,SILVER:0,BRONZE:0}}; groups.push(g); }
+    g.items.push(o.idx); if(o.l.medal in g.tally) g.tally[o.l.medal]++;
+  });
+  return groups;
+}
+/* "WEEK 7 · NOV 30 – DEC 6"; a week from an earlier block says which ("MESO 2 · WEEK 3 · …"). */
+function histWeekLabel(g,curId){
+  const md=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const range=g.mon.getMonth()===g.sun.getMonth()?md(g.mon)+" – "+g.sun.getDate():md(g.mon)+" – "+md(g.sun);
+  const b=g.block, wk=b.id==="pre"?"":"Week "+b.week;
+  return [b.id!==curId?b.label:"",wk,range].filter(Boolean).join(" · ").toUpperCase();
+}
+/* Sets done / prescribed. A plan-medalled day uses the count it was stamped with (pain credit
+   included); otherwise a set is done when its second box is > 0, extras capped at the prescription. */
+function setsDone(l){
+  if(l.plan&&l.plan.total) return {done:l.plan.done,total:l.plan.total};
+  let done=0,total=0;
+  (l.entries||[]).forEach(e=>{ const n=e.programmed||e.sets.length, d=e.sets.filter(s=>parseFloat(s.r)>0).length; total+=n; done+=Math.min(d,n); });
+  return {done,total};
+}
+/* "RDL 155 × 5 × 4": the heaviest top set of the day, and how many sets were done at that weight. */
+function topLiftText(l){
+  let best=null;
+  (l.entries||[]).forEach(e=>{ const t=topSet(e.sets); if(t&&t.w>0&&(!best||t.w>best.t.w)) best={e,t}; });
+  if(!best) return "";
+  const n=best.e.sets.filter(s=>parseFloat(s.w)===best.t.w&&parseFloat(s.r)>0).length;
+  return dropParens(entryName(best.e)).replace(/^Romanian Deadlift\b/,"RDL")+" "+best.t.w+" × "+best.t.r+(n>1?" × "+n:"");
+}
+/* The row's muted line: the top lift, or on stations/cardio days the stations and minutes. */
+function histLine(l){
+  if(l.type==="rest") return "Rest day";
+  const mins=l.duration>=60?Math.round(l.duration/60)+" min":"";
+  const z2=l.zoneMins&&l.zoneMins[2]>=0.5?"Z2 "+Math.round(l.zoneMins[2])+" min":"";
+  const stn=(l.entries||[]).filter(e=>e.key==="Conditioning Station"&&e.sets.some(s=>parseFloat(s.r)>0));
+  if(stn.length) return [stn.length+" station"+(stn.length===1?"":"s"),mins,z2].filter(Boolean).join(" · ");
+  const sd=setsDone(l), sets=sd.total?sd.done+"/"+sd.total+" sets":"";
+  return [topLiftText(l)||mins,topLiftText(l)?"":z2,sets].filter(Boolean).join(" · ");
+}
+/* One logged set as a chip: "155×5", "BW×8", "25×40yd", "45s", "8 rds". Empty sets get none. */
+function setChip(s,unit){
+  const w=String(s.w||"").trim(), r=String(s.r||"").trim(); if(!w&&!r) return "";
+  const u=unit==="yd"?"yd":unit==="sec"?"s":unit==="min"?" min":unit==="rds"?" rds":"";
+  if(!w&&unit) return r+u; /* a hold, minutes, rounds or yards with no load logged */
+  return (w||"BW")+"×"+(r||"–")+u;
+}
+/* A saved rx's short form, "4 × 4–5 @ RPE 8" (rxSplit turns the @ into a ·). */
+const rxShortAt=rx=>rxSplit(rx).short.replace(" · "," @ ");
+/* The block's prescribed timing, as its card on the Session page shows it — except a Tuesday
+   station, whose card says "5 min" but which runs 8 × 20/10. */
+const blockTiming=b=>b.ex.some(ex=>ex.key==="Conditioning Station")?STN_ROUNDS+" × "+STN_WORK+"/"+STN_REST+" s":b.bells?(b.bells===1?fmt(b.mins*60):b.bells+" × "+fmt(interval(b))):b.mins?b.mins+" min":"";
+/* The day's template as it stood on the session's date, for block names and timings. Templates
+   read the calendar in several places (meso phases, Meso 3's week), so the clock is pinned to the
+   session's start for this one synchronous call and put back after. Thursday's picks come from
+   the log. A Freeform day has no template; anything that fails returns null (no timings shown). */
+function tplForLog(l){
+  const at=logDay(l); if(!at||!l.day||l.day==="strengthFree"||l.type==="rest") return null;
+  const Real=Date, keepThu=thuPick, t=at.getTime();
+  function Pinned(...a){ return a.length?new Real(...a):new Real(t); }
+  Pinned.prototype=Real.prototype; Pinned.now=()=>t; Pinned.parse=Real.parse; Pinned.UTC=Real.UTC;
+  try{
+    window.Date=Pinned;
+    if(l.day==="meso03Thu") thuPick={cardio:l.cardio||"green",routine:l.routine||null};
+    return getSession(l.week||8,l.day);
+  }catch(e){ return null; }
+  finally{ window.Date=Real; thuPick=keepThu; }
+}
+/* The saved entries under the template's blocks, matched by name (then by key, for a renamed
+   exercise — never the shared station key). Whatever doesn't match goes in a last group with
+   no timing, in saved order, so nothing logged is ever hidden. */
+function snapBlocks(l,tpl){
+  const ents=l.entries||[], left=ents.map((e,i)=>i), out=[];
+  const take=pred=>{ const j=left.findIndex(i=>pred(ents[i])); return j<0?null:left.splice(j,1)[0]; };
+  if(tpl) tpl.blocks.forEach(b=>{
+    const rows=[];
+    b.ex.forEach(ex=>{
+      if(!(ex.sets>0&&ex.n)) return;
+      let i=take(e=>e.name===ex.n); if(i==null&&ex.key!=="Conditioning Station") i=take(e=>e.key===ex.key);
+      if(i!=null) rows.push({e:ents[i],unit:ex.rUnit||""});
+    });
+    if(rows.length) out.push({name:b.letter+" · "+b.t,timing:blockTiming(b),rows});
+  });
+  if(left.length) out.push({name:tpl?"Other":"",timing:"",rows:left.sort((a,b)=>a-b).map(i=>({e:ents[i],unit:""}))});
+  return out;
+}
+function histSetFilter(f){ histFilter=f; render(); }
+function histOpen(idx){
+  if(histSnap==null) histScroll=window.scrollY||0;
+  histSnap=idx; render(); window.scrollTo(0,0);
+}
+function histBack(){ histSnap=null; render(); window.scrollTo(0,histScroll); }
+const histDayDate=l=>{ const d=logDay(l); return d?d.toLocaleDateString(undefined,{weekday:"short"})+" · "+d.toLocaleDateString(undefined,{month:"short",day:"numeric"}):""; };
+function histListHtml(logs){
+  const c=currentCycle(), groups=histGroups(logs,histFilter,c?c.start:null), curId=blockFor().id;
+  const chip=(f,t)=>`<button class="hchip${histFilter===f?" on":""}" onclick="histSetFilter('${f}')">${t}</button>`;
+  let h=`<div class="hchips">${chip("cycle","This cycle")}${chip("lifts","Lifts only")}${chip("all","All")}</div>`;
+  if(!groups.length) h+=`<div class="meta">${logs.length?"Nothing here for this filter.":"No sessions logged yet. Your first save lands here — with PRs and RKD computed automatically."}</div>`;
+  groups.forEach(g=>{
+    const t=g.tally, tally=["GOLD","SILVER","BRONZE"].filter(k=>t[k]).map(k=>`<span class="ht"><i style="background:${medalColorOf(k)}"></i>${t[k]}</span>`).join("");
+    h+=`<div class="hg-h"><span>${escAttr(histWeekLabel(g,curId))}</span><span class="hg-t">${tally}</span></div><div class="hg">`;
+    g.items.forEach(idx=>{ const l=logs[idx], line=histLine(l);
+      h+=`<button class="hrow" onclick="histOpen(${idx})"><span class="hr-l"><span class="hr-d">${escAttr(histDayDate(l))}</span>
+        <span class="hr-n">${escAttr(histName(l.name))}</span>${line?`<span class="hr-s">${escAttr(line)}</span>`:""}</span>
+        <span class="hr-r">${medalPillHtml(l.medal)}<span class="hr-go">›</span></span></button>`;
+    });
+    h+=`</div>`;
+  });
+  return h;
+}
+function snapshotHtml(logs,idx){
+  const l=logs[idx], sd=setsDone(l), tpl=tplForLog(l);
+  const order=logs.map((x,i)=>({i,d:logDay(x)})).filter(o=>o.d).sort((a,b)=>b.d-a.d||b.i-a.i);
+  const opts=order.map(o=>`<option value="${o.i}"${o.i===idx?" selected":""}>${escAttr(histDayDate(logs[o.i])+" · "+dropParens(histName(logs[o.i].name)).toLowerCase())}</option>`).join("");
+  const sum=[medalPillHtml(l.medal),l.duration>=60?Math.round(l.duration/60)+" min":"",sd.total?sd.done+"/"+sd.total+" sets":"",l.pxi!=null?`<span${l.pxi<0?' style="color:var(--red)"':""}>RKD ${l.pxi}</span>`:"",blockTag(blockOf(l))].filter(Boolean);
+  let h=`<div class="snap-top"><button class="snap-back" onclick="histBack()">‹ History</button>
+    <select class="snap-sel" aria-label="Past session" onchange="histOpen(+this.value)">${opts}</select></div>
+    <div class="snap-d">${escAttr(histDayDate(l))}</div>
+    <div class="snap-n">${escAttr(histName(l.name))}</div>
+    <div class="snap-sum">${sum.join('<span class="dot">·</span>')}</div>`;
+  if(l.type==="rest") h+=`<div class="snap-empty">Rest day.</div>`;
+  else if(!(l.entries||[]).length) h+=`<div class="snap-empty">No sets logged.</div>`;
+  const blocks=snapBlocks(l,tpl);
+  if(blocks.length) h+=`<div class="snap-card">`;
+  blocks.forEach(b=>{
+    h+=`<div class="snap-b">${b.name?`<div class="snap-bh"><span>${escAttr(b.name)}</span>${b.timing?`<span class="snap-tm">${escAttr(b.timing)}</span>`:""}</div>`:""}`;
+    b.rows.forEach(({e,unit})=>{
+      const rx=rxShortAt(e.rx), chips=e.sets.map(s=>setChip(s,unit)).filter(Boolean);
+      h+=`<div class="snap-ex"><div class="snap-en">${escAttr(dropParens(entryName(e)))}${rx?`<span class="snap-rx"> · ${escAttr(rx)}</span>`:""}</div>
+        <div class="snap-chips">${chips.length?chips.map(c=>`<span class="schip">${escAttr(c)}</span>`).join(""):`<span class="snap-none">no sets</span>`}</div>
+        ${(e.symptoms||[]).map(x=>`<div class="ex-pain">⚠ ${escAttr(painText(x))}</div>`).join("")}${e.note?`<div class="ex-xnote">✎ ${escAttr(e.note)}</div>`:""}</div>`;
+    });
+    h+=`</div>`;
+  });
+  if(blocks.length) h+=`</div>`;
+  if(l.note) h+=`<div class="snap-note">${escAttr(l.note)}</div>`;
+  h+=`<div class="row2" style="margin-top:12px"><button onclick="copySummary(${idx})">Copy summary</button></div>`;
+  return h;
+}
 function renderHistory(m){
   document.getElementById("title").textContent="History & PRs";
   const logs=loadLogs();
+  /* A session open in the snapshot: that view instead of the list. */
+  if(histSnap!=null&&logs[histSnap]){ m.innerHTML=snapshotHtml(logs,histSnap); return; }
+  histSnap=null;
   const prs={};
   logs.forEach(l=>(l.entries||[]).forEach(e=>{
     if(!(e.key in PR_KEYS))return;
@@ -4560,18 +4760,17 @@ function renderHistory(m){
      PR_KEYS entry is still scored, and its tile appears the moment one is logged. */
   const prKeys=Object.keys(PR_KEYS).filter(k=>prs[k]);
   let h="";
-  /* Export/Import first: it used to sit past the whole PR grid, the weekly totals and every
-     history card, which is a long scroll to reach the one control you want when moving devices. */
-  h+=`<div class="row2" style="margin-bottom:14px"><button onclick="exportLogs()">Export JSON</button><button onclick="exportCycle()">Export this cycle so far</button><button onclick="importLogs()">Import JSON</button></div>`;
-  h+=`<div class="notecard" style="margin-bottom:14px">
-    <label>Paste Workout</label>
+  /* The session list leads (filter chips on top); PRs and weekly totals follow it, then Paste
+     Workout (folded) and one compact Export / Import row at the bottom. */
+  const paste=`<div class="notecard collapsed pr-rest" id="pastePanel" style="margin-bottom:14px">
+    <label class="formref-label" onclick="this.parentNode.classList.toggle('collapsed')">Paste Workout<span class="formref-ind">▾</span></label><div class="formref-body">
     <textarea id="pasteWorkoutInput" rows="6" placeholder="RKD-WORKOUT
 DATE: YYYY-MM-DD
 Exercise Name | SetsxReps | Cue
 END-WORKOUT"></textarea>
     <div class="row2" style="margin-top:8px"><button class="btn2 acc" onclick="importPastedWorkout()">Import</button></div>
     <div id="pasteWorkoutOut"></div>
-  </div>`;
+  </div></div>`;
   const prTile=k=>{const p=prs[k];
     const unit=PR_KEYS[k]==="sec"||PR_KEYS[k]==="hold"?"s":PR_KEYS[k]==="+lb"?" lb":PR_KEYS[k]==="kg"?" kg":PR_KEYS[k]==="reps"?" reps":"";
     return `<div class="pr"><div class="l">${PR_LABEL[k]||k}${PR_KEYS[k]==="lb"?" · e1RM":""}</div><div class="v">${Math.round(p.v)+unit}</div>${p.raw?`<div class="sub" style="font-size:12px;color:var(--muted)">${p.raw}</div>`:""}</div>`;};
@@ -4625,23 +4824,7 @@ END-WORKOUT"></textarea>
     }
     h+=`</div>`;
   }
-  if(!logs.length)h+=`<div class="meta">No sessions logged yet. Your first save lands here — with PRs and RKD computed automatically.</div>`;
-  logs.map((l,idx)=>({l,idx})).reverse().forEach(({l,idx})=>{
-    const dt=new Date(l.date);
-    const medalColor=l.medal==="GOLD"?"var(--gold)":l.medal==="SILVER"?"var(--silver)":l.medal==="BRONZE"?"var(--bronze)":(l.medal==="Rest ✓"||l.medal==="Done ✓")?"var(--green)":"var(--muted)";
-    const dl=DAY_LABEL[l.day]||"";
-    const strainPill=l.strain!=null?`<span class="pxi-pill" style="color:var(--z2)">Strain ${l.strain.toFixed(1)}</span>`:"";
-    const symCount=(l.entries||[]).reduce((n,e)=>n+((e.symptoms||[]).length),0);
-    const symPill=symCount?`<span class="pxi-pill" style="color:var(--amber)">⚠ ${symCount}</span>`:"";
-    const noteIcon=l.note?`<svg class="note-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="${escAttr(l.note)}" style="cursor:pointer" onclick="toggleNote(${idx})"><path d="M4 4h13l3 3v13H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`:"";
-    h+=`<div class="hist-card"><div class="h"><span>${blockTag(blockOf(l))}${dl?" · "+dl:""} · ${l.name}</span>
-      <span style="display:flex;align-items:center;gap:8px">${l.pxi!=null?`<span class="pxi-pill"${l.pxi<0?' style="color:var(--red)"':''}>RKD ${l.pxi}</span>`:""}${l.medal?`<span class="medal-pill" style="color:${medalColor}">${l.medal}</span>`:""}${strainPill}${symPill}${noteIcon}<span style="font-weight:400;color:var(--muted);font-size:13px">${dt.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></span></div>
-    <div class="sub">${l.duration?fmt(l.duration)+" · ":""}${l.rpe?"RPE "+l.rpe:""}${l.plan?(l.rpe?" · ":"")+planText(l.plan):""}${l.activity?" · "+l.activity:""}${l.zoneMins?" · "+l.zoneMins.map((z,i)=>i>0&&z>=0.5?"Z"+i+" "+Math.round(z)+"m":null).filter(Boolean).join(" "):""}</div>
-    ${(l.entries||[]).map(e=>(e.symptoms||[]).map(x=>`<div class="ex-pain">⚠ ${escAttr(entryName(e))}: ${escAttr(painText(x))}</div>`).join("")
-      +(e.note?`<div class="ex-xnote">✎ ${escAttr(entryName(e))}: ${escAttr(e.note)}</div>`:"")).join("")}
-    ${l.note?`<div class="note-full" id="noteFull${idx}" style="display:none">${escAttr(l.note)}</div>`:""}
-    <div class="row2"><button onclick="copySummary(${idx})">Copy summary</button></div></div>`;});
-  m.innerHTML=h;
+  m.innerHTML=histListHtml(logs)+h+paste+`<div class="hio"><button onclick="exportLogs()">Export all</button><button onclick="exportCycle()">Export cycle</button><button onclick="importLogs()">Import</button></div>`;
 }
 function priorBestValue(logs,uptoIdx,key){
   let best=null;
@@ -4701,10 +4884,6 @@ function copySummary(idx){
   const logs=loadLogs(); if(!logs[idx])return;
   const text=buildSummary(logs,idx);
   navigator.clipboard.writeText(text).then(()=>toast("Summary copied")).catch(()=>toast("Copy failed"));
-}
-function toggleNote(idx){
-  const el=document.getElementById("noteFull"+idx);
-  if(el) el.style.display=el.style.display==="none"?"block":"none";
 }
 function collectHep(){
   const hep={}, hepDetail={};

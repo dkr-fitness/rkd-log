@@ -181,7 +181,8 @@ loadRegions(
   region("const PTS=","const LIFT_DAYS="),                          /* curves, medals, zones */
   region("const LIFT_DAYS=","/* The only templates that still read"), /* medal-eligible days */
   region("function curModel(){","/* ================= STATE"),      /* curve per day         */
-  region("function weeklyTotals(logs){","function renderHistory(m){"),
+  region("function weeklyTotals(logs){","/* ================= HISTORY: LIST + SESSION SNAPSHOT"),
+  region("/* ================= HISTORY: LIST + SESSION SNAPSHOT","function renderHistory(m){"), /* history list + snapshot */
   region("const e1rm=","const DAY_LABEL="),                         /* PR_KEYS + PR_LABEL    */
   region("const setKey=(bi,ei)=>","/* ================= HEP"),           /* extra-set keying */
   region("function blockHtml(s,bi){","/* ---- Extra sets ---- */"),      /* set rows + controls */
@@ -219,7 +220,7 @@ function exOf(day,key){ return exList(day).filter(function(e){return e.key===key
 /* The PR grid lives inside renderHistory(); wrap the tile-building slice as a function. */
 loadRegions("function prGrid(logs){\n"+region("  const prs={};","  const totals=weeklyTotals(logs);")+"\n  return h;\n}");
 /* The weekly-RKD block that follows it: bar scaling and the current-block/earlier split. */
-loadRegions("function weeklyBlock(logs){\n  let h=\"\";\n"+region("  const totals=weeklyTotals(logs);","  if(!logs.length)h+=")+"\n  return h;\n}");
+loadRegions("function weeklyBlock(logs){\n  let h=\"\";\n"+region("  const totals=weeklyTotals(logs);","  m.innerHTML=histListHtml(logs)")+"\n  return h;\n}");
 /* The entry-collection half of saveSession(), now its own function so the live plan chip counts
    the same entries Finish saves: how many set rows get read, and how an extra set beyond the
    prescription is recorded. */
@@ -1134,7 +1135,7 @@ ok(/Back Squat \(Meso 3\) · e1RM/.test(hh),"Meso 3's squat (key Safety Bar Squa
 ok(!/Safety Bar/.test(hh),"...and the tile no longer says safety bar");
 /* Export/Import moved to the top of the page, so it is the one thing this slice always emits —
    including on a device with nothing logged yet, which is exactly when you reach for Import. */
-ok(/exportLogs\(\)/.test(prGrid([])),"export/import renders even with no sessions");
+ok(SRC.indexOf('m.innerHTML=histListHtml(logs)+h+paste+`<div class="hio"><button onclick="exportLogs()">Export all</button><button onclick="exportCycle()">Export cycle</button><button onclick="importLogs()">Import</button></div>`;')>=0,"export/import renders even with no sessions (one compact row at the bottom)");
 ok(!/class="pr"/.test(prGrid([])),"...and no sessions still means no tiles");
 
 section("PR grid — current block leads, the rest folds away");
@@ -1963,7 +1964,61 @@ onDate(2026,9,10,function(){
   var fr1=formReferenceHtml(realSession(8,"fullBodyB"));
   ok(/handles in front/.test(fr1)&&fr1.indexOf("Back Squat (straight bar)")<0,"Meso 1's goblet-or-safety-bar squat keeps the safety-bar entry");
 });
-ok(SRC.indexOf("✎ ${escAttr(entryName(e))}")>=0&&SRC.indexOf("⚠ ${escAttr(entryName(e))}")>=0&&SRC.indexOf("- ${entryName(e)}: prescribed")>=0,"History notes, symptoms and Copy summary all use the display name");
+ok(SRC.indexOf("${escAttr(dropParens(entryName(e)))}")>=0&&SRC.indexOf("- ${entryName(e)}: prescribed")>=0,"the History snapshot (symptoms and notes sit under it) and Copy summary use the display name");
+
+section("History — list and session snapshot");
+(function(){
+  var L=function(date,day,name,medal,entries,extra){ var o={date:date,day:day,name:name,medal:medal,entries:entries||[]}; for(var k in extra||{}) o[k]=extra[k]; return o; };
+  var lift=[{key:"Rack Pull",name:"Rack Pull",rx:"4 × 4–5 @ RPE 8 · ramp",sets:[{w:"185",r:"5"},{w:"185",r:"5"},{w:"185",r:"4"},{w:"",r:""}]},
+            {key:"Romanian Deadlift (DB)",name:"Romanian Deadlift (barbell)",rx:"3 × 6–8",sets:[{w:"155",r:"8"},{w:"155",r:"8"},{w:"155",r:"7"}]},
+            {key:"Pallof",name:"Pallof Press",rx:"2 × 10/side",sets:[{w:"",r:"10"},{w:"",r:"10"},{w:"",r:"10"}],extra:1,programmed:2}];
+  var logs=[
+    L("2026-11-23T17:00:00","meso03Mon","MONDAY — Rack Pull","SILVER",lift),
+    L("2026-11-10T17:00:00","meso03Tue","ZONE 2 STATIONS — Optional","GOLD",[{key:"Conditioning Station",name:"Upright bike",rx:"8 × 20 s work / 10 s rest",sets:[{w:"",r:"8"}]},{key:"Conditioning Station",name:"Curtsy lunge",rx:"8 × 20 s work / 10 s rest",sets:[{w:"",r:"7"}]}],{duration:1700,zoneMins:[0,2,22,3,0,0]}),
+    L("2026-11-30T17:00:00","meso03Mon","MONDAY — Rack Pull","GOLD",lift,{plan:{done:9,total:9,prog:1},duration:3000}),
+    L("2026-12-06T10:00:00","sun","SUNDAY — Recovery","Done ✓",[]),
+    L("2026-08-20T17:00:00","fullBodyA","FULL BODY A","BRONZE",lift),
+    {date:"2026-12-02T08:00:00",day:"meso03Wed",type:"rest",medal:"Rest ✓",entries:[],name:"Rest"}];
+  var g=histGroups(logs,"all",null);
+  eq(g.map(function(x){return x.items.join(",");}).join(" | "),"3,5,2 | 0 | 1 | 4","weeks newest first, sessions newest first within a week");
+  eq(g[0].mon.getDate()+"–"+g[0].sun.getDate(),"30–6","...a week runs Mon Nov 30 – Sun Dec 6");
+  eq(JSON.stringify(g[0].tally),'{"GOLD":1,"SILVER":0,"BRONZE":0}',"...with a medal tally (rest/done don't count)");
+  eq(histWeekLabel(g[0],"meso03"),"WEEK 7 · NOV 30 – DEC 6","label: WEEK 7 · NOV 30 – DEC 6");
+  eq(histWeekLabel(g[3],"meso03"),"MESO 1 · WEEK 1 · AUG 17 – 23","an earlier block's week says which block, same-month range shortened");
+  eq(histGroups(logs,"lifts",null).map(function(x){return x.items.join(",");}).join(" | "),"2 | 0 | 4","Lifts only: lift days from every block, rest days left out");
+  eq(histGroups(logs,"cycle",new Date(2026,9,19)).map(function(x){return x.items.join(",");}).join(" | "),"3,5,2 | 0 | 1","This cycle: from the cycle's first day");
+  eq(JSON.stringify(setsDone(logs[0])),'{"done":8,"total":9}',"sets done/total: empty set not done, extra set capped at the prescription");
+  eq(JSON.stringify(setsDone(logs[2])),'{"done":9,"total":9}',"...a plan-medalled day uses its stamped count");
+  eq(topLiftText(logs[0]),"Rack Pull 185 × 5 × 3","top lift: heaviest top set × sets at that weight");
+  eq(topLiftText({entries:[lift[1]]}),"RDL 155 × 8 × 3","...Romanian Deadlift reads RDL, no parenthetical");
+  eq(histLine(logs[0]),"Rack Pull 185 × 5 × 3 · 8/9 sets","row line: top lift + sets");
+  eq(histLine(logs[1]),"2 stations · 28 min · Z2 22 min","stations day: stations and minutes");
+  eq(histLine(logs[5]),"Rest day","rest day");
+  eq(histName("MONDAY — Rack Pull + Squat"),"Rack Pull + Squat","row name drops the weekday (the date line has it)");
+  eq([setChip({w:"155",r:"5"},""),setChip({w:"",r:"8"},""),setChip({w:"25",r:"40"},"yd"),setChip({w:"",r:"45"},"sec"),setChip({w:"",r:"20"},"min"),setChip({w:"40",r:"8"},"rds"),setChip({w:"",r:"8"},"rds"),setChip({w:"",r:""},"")].join(" "),
+     "155×5 BW×8 25×40yd 45s 20 min 40×8 rds 8 rds ","set chips: 155×5, BW×8, 25×40yd, 45s, 20 min, 40×8 rds, 8 rds; an empty set gets none");
+  eq(rxShortAt("4 × 4–5 @ RPE 8 · 1–2 ramp sets"),"4 × 4–5 @ RPE 8","short rx keeps the @");
+  /* Blocks and timings from the template of the session's own date. */
+  var tplAt=function(y,m,d,day,cb){ return onDate(y,m,d,function(){ return cb(realSession(8,day)); }); };
+  var tpl=tplAt(2026,11,30,"meso03Mon",function(s){return s;});
+  var real={day:"meso03Mon",entries:tpl.blocks.reduce(function(a,b){ return a.concat(b.ex.filter(function(x){return x.sets>0&&x.n;}).map(function(x){return {key:x.key,name:x.n,rx:x.rx,sets:[{w:"50",r:"5"}]};})); },[])};
+  var sb=snapBlocks(real,tpl);
+  eq(sb.map(function(b){return b.name;}).join(" | "),tpl.blocks.filter(function(b){return b.ex.some(function(x){return x.sets>0&&x.n;});}).map(function(b){return b.letter+" · "+b.t;}).join(" | "),"snapshot: every template block with logged work, in order");
+  ok(sb.every(function(b){return b.name!=="Other";}),"...nothing left over when the names match");
+  var mainB=tpl.blocks.filter(function(b){return b.bells>1;})[0];
+  eq(sb.filter(function(b){return b.name===mainB.letter+" · "+mainB.t;})[0].timing,mainB.bells+" × "+fmt(interval(mainB)),"...timing as bells × interval");
+  var renamed={entries:[{key:"Safety Bar Squat",name:"Safety Bar Squat",rx:"",sets:[]},{key:"Mystery",name:"Mystery lift",rx:"",sets:[]}]};
+  var wed=tplAt(2026,12,2,"meso03Wed",function(s){return s;});
+  var sb2=snapBlocks(renamed,wed);
+  ok(sb2[0].name!=="Other"&&sb2[0].rows[0].e.name==="Safety Bar Squat","an old name still finds its block by key");
+  eq(sb2[sb2.length-1].name+" "+sb2[sb2.length-1].rows[0].e.name+" "+sb2[sb2.length-1].timing,"Other Mystery lift ","...and an unmatched entry lands in Other, no timing");
+  var none=snapBlocks(renamed,null);
+  eq(none.length+" "+none[0].name+" "+none[0].timing,"1  ","no template: one plain list, no block names or timings");
+  var stn=tplAt(2026,11,10,"meso03Tue",function(s){return s;});
+  var sb3=snapBlocks(logs[1],stn);
+  eq(sb3.map(function(b){return b.name+"="+b.rows[0].e.name+"/"+b.rows[0].unit;}).join(" | "),"A · Station 1=Upright bike/rds | B · Station 2=Curtsy lunge/rds","stations match by name, never by the shared key, and log rounds");
+  eq(sb3[0].timing,"8 × 20/10 s","...timed as the run times them, not the card's 5 min");
+})();
 
 section("HEP — rebuilt, keys unchanged");
 resetState();
