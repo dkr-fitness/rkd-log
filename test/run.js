@@ -61,6 +61,7 @@ function resetDOM(){ DOM={weekSel:{id:"weekSel",value:"8"},daySel:{id:"daySel",v
 resetDOM();
 var document={
   addEventListener:function(){},
+  body:{classList:{add:function(){},remove:function(){},toggle:function(){},contains:function(){return false;}}},
   getElementById:function(id){ return DOM[id]||null; },
   /* captureSessionDraft() is the only caller, always with the w_/r_ session-input selector.
      Matching on the id prefix is enough to model it — "weekSel" is not caught, the underscore
@@ -189,6 +190,7 @@ loadRegions(
   region("function captureSessionDraft(){","function restoreSessionDraft(){"),
   region("function restoreSessionDraft(){","/* ================= DURABLE SESSION DRAFTS"),
   region("const DRAFT_PREFIX=","function setView(v){"),             /* durable drafts        */
+  region("/* ================= STATIONS RUN","/* ================= ALERTS"), /* Tuesday stations run */
   region("function focusStepsFor(blocks,extraOf){","let focusIdx=null;"), /* set-mode walk order */
   region("const PASTE_WORKOUT_EXERCISES=","/* ================= INIT"),   /* Paste Workout import */
   /* HEP tracker + detail tab, skipping the todayStr/todayLabel lines between them — todayStr is
@@ -623,7 +625,7 @@ Object.keys(TUE_DATES).forEach(function(wk){
     ok(st.every(function(e){return e.key==="Conditioning Station"&&e.sets===1&&e.rUnit==="rds";}),"...one shared key, one row per station, logged as rounds");
     ok(st.every(function(e){return /^8 × 20 s work \/ 10 s rest · 1 min to switch/.test(e.rx);}),"...each 20/10 × 8 with a minute to switch");
     ok(st.every(function(e){return /^Hotel: \S/.test(e.note||"");}),"...each with a hotel swap");
-    ok(s.blocks.slice(1).every(function(b){return b.bells===0&&b.mins===5;}),"...no block bells on stations; the interval timer runs them");
+    ok(s.blocks.slice(1).every(function(b){return b.bells===0&&b.mins===5;}),"...no block bells on stations; the one-play stations run times them");
     var txt=[s.name,s.info.replace(EXCL_SENTENCE,"")].concat(exList("meso03Tue").map(function(e){return e.n+" "+(e.rx||"")+" "+(e.note||"");})).join(" | ");
     ok(!EXCLUDED.test(txt),"week "+wk+": no back squat, goblet, overhead pressing or rower/SkiErg");
     ok(!/battle rope|wall ball|slam|forearm plank|crawl/i.test(txt),"...and none of the elbow exclusions");
@@ -632,6 +634,88 @@ Object.keys(TUE_DATES).forEach(function(wk){
 });
 eq(MESO03_TUE_INFO,"Steady effort, not all-out: HR in Z2 (60s %HRR, about 130–143 bpm), peak low Z3 (low 70s %HRR). "+EXCL_SENTENCE+" Carries light.","info line as written, exclusions after the HR line");
 ok(SRC.indexOf("MESO03_TUE_FORMAT+\" \"+s.info")>=0,"...and the Rules box shows it");
+
+section("Meso 3 Tuesday — one-play stations run");
+var sc5=onDate(2026,10,27,function(){ return stationScript(realSession(8,"meso03Tue").blocks); });
+var sc3=onDate(2026,12,8,function(){ return stationScript(realSession(8,"meso03Tue").blocks); });
+eq(sc5.stations.length+" "+sc5.total,"5 1690","5 stations: 5:00 warm-up + 5 × 3:50 + 4 × 1:00 = 28:10");
+eq(sc3.stations.length+" "+sc3.total,"3 1110","Deload: 3 stations, 18:30");
+eq(sc5.stations.map(function(x){return x.bi;}).join(),"1,2,3,4,5","...stations are blocks 1–5, the warm-up block 0");
+eq(sc5.segs[0].kind+" "+sc5.segs[0].secs+" "+sc5.warmName,"warm 300 Easy bike","starts with the 5:00 warm-up");
+eq(sc5.segs.slice(1,16).map(function(g){return g.kind[0];}).join(""),"wrwrwrwrwrwrwrw","station 1: 8 work, 7 rest — no rest after round 8");
+ok(sc5.segs.every(function(g,i){return g.kind!=="switch"||sc5.segs[i-1].kind==="work";}),"every switch follows a work phase directly");
+eq(sc5.segs.filter(function(g){return g.kind==="switch";}).length,4,"a switch between each pair of stations, none at the end");
+eq(sc5.segs[sc5.segs.length-1].kind+" "+sc5.segs[sc5.segs.length-1].round,"work 8","the run ends on the last station's round 8");
+var at=function(el){ var p=stationAt(sc5,el); return p.seg?p.seg.kind+" "+p.seg.si+" "+p.seg.round+" "+Math.round(p.left):"done"; };
+eq(at(0),"warm 0 0 300","0:00 → warm-up, 5:00 left");
+eq(at(300),"work 0 1 20","5:00 → station 1 round 1");
+eq(at(320),"rest 0 1 10","5:20 → rest");
+eq(at(529),"work 0 8 1","8:49 → round 8, 1 s left");
+eq(at(530),"switch 1 0 60","8:50 → switch to station 2");
+eq(at(590),"work 1 1 20","9:50 → station 2 round 1");
+eq(at(1689),"work 4 8 1","last second → station 5 round 8");
+eq(at(1690),"done","28:10 → done");
+eq(stNextText(sc5,0),"Next: Incline walk 10–12% · work".replace("Incline walk 10–12%",sc5.stations[0].n),"warm-up → names station 1");
+eq(stNextText(sc5,1),"Next: rest 0:10","work → rest");
+eq(stNextText(sc5,2),"Next: work · round 2 of 8","rest → the next round");
+eq(stNextText(sc5,15),"Next: switch → "+sc5.stations[1].n,"round 8 → the switch, naming the next station");
+eq(stNextText(sc5,16),"Next: work · round 1 of 8","switch → round 1 (the name is already on the card)");
+eq(stNextText(sc5,sc5.segs.length-1),"Next: done","last round → done");
+/* The clock: start, minus paused time, plus skips. */
+eq(stElapsed({start:1000,paused:0,pausedAt:null,skip:0},61000),60,"elapsed off the wall clock");
+eq(stElapsed({start:1000,paused:10000,pausedAt:null,skip:0},61000),50,"...less time paused");
+eq(stElapsed({start:1000,paused:0,pausedAt:51000,skip:0},91000),50,"...frozen while paused");
+eq(stElapsed({start:1000,paused:0,pausedAt:null,skip:12},61000),72,"...plus skipped seconds");
+/* Rounds: work phases that ran to the end. */
+eq(stRoundsDone(sc5,0,529,[]),7,"7 rounds done with round 8 under way");
+eq(stRoundsDone(sc5,0,530,[]),8,"8 once it ends");
+eq(stStationOver(sc5,0,529)+" "+stStationOver(sc5,0,530),"false true","the station is over when round 8 ends");
+var st={start:0,paused:0,pausedAt:null,skip:0,skipped:[]};
+stSkipAt(sc5,st,305*1000);
+eq(st.skip+" "+at(stElapsed(st,305*1000)),"15 rest 0 1 10","Skip mid-work jumps to the start of the rest");
+eq(stRoundsDone(sc5,0,350,st.skipped),1,"...and the skipped round doesn't count");
+stSkipAt(sc5,st,305*1000);
+eq(st.skipped.length+" "+at(stElapsed(st,305*1000)),"1 work 0 2 20","Skip in a rest jumps to the next round, nothing more marked skipped");
+var st2={start:0,paused:0,pausedAt:null,skip:0,skipped:[]};
+stSkipAt(sc5,st2,10*1000);
+eq(at(stElapsed(st2,10*1000)),"work 0 1 20","Skip in the warm-up starts station 1");
+/* Filling rounds: into the empty box, never over a typed one; off the page, into the buffer. */
+resetState(); DAY="meso03Tue"; TODAY="2026-10-27";
+stRun={filled:[],skipped:[],done:false};
+DOM.r_1_0_0={id:"r_1_0_0",value:"6"}; DOM.r_2_0_0={id:"r_2_0_0",value:""};
+stFill(sc5,0,1690); stFill(sc5,1,1690);
+eq(DOM.r_1_0_0.value+" "+DOM.r_2_0_0.value,"6 8","a typed rounds number stays; an empty box gets the count");
+eq(stRun.filled.join(),"0,1","...and each station is filled once");
+stFill(sc5,4,600);
+ok(DOM.r_5_0_0===undefined&&stRun.filled.indexOf(4)>=0,"a station with no rounds done gets nothing written");
+sessionDraft={key:draftKey(),day:"meso03Tue",fields:{},rpe:0,strain:"",note:"",activity:null};
+stFill(sc5,2,1690);
+eq(sessionDraft.fields.r_3_0_0,"8","off the Session page the count goes into the draft buffer");
+/* The draft carries the clock, and adopting it offers Resume run. */
+resetState(); DAY="meso03Tue"; TODAY="2026-10-27";
+stRun={start:5000,paused:2000,pausedAt:null,skip:15,skipped:[1],filled:[0],done:false};
+sessionDraft={key:draftKey(),day:"meso03Tue",fields:{},rpe:0,strain:"",note:"",activity:null};
+persistDraft();
+var stRec=JSON.parse(LS["dtp-draft_2026-10-27_meso03Tue"]||"null");
+ok(!!stRec,"a run under way is saved even with nothing typed");
+eq(JSON.stringify(stRec&&stRec.stations),'{"start":5000,"paused":2000,"pausedAt":null,"skip":15,"skipped":[1],"filled":[0]}',"...with its start, paused time, skips and filled stations");
+stRun=null; stPending=null;
+applyDraft(stRec,"dtp-draft_2026-10-27_meso03Tue",false);
+eq(stPending&&stPending.start,5000,"adopting the draft holds the run for Resume run");
+applyDraft({day:"meso03Wed",fields:{}},"dtp-draft_2026-10-27_meso03Wed",false);
+eq(stPending,null,"...another day's draft has none");
+stRun={start:1,paused:0,pausedAt:null,skip:0,skipped:[],filled:[],done:true};
+persistDraft();
+eq(JSON.parse(LS["dtp-draft_2026-10-27_meso03Tue"]||"{}").stations,undefined,"a finished run isn't saved");
+DAY="meso03Wed"; stRun=null; stPending={start:1,paused:0,pausedAt:null,skip:0,skipped:[],filled:[]};
+sessionDraft={key:draftKey(),day:"meso03Wed",fields:{"w_1_0_0":"135"},rpe:0,strain:"",note:"",activity:null};
+persistDraft();
+eq(JSON.parse(LS["dtp-draft_2026-10-27_meso03Wed"]).stations,undefined,"...and only Tuesday's draft carries one");
+stRun=null; stPending=null; resetState();
+ok(SRC.indexOf("function onDayChange(){ closeFocus(); flushDraft(); stopBlock(); stHalt(); render(); }")>=0,"a day change saves the run first, then stops it");
+ok(SRC.indexOf("resetCurDraft(); draftHold=true; stClear();")>=0,"Finish clears the run");
+ok(SRC.indexOf("focusIdx!=null||!!run||ivtRunning||stRunning()")>=0,"the tab bar hides while the run counts down, and comes back on Pause");
+ok(/Press Play once/.test(MESO03_TUE_FORMAT)&&!/Load the 20\/10/.test(MESO03_TUE_FORMAT),"the Rules text describes one Play, not loading the interval timer");
 /* Medal tiers at each boundary. */
 var tm=function(total,z3,hi,dl){ return tueMedalFor([total-z3-hi,0,0,z3,hi,0],dl).t; };
 eq(tm(25,5,0),"GOLD","25 min, Z3 5, no Z4/Z5 -> Gold");

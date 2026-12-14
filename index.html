@@ -407,6 +407,45 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 .f-nav button{flex:1; min-height:48px; border-radius:10px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-size:16px; font-weight:700}
 .f-nav span{font-size:14px; color:var(--muted); min-width:56px; text-align:center}
 .f-next{font-size:14px; color:var(--muted)}
+/* ===== Tuesday stations run ===== */
+#stWrap{display:contents} /* so the live card pins against the page, not its own wrapper */
+body.st-live #dock:has(> .dock-idle){display:none} /* "press ▶ on that block" doesn't apply mid-run */
+.stn-play{width:100%; display:flex; align-items:center; gap:14px; padding:14px; margin:0 0 14px; border-radius:14px; border:1px solid var(--amber); background:var(--raised); color:var(--text); text-align:left}
+.stn-play .pb{flex:0 0 64px; height:64px; border-radius:50%; background:var(--amber); color:var(--bg); font-size:26px; display:flex; align-items:center; justify-content:center}
+.stn-play b{display:block; font-family:var(--disp); font-size:24px; letter-spacing:.04em; text-transform:uppercase}
+.stn-play small{display:block; font-size:13px; color:var(--muted); margin-top:2px}
+.stn-card{position:sticky; z-index:5; margin:0 0 14px; padding:12px 14px; border-radius:14px; background:var(--surface); border:2px solid var(--line); display:flex; flex-direction:column; gap:6px}
+.stn-card.work{border-color:var(--green)} .stn-card.rest{border-color:var(--red)} .stn-card.warm,.stn-card.switch,.stn-card.resume{border-color:var(--amber)} .stn-card.done{border-color:var(--green)}
+.stn-card.paused .stn-t{opacity:.45}
+.stn-top{display:flex; align-items:center; gap:10px}
+.stn-chip{font-family:var(--disp); font-weight:700; font-size:15px; letter-spacing:.1em; text-transform:uppercase; padding:3px 10px; border-radius:999px; background:var(--raised); color:var(--muted); white-space:nowrap}
+.stn-card.work .stn-chip,.stn-card.done .stn-chip{background:var(--green); color:var(--bg)} .stn-card.rest .stn-chip{background:var(--red); color:#fff}
+.stn-card.warm .stn-chip,.stn-card.switch .stn-chip,.stn-card.resume .stn-chip{background:var(--amber); color:var(--bg)}
+.stn-where{flex:1; min-width:0; text-align:right; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stn-t{font-family:var(--disp); font-weight:700; font-size:80px; line-height:.9; text-align:center; font-variant-numeric:tabular-nums}
+.stn-card.work .stn-t{color:var(--green)} .stn-card.rest .stn-t{color:var(--pain)} .stn-card.warm .stn-t,.stn-card.switch .stn-t{color:var(--amber)}
+.stn-name{font-family:var(--disp); font-weight:700; font-size:22px; line-height:1.1; text-transform:uppercase; letter-spacing:.03em; text-align:center}
+.stn-dots{display:flex; justify-content:center; gap:8px}
+.stn-dots i{width:14px; height:14px; border-radius:50%; border:2px solid var(--input)}
+.stn-dots i.d{background:var(--green); border-color:var(--green)}
+.stn-dots i.n{border-color:var(--green); box-shadow:0 0 0 3px rgba(52,199,123,.3)}
+.stn-next{font-size:15px; color:var(--muted); text-align:center}
+.stn-bar{height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.stn-bar div{height:100%; background:var(--amber); width:0}
+.stn-pt{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:-4px}
+.stn-ctl{display:flex; gap:8px}
+.stn-ctl button{flex:1; min-height:52px; border-radius:12px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-family:var(--disp); font-weight:700; font-size:18px; letter-spacing:.05em; text-transform:uppercase}
+.stn-ctl .stn-pause{flex:2; min-height:64px; background:var(--amber); border-color:var(--amber); color:var(--bg); font-size:22px}
+.stn-ctl .stn-end{color:var(--pain)}
+.stn-ctl .stn-end.on{flex:2; background:var(--red); border-color:var(--red); color:#fff}
+/* The station list while it runs: name, load × rounds, and where each stands. */
+body.st-live .block .playb,body.st-live .block.st-stn .bells{display:none}
+body.st-live .block.st-stn .setctl,body.st-live .block.st-stn .ex-l2,body.st-live .block.st-stn .ex-cues{display:none}
+body.st-live .block.st-stn .block-h{padding:6px 12px}
+body.st-live .block.st-now{border-color:var(--green); box-shadow:0 0 0 1px var(--green)}
+body.st-live .block.st-done{opacity:.65}
+body.st-live .block.st-now .bh-t .t::after{content:" · now"; color:var(--green)}
+body.st-live .block.st-done .bh-t .t::after{content:" · done ✓"; color:var(--green)}
 /* ===== Pain check ===== */
 .p-open{min-height:52px; border-radius:10px; border:1px solid rgba(224,91,91,.7); background:rgba(0,0,0,.2); color:var(--pain); font-size:17px; font-weight:800}
 .p-kinds{display:flex; flex-direction:column; gap:10px}
@@ -660,7 +699,7 @@ const thuRoutine=()=>(!viewWeeks&&thuPick.routine)||meso03ThuAuto();
    keeps three. Week 1 had no card and falls back to week 2's; weeks 9–10 reuse 7–8
    (meso03TplWeek). Each station is [name, hotel swap]; the hotel swaps are drafted, not clinical. */
 const MESO03_TUE_INFO="Steady effort, not all-out: HR in Z2 (60s %HRR, about 130–143 bpm), peak low Z3 (low 70s %HRR). No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows). Carries light.";
-const MESO03_TUE_FORMAT="5 min easy bike, then each station 20 s work / 10 s rest × 8 (4 min), 1 min to switch. Order: machine → lunge → squat/hinge → footwork → core/carry. Load the 20/10 × 8 timer on the RKD tab and start it at each station.";
+const MESO03_TUE_FORMAT="5 min easy bike, then each station 20 s work / 10 s rest × 8 (no rest after the 8th), 1 min to switch. Order: machine → lunge → squat/hinge → footwork → core/carry. Press Play once and it runs the warm-up and every station, switches included, on its own.";
 const MESO03_TUE_STATIONS={
  2:[["Assault bike (legs drive, hands light)","any bike or the elliptical"],
     ["Rocket lunge","bodyweight — no change"],
@@ -765,7 +804,7 @@ function previewRange(){
    preview never shares the screen with live work. Only leaving this week is locked; stepping
    within a preview, or back, always works. */
 function sessionInProgress(){
-  if(live.secs>0) return true;
+  if(live.secs>0||(typeof stLive==="function"&&stLive())) return true;
   const day=curDay(), sd=sessionDraft&&sessionDraft.day===day?sessionDraft:null;
   if(sd&&(Object.keys(sd.fields||{}).length||sd.rpe>0||(sd.note||"").trim()!==""||(sd.strain||"")!=="")) return true;
   const mine=o=>Object.keys(o).some(k=>k.indexOf(day+"|")===0&&(!Array.isArray(o[k])||o[k].length));
@@ -2740,7 +2779,7 @@ function ivtPanelHtml(){
    a pause is the way out to another tab). */
 function syncNav(){
   const ivtRunning=!!ivt&&!ivt.done&&!ivt.paused;
-  document.body.classList.toggle("nav-hidden",focusIdx!=null||!!run||ivtRunning);
+  document.body.classList.toggle("nav-hidden",focusIdx!=null||!!run||ivtRunning||stRunning());
 }
 function ivtSyncChrome(){
   syncNav();
@@ -2905,6 +2944,7 @@ function elapsedSec(){return Math.floor((sessAcc+(sessInt?Date.now()-sessStart:0
 /* ================= BLOCK TIMER ================= */
 let run=null;
 function playBlock(bi){
+  if(stLive()) return; /* the stations run owns the clock on a Tuesday */
   if(run&&run.bi===bi){stopBlock();return;}
   stopBlock();
   const w=+document.getElementById("weekSel").value, day=curDay();
@@ -2963,6 +3003,217 @@ function markLive(bi,on){const card=document.getElementById("blk"+bi); if(!card)
 function highlightSet(bi,setNo){
   document.querySelectorAll(`#blk${bi} .set`).forEach(el=>{
     el.classList.toggle("now",+el.dataset.set===setNo);});
+}
+/* ================= STATIONS RUN =================
+   Meso 03 Tuesday, one Play: warm-up → station 1's 8 × 20/10 → 1:00 switch → … → done, with no
+   taps between. Its own engine; the block timer and the interval timer are untouched.
+   Clock-based: the position is read off the wall clock (start, minus paused time, plus skips)
+   and mapped onto a flat script of phases, so a throttled or briefly backgrounded tab catches up
+   instead of drifting, and a reload can pick the run up again from a few numbers in the draft. */
+const STN_WORK=20, STN_REST=10, STN_ROUNDS=8, STN_SWITCH=60;
+/* The flat script, from the day's blocks — so the Deload week's 3 stations come with it. Round 8's
+   rest is dropped: its work runs straight into the switch (or the end). */
+function stationScript(blocks){
+  const segs=[], stations=[]; let t=0;
+  const add=(kind,secs,si,round)=>{ segs.push({kind,secs,si,round,at:t}); t+=secs; };
+  const isStn=b=>!!(b&&b.ex[0]&&b.ex[0].key==="Conditioning Station");
+  blocks.forEach((b,bi)=>{ if(isStn(b)) stations.push({bi,n:b.ex[0].n}); });
+  const w=blocks[0]&&!isStn(blocks[0])?blocks[0]:null;
+  if(w&&w.mins) add("warm",w.mins*60,0,0);
+  stations.forEach((st,si)=>{
+    if(si) add("switch",STN_SWITCH,si,0);
+    for(let r=1;r<=STN_ROUNDS;r++){ add("work",STN_WORK,si,r); if(r<STN_ROUNDS) add("rest",STN_REST,si,r); }
+  });
+  return {segs,stations,total:t,warmName:w?(w.ex[0]&&w.ex[0].n)||"Warm-up":""};
+}
+/* Seconds into the run. st: {start, paused, pausedAt, skip} — ms since epoch, ms, ms or null, s. */
+function stElapsed(st,now){
+  const p=st.paused+(st.pausedAt!=null?now-st.pausedAt:0);
+  return Math.max(0,(now-st.start-p)/1000+st.skip);
+}
+/* The phase at `el` seconds and the time left in it; past the end, seg is null. */
+function stationAt(sc,el){
+  for(let i=0;i<sc.segs.length;i++){ const g=sc.segs[i]; if(el<g.at+g.secs-1e-6) return {i,seg:g,left:g.at+g.secs-el}; }
+  return {i:sc.segs.length,seg:null,left:0};
+}
+/* Rounds done at one station: work phases that ran to the end. A skipped one doesn't count. */
+function stRoundsDone(sc,si,el,skipped){
+  return sc.segs.filter((g,i)=>g.kind==="work"&&g.si===si&&g.at+g.secs<=el+1e-6&&skipped.indexOf(i)<0).length;
+}
+/* A station is over once the run is past its last round. */
+function stStationOver(sc,si,el){
+  const last=sc.segs.filter(g=>g.kind==="work"&&g.si===si).pop();
+  return !!last&&el>=last.at+last.secs-1e-6;
+}
+/* Skip: jump to the start of the next phase. A work phase skipped part-way isn't a round. */
+function stSkipAt(sc,st,now){
+  const p=stationAt(sc,stElapsed(st,now)); if(!p.seg) return;
+  st.skip+=p.left;
+  if(p.seg.kind==="work"&&st.skipped.indexOf(p.i)<0) st.skipped.push(p.i);
+}
+/* ---- stations run: live ---- */
+let stRun=null;     /* the run on screen: saved fields + {done, int, lastI, warnedI, armEnd, awake} */
+let stPending=null; /* a run read back from the day's draft, waiting on Resume run / Start over */
+const stLive=()=>!!stRun&&!stRun.done;
+const stRunning=()=>stLive()&&stRun.pausedAt==null;
+const stScript=()=>stationScript(focusSession().blocks);
+/* What the draft keeps: the clock's numbers, the skipped work phases and the stations filled. */
+const stSnap=r=>({start:r.start,paused:r.paused,pausedAt:r.pausedAt,skip:r.skip,skipped:r.skipped.slice(),filled:r.filled.slice()});
+function stSaved(){ return stLive()?stSnap(stRun):stPending?Object.assign({},stPending):undefined; }
+function stPlay(){ stBegin({start:Date.now(),paused:0,pausedAt:null,skip:0,skipped:[],filled:[]}); }
+function stResume(){ const p=stPending; stPending=null; if(p) stBegin(Object.assign({paused:0,pausedAt:null,skip:0,skipped:[],filled:[]},p)); }
+function stStartOver(){ stPending=null; stPlay(); }
+function stBegin(state){
+  if(stRun) stHalt();
+  stopBlock(); /* one timer on the floor at a time */
+  stRun=Object.assign(state,{done:false,lastI:-1,warnedI:-1,armEnd:false,awake:false});
+  startClock(); ac(); /* the tap that starts it is what unlocks audio on iOS */
+  if(stRun.pausedAt==null){ keepAwake(); stRun.awake=true; stRun.int=setInterval(stTick,200); }
+  onSetInput(); render();
+  const c=document.getElementById("stCard"), head=document.querySelector(".apphead");
+  if(c) window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.scrollY-(head?head.offsetHeight:0)-8));
+}
+function stTick(){
+  if(!stLive()) return;
+  const sc=stScript(), el=stElapsed(stRun,Date.now()), p=stationAt(sc,el);
+  /* Each station's rounds go in as it finishes, so a killed tab keeps the stations already done. */
+  sc.stations.forEach((s,si)=>{ if(stRun.filled.indexOf(si)<0&&stStationOver(sc,si,el)) stFill(sc,si,el); });
+  if(!p.seg){ stFinish(true); return; }
+  if(p.i!==stRun.lastI){ stRun.lastI=p.i; stCue(sc,p.seg); scheduleDraftSave(); }
+  else if((p.seg.kind==="warm"||p.seg.kind==="switch")&&p.left<=10&&stRun.warnedI!==p.i&&stRun.pausedAt==null){
+    stRun.warnedI=p.i; flashAlert("warn"); say("Ten seconds");
+  }
+  stPaint(sc,p,el);
+}
+function stCue(sc,g){
+  const name=g.kind==="warm"?sc.warmName:sc.stations[g.si].n;
+  if(g.kind==="work"||g.kind==="warm"){ bell(); flashAlert("go"); }
+  else { ac(); if(AC){ tone(440,0,.3,.45); if(g.kind==="switch") tone(440,.35,.3,.45); } flashAlert("rest"); }
+  say(g.kind==="warm"?"Warm-up. "+name
+    :g.kind==="work"?(g.round===1?"Station "+(g.si+1)+". "+name+". Work":"Work")
+    :g.kind==="rest"?"Rest":"Switch. Next: "+name);
+}
+/* Rounds into the station's rounds box — never over a number already typed there. Off the
+   Session page (the interval timer's dock button can take you away mid-run) the row isn't in the
+   DOM, so it goes into the draft buffer, which the page restores on the way back. */
+function stFill(sc,si,el){
+  stRun.filled.push(si);
+  const n=stRoundsDone(sc,si,el,stRun.skipped); if(!n) return;
+  const id="r_"+sc.stations[si].bi+"_0_0", inp=document.getElementById(id);
+  if(inp){ if(inp.value===""){ inp.value=String(n); onSetInput(); } return; }
+  if(sessionDraft&&sessionDraft.day===curDay()&&sessionDraft.fields[id]==null){ sessionDraft.fields[id]=String(n); draftHold=false; scheduleDraftSave(); }
+}
+function stPauseResume(){
+  if(!stLive()) return;
+  const now=Date.now();
+  if(stRun.pausedAt==null){
+    stRun.pausedAt=now; clearInterval(stRun.int); stRun.int=null;
+    if(stRun.awake){ releaseAwake(); stRun.awake=false; }
+  } else {
+    stRun.paused+=now-stRun.pausedAt; stRun.pausedAt=null;
+    keepAwake(); stRun.awake=true; stRun.int=setInterval(stTick,200);
+  }
+  syncNav(); scheduleDraftSave(); stTick();
+}
+function stSkip(){ if(!stLive()) return; stSkipAt(stScript(),stRun,Date.now()); scheduleDraftSave(); stTick(); }
+/* End is two taps, like every other way of throwing work away here. */
+function stArmEnd(on){ if(!stLive()) return; stRun.armEnd=on; stTick(); }
+function stFinish(natural){
+  const sc=stScript(), el=natural?sc.total:stElapsed(stRun,Date.now());
+  sc.stations.forEach((s,si)=>{ if(stRun.filled.indexOf(si)<0) stFill(sc,si,el); });
+  clearInterval(stRun.int); stRun.int=null;
+  if(stRun.awake){ releaseAwake(); stRun.awake=false; }
+  stRun.done=true; stRun.natural=!!natural; stRun.doneRounds=sc.stations.map((s,si)=>stRoundsDone(sc,si,el,stRun.skipped));
+  if(natural){ chime(); flashAlert("done"); say("Stations done"); }
+  else toast("Run ended — rounds filled in");
+  syncNav(); scheduleDraftSave(); render();
+}
+function stClose(){ stRun=null; render(); }
+/* Leaving the day (or adopting another draft): the run stops here and waits in stPending, so
+   coming back offers Resume run. Its clock keeps counting, as the workout would. */
+function stHalt(){
+  if(!stLive()){ stRun=null; return; }
+  stPending=stSnap(stRun);
+  clearInterval(stRun.int); if(stRun.awake) releaseAwake();
+  stRun=null; document.body.classList.remove("st-live"); syncNav();
+}
+/* Finish: the session is saved, so the run has nothing left to fill. */
+function stClear(){ if(!stRun&&!stPending) return; if(stLive()){ clearInterval(stRun.int); if(stRun.awake) releaseAwake(); } stRun=null; stPending=null; document.body.classList.remove("st-live"); syncNav(); }
+const stPhaseLabel={warm:"Warm-up",work:"Work",rest:"Rest",switch:"Switch"};
+function stWhere(sc,g){
+  const n=sc.stations.length;
+  return g.kind==="warm"?"Station 1 of "+n+" up next"
+    :g.kind==="switch"?"Station "+(g.si+1)+" of "+n+" up next"
+    :"Station "+(g.si+1)+" of "+n+" · round "+g.round+" of "+STN_ROUNDS;
+}
+function stNextText(sc,i){
+  const nx=sc.segs[i+1]; if(!nx) return "Next: done";
+  return nx.kind==="rest"?"Next: rest "+fmt(nx.secs)
+    :nx.kind==="switch"?"Next: switch → "+sc.stations[nx.si].n
+    :sc.segs[i].kind==="warm"?"Next: "+sc.stations[nx.si].n+" · work"
+    :"Next: work · round "+nx.round+" of "+STN_ROUNDS;
+}
+/* The card is rebuilt only when the phase or its state changes; ticks just move the numbers, so
+   a tap on Pause never lands on a button that was swapped out under the finger. */
+function stPaint(sc,p,el){
+  document.body.classList.add("st-live");
+  stPaintList(sc,p,el);
+  const c=document.getElementById("stCard"); if(!c) return;
+  const g=p.seg, paused=stRun.pausedAt!=null, key=p.i+"|"+paused+"|"+stRun.armEnd;
+  const head=document.querySelector(".apphead"); c.style.top=(head?head.offsetHeight:0)+"px";
+  if(c.dataset.k!==key){
+    c.dataset.k=key;
+    c.className="stn-card "+g.kind+(paused?" paused":"");
+    const done=g.kind==="warm"?0:stRoundsDone(sc,g.si,el,stRun.skipped);
+    const dots=g.kind==="warm"?"":Array.from({length:STN_ROUNDS},(x,r)=>`<i class="${r<done?"d":g.kind==="work"&&r===g.round-1?"n":""}"></i>`).join("");
+    c.innerHTML=`<div class="stn-top"><span class="stn-chip">${paused?"Paused · ":""}${stPhaseLabel[g.kind]}</span><span class="stn-where">${escAttr(stWhere(sc,g))}</span></div>
+      <div class="stn-t" id="stT"></div>
+      <div class="stn-name">${escAttr(g.kind==="warm"?sc.warmName:sc.stations[g.si].n)}</div>
+      ${dots?`<div class="stn-dots">${dots}</div>`:""}
+      <div class="stn-next">${escAttr(stNextText(sc,p.i))}</div>
+      <div class="stn-bar"><div id="stBar"></div></div>
+      <div class="stn-pt"><span id="stEl"></span><span id="stRem"></span></div>
+      <div class="stn-ctl">${stRun.armEnd
+        ?`<button class="stn-end on" onclick="stFinish(false)">End run</button><button class="stn-skip" onclick="stArmEnd(false)">Keep going</button>`
+        :`<button class="stn-pause" onclick="stPauseResume()">${paused?"▶ Resume":"❚❚ Pause"}</button><button class="stn-skip" onclick="stSkip()">Skip ›</button><button class="stn-end" onclick="stArmEnd(true)">End</button>`}</div>`;
+  }
+  const t=document.getElementById("stT"); if(t) t.textContent=fmt(Math.ceil(p.left-1e-6));
+  const bar=document.getElementById("stBar"); if(bar) bar.style.width=Math.min(100,el/sc.total*100).toFixed(1)+"%";
+  const e1=document.getElementById("stEl"); if(e1) e1.textContent=fmt(Math.floor(el))+" elapsed";
+  const e2=document.getElementById("stRem"); if(e2) e2.textContent=fmt(Math.ceil(sc.total-el))+" left";
+}
+/* Done / now / upcoming on the page's own station rows — their load boxes stay editable. */
+function stPaintList(sc,p,el){
+  const cur=p.seg&&(p.seg.kind==="work"||p.seg.kind==="rest")?p.seg.si:-1;
+  const w=document.getElementById("blk0");
+  if(w&&sc.warmName){ w.classList.toggle("st-done",!!p.seg&&p.seg.kind!=="warm"||!p.seg); w.classList.toggle("st-now",!!p.seg&&p.seg.kind==="warm"); }
+  sc.stations.forEach((s,si)=>{
+    const b=document.getElementById("blk"+s.bi); if(!b) return;
+    const over=stStationOver(sc,si,el);
+    b.classList.add("st-stn"); b.classList.toggle("st-done",over); b.classList.toggle("st-now",!over&&si===cur);
+  });
+}
+/* Above the station list on the Tuesday page: Play, the live card, Resume run, or the summary. */
+function stWrapHtml(){
+  if(viewWeeks) return "";
+  const sc=stScript();
+  if(stLive()) return `<div class="stn-card" id="stCard"></div>`;
+  if(stRun&&stRun.done){
+    const filled=(stRun.doneRounds||[]).filter(n=>n>0).length;
+    return `<div class="stn-card done"><div class="stn-top"><span class="stn-chip">Done</span></div>
+      <div class="stn-name">${stRun.natural?"Stations done ✓":"Run ended"}</div>
+      <div class="stn-next">Rounds filled in for ${filled} of ${sc.stations.length} station${sc.stations.length===1?"":"s"} — check the loads below, then Finish.</div>
+      <div class="stn-ctl"><button class="stn-skip" onclick="stClose()">OK</button></div></div>`;
+  }
+  if(stPending){
+    const el=stElapsed(stPending,Date.now()), p=stationAt(sc,el);
+    const where=p.seg?stPhaseLabel[p.seg.kind]+" · "+stWhere(sc,p.seg)+(stPending.pausedAt!=null?" · paused":""):"past the end";
+    return `<div class="stn-card resume"><div class="stn-top"><span class="stn-chip">Run in progress</span></div>
+      <div class="stn-next">${escAttr(where)}</div>
+      <div class="stn-ctl"><button class="stn-pause" onclick="stResume()">▶ Resume run</button><button class="stn-skip" onclick="stStartOver()">Start over</button></div></div>`;
+  }
+  return `<button class="stn-play" onclick="stPlay()"><span class="pb">▶</span><span><b>Play stations</b>
+    <small>${sc.stations.length} stations · ${fmt(sc.total)} · warm-up, then ${STN_ROUNDS} × ${STN_WORK}/${STN_REST} each, ${fmt(STN_SWITCH)} to switch</small></span></button>`;
 }
 /* ================= ALERTS =================
    Cues that reach you with music in your headphones. flashAlert() always runs; spoken cues are
@@ -3368,6 +3619,9 @@ function applyDraft(d,k,resumed){
   extraSets=Object.assign({},d.extra||{});
   painEvents=JSON.parse(JSON.stringify(d.pain||{}));
   exNotes=Object.assign({},d.exNotes||{});
+  /* A stations run saved mid-way waits for Resume run / Start over; a live one stops first. */
+  if(stLive()) stHalt();
+  stPending=d.day==="meso03Tue"&&d.stations?Object.assign({},d.stations):null;
   live.zoneSecs=(d.zoneSecs||[0,0,0,0,0,0]).slice(); live.pxi=d.pxi||0; live.secs=d.secs||0;
   /* The clock picks up where the draft left off; feeds entry.duration. If it is already running
      (switching days mid-session), restart its interval so time before the switch isn't added. */
@@ -3419,7 +3673,9 @@ function persistDraft(){
   const hasPain=Object.keys(painEvents).some(k=>k.indexOf(day+"|")===0&&painEvents[k].length);
   /* An exercise note is typed content, same as a set. */
   const hasExNote=Object.keys(exNotes).some(k=>k.indexOf(day+"|")===0);
-  const has=Object.keys(f).length>0||rpe>0||(note||"").trim()!==""||(strain||"")!==""||hasExtra||hasPain||hasExNote||live.secs>=DRAFT_MIN_SECS;
+  /* A stations run under way is content too: its clock is what Resume run picks up from. */
+  const stations=day==="meso03Tue"?stSaved():undefined;
+  const has=!!stations||Object.keys(f).length>0||rpe>0||(note||"").trim()!==""||(strain||"")!==""||hasExtra||hasPain||hasExNote||live.secs>=DRAFT_MIN_SECS;
   const slot=draftSlot(day);
   if(!has){ removeDraft(slot.key); if(curDraft.key===slot.key) resetCurDraft(); return; }
   curDraft=slot;
@@ -3432,6 +3688,7 @@ function persistDraft(){
     extra:Object.assign({},extraSets),
     pain:JSON.parse(JSON.stringify(painEvents)),
     exNotes:Object.assign({},exNotes),
+    stations,
     zoneSecs:live.zoneSecs.slice(),pxi:live.pxi,secs:live.secs,duration:elapsedSec()});
 }
 /* Throttle, not debounce: the first edit in a window guarantees a write within `ms` rather than
@@ -3520,7 +3777,7 @@ function staleDraftBannerHtml(){
 /* BUGFIX (pre-existing): changing day rebuilds #main and destroyed anything typed, because only
    tab switches ever captured. sessionDraft.day still names the outgoing day here, so the flush
    files this work under the day it was actually typed on. */
-function onDayChange(){ closeFocus(); flushDraft(); stopBlock(); render(); }
+function onDayChange(){ closeFocus(); flushDraft(); stopBlock(); stHalt(); render(); }
 function setView(v){
   if(view==="session"&&v!=="session"){ closeFocus(); captureSessionDraft(); flushDraft(); viewWeeks=0; }
   if(view==="hep"&&v!=="hep") stopHepClock();
@@ -3619,7 +3876,7 @@ function render(){
   if(s.type==="stations"){
     const dl=meso03Deload();
     h+=infoBox("ibTueRules","meta","Rules",MESO03_TUE_FORMAT+" "+s.info+" Skip freely — it must make the next lift better, not worse.");
-    h+=`<button class="btn2" style="width:100%;margin:0 0 12px" onclick="ivtLoadStations()">Load the 20/10 × 8 timer</button>`;
+    h+=`<div id="stWrap">${stWrapHtml()}</div>`;
     h+=infoBox("ibTueScore","meta px","Scoring",`Same strength curve as lift days — RKD accrues live and counts in weekly totals. The medal is staying in the plan, on total strap time (warm-up included) and time above Z2${dl?" — Deload week":""}: ${tueTierText(dl)}`);
     h+=infoBox("ibEq","meta eq","Equipment",EQ[day]);
     h+=`<button class="focusbtn" onclick="openFocus()">Set mode — one station at a time</button>`;
@@ -3627,7 +3884,9 @@ function render(){
     h+=`<div class="notecard"><label>Medal limits (live from WHOOP)</label><div id="zc" data-type="stations" data-deload="${dl?1:0}"></div></div>`;
     h+=rpeNoteSaveHtml();
     h+=`<button class="restbtn" onclick="logRest()">Log full rest day instead</button>`;
-    m.innerHTML=h; curRPE=0; restoreSessionDraft(); lockPreviewForm(m); updateCompliance(); return;
+    m.innerHTML=h; curRPE=0; restoreSessionDraft(); lockPreviewForm(m); updateCompliance();
+    if(stLive()) stTick(); else document.body.classList.remove("st-live");
+    return;
   }
   /* ---- Meso 03 Thu: Zone 2 + mobility ---- */
   if(s.type==="mobility"){
@@ -3908,7 +4167,7 @@ function syncBlockCollapse(){
     const el=document.getElementById("blk"+bi); if(!el) return;
     const k=day+"|"+bi, done=blockComplete(b,bi);
     if(!done) blocksReopened.delete(k);
-    el.classList.toggle("collapsed",done&&!blocksReopened.has(k)&&!el.contains(document.activeElement)&&!(run&&run.bi===bi));
+    el.classList.toggle("collapsed",done&&!blocksReopened.has(k)&&!el.contains(document.activeElement)&&!(run&&run.bi===bi)&&!stLive());
   });
 }
 function reopenBlock(bi){
@@ -4054,7 +4313,7 @@ function saveSession(){
      captureSessionDraft() — setView() runs one on the way to History — would scrape them back
      into a brand-new draft under today's key, which then nags as a stale draft tomorrow. The HR
      tick does the same via live.secs. Hold until onSetInput() sees a real edit. */
-  resetCurDraft(); draftHold=true;
+  resetCurDraft(); draftHold=true; stClear();
   live.zoneSecs=[0,0,0,0,0,0]; live.pxi=0; live.secs=0; pendingManual=null; sessionDraft=null;
   freeformNames=[]; extraSets={}; painEvents={}; exNotes={}; thuPick={cardio:"green",routine:null};
   /* The session clock kept running across Finish, so elapsedSec() carried on climbing and a
