@@ -180,11 +180,6 @@ main{padding:12px 14px}
 .notecard textarea{width:100%; background:var(--surface); border:1px solid var(--input); border-radius:8px; color:var(--text); padding:9px; font-size:15px; font-family:var(--body)}
 .notecard input[type=number]{background:var(--surface); border:1px solid var(--input); border-radius:8px; color:var(--text); padding:9px; font-size:15px; width:90px; text-align:center; font-family:var(--mono)}
 .notecard select{padding:9px 10px}
-.hep-blk-label{cursor:pointer; display:flex; align-items:center; justify-content:space-between}
-.hep-blk-ind{display:inline-block; transition:transform .15s ease}
-.notecard.collapsed .hep-blk-ind{transform:rotate(-90deg)}
-.notecard.collapsed .hep-blk-body{display:none}
-.hep-blk-note{color:var(--amber); font-size:13px; margin:2px 0 10px}
 .hep-dormant{font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:1px 5px; vertical-align:middle; white-space:nowrap; display:inline-block}
 .formref-label{cursor:pointer; display:flex; align-items:center; justify-content:space-between}
 .formref-ind{display:inline-block; transition:transform .15s ease}
@@ -402,6 +397,46 @@ body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 .f-nav button{flex:1; min-height:48px; border-radius:10px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-size:16px; font-weight:700}
 .f-nav span{font-size:14px; color:var(--muted); min-width:56px; text-align:center}
 .f-next{font-size:14px; color:var(--muted)}
+/* ===== HEP tab ===== */
+.hep-head{display:flex; align-items:flex-end; gap:10px; margin-bottom:6px}
+.hh-l{flex:1; min-width:0}
+.hh-d{font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--muted)}
+.hh-t{font-family:var(--disp); font-weight:700; font-size:26px; line-height:1.1; text-transform:uppercase; letter-spacing:.03em}
+.hh-n{font-family:var(--disp); font-weight:700; font-size:30px; line-height:1; color:var(--amber); font-variant-numeric:tabular-nums}
+.hh-bar{height:4px; border-radius:2px; background:var(--line); overflow:hidden; margin-bottom:8px}
+.hh-bar div{height:100%; background:var(--amber); transition:width .3s}
+.hep-safe{font-size:12.5px; color:var(--amber); margin-bottom:10px}
+.hx-doneline{display:flex; gap:6px; width:100%; padding:10px 12px; margin-bottom:8px; border-radius:12px; border:1px solid rgba(52,199,123,.45); background:var(--card); color:var(--muted); font-size:13px; text-align:left; line-height:1.35}
+.hx-doneline .ck{color:var(--green); font-weight:800}
+.hx-doneline.on{border-color:var(--green)}
+.hx-list{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:12px}
+.hx{border-top:1px solid var(--line)} .hx-list .hx:first-child{border-top:none}
+.hx-gone{display:none}
+.hx-line{display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; cursor:pointer}
+.hx-num{flex:0 0 18px; font-family:var(--disp); font-weight:700; color:var(--muted)}
+.hx-n{flex:1; min-width:0; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hx-dose{flex:0 0 auto; max-width:45%; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hx-body{display:none; padding:10px 12px 12px}
+.hx-open .hx-line{display:none} .hx-open .hx-body{display:block}
+.hx-list .hx-open{background:var(--raised)}
+.hx-h{display:flex; align-items:baseline; gap:10px; margin-bottom:6px}
+.hx-name{flex:1; min-width:0; font-weight:700; font-size:16px}
+.hx-amt{flex:0 0 auto; max-width:50%; text-align:right; font-family:var(--disp); font-weight:700; font-size:16px; color:var(--amber)}
+.hx-btns{display:flex; gap:8px; margin-top:8px}
+.hep-hold{min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--amber); background:none; color:var(--amber); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums}
+.hep-hold.on{background:var(--amber); color:var(--bg)}
+.hx-btns .cuebtn{min-height:44px; padding:0 14px}
+.hx-cues{margin-top:8px; font-size:13px; color:var(--muted); line-height:1.4}
+.hx-cues[hidden],.hep-panel[hidden],.hx-doneline[hidden]{display:none}
+.hep-2{display:flex; gap:8px; margin-bottom:8px}
+.hep-pb{flex:1; min-height:44px; border-radius:10px; border:1px solid var(--input); background:var(--card); color:var(--text); font-weight:700; font-size:15px}
+.hep-pb.on{border-color:var(--amber); color:var(--amber)}
+.hep-panel{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px}
+.hep-panel .hx{border:none}
+.hep-panel .hx-body{padding:6px 0 0}
+.hp-l{font-family:var(--disp); font-weight:700; font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.hp-note{font-size:13px; color:var(--amber); margin:4px 0 2px}
+.hep-go{width:100%; min-height:56px; margin:6px 0 10px; border-radius:12px; border:none; background:var(--amber); color:var(--bg); font-family:var(--disp); font-weight:700; font-size:20px; letter-spacing:.06em; text-transform:uppercase}
 /* ===== History list + session snapshot ===== */
 .hchips{display:flex; gap:8px; margin:0 0 12px}
 .hchip{flex:0 0 auto; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:14px; font-weight:600}
@@ -2395,7 +2430,7 @@ function hepPanelHtml(){
 function toggleHep(i){
   const arr=loadHep(); arr[i]=document.getElementById("hep"+i).checked; saveHep(arr);
   document.getElementById("hepStatus").innerHTML=hepRowHtml(hepCount(arr));
-  const sb=document.getElementById("sumHep"); if(sb){ const n=hepCount(arr); sb.textContent="HEP "+n+"/"+hepTargetIdx().length; sb.dataset.st=hepCls(n); }
+  const sb=document.getElementById("sumHep"); if(sb){ sb.textContent=hepSumLabel(); sb.dataset.st=hepSumCls(); }
 }
 
 /* ================= HEP DETAIL TAB (B1 Gym + Float logged, Library reference — no scoring) ================= */
@@ -2493,7 +2528,7 @@ function toggleHepClock(){
     hepClockAcc+=Date.now()-hepClockStart; hepClockRunning=false; clearInterval(hepClockInt); hepClockInt=null;
   } else {
     hepClockAcc=0; hepClockStart=Date.now(); hepClockRunning=true;
-    hepClockInt=setInterval(()=>{const el=document.getElementById("hepClockEl"); if(el)el.textContent=fmt(hepElapsedSec());},500);
+    hepClockInt=setInterval(()=>{const el=document.getElementById("hepClockEl"); if(el)el.textContent=fmt(hepElapsedSec()); hepHoldPaint();},500);
   }
   syncHepClockUI();
 }
@@ -2502,51 +2537,119 @@ function stopHepClock(){
   hepClockAcc+=Date.now()-hepClockStart; hepClockRunning=false; clearInterval(hepClockInt); hepClockInt=null;
 }
 function syncHepClockUI(){
+  hepHoldPaint();
   const el=document.getElementById("hepClockEl"), btn=document.getElementById("hepClockBtn");
   if(!el||!btn) return;
   el.textContent=fmt(hepElapsedSec());
   el.classList.toggle("paused",!hepClockRunning);
   btn.textContent=hepClockRunning?"Stop":"Start";
 }
+/* The HEP tab (visual refresh step 6): a header with today's count, the safety line, then the
+   pre-lift list — finished items folded into one ✓ line, the first unfinished one open, the rest
+   one line each — with Float and Library behind two buttons. Every item's boxes are always in the
+   DOM and only hidden, like the session's folded blocks, so hepBoxInput() and the data are as
+   before. An item is finished once every prescribed box holds a value; it folds when focus leaves
+   it, never mid-typing. (B1's daily tick is unchanged: one value on every item.) */
+let hepOpen=new Set(), hepDoneOpen=false, hepCuesOpen=new Set(), hepPanel=null;
+const hepPrescribed=ex=>(ex.sets||1)*(ex.sides?2:1);
+const hepItemDone=(ex,entries)=>(entries||[]).length>=hepPrescribed(ex);
+const hepDose=rx=>String(rx||"").split(" · ")[0];
+const hepCues=ex=>String(ex.rx||"").split(" · ").slice(1).concat(ex.note?[ex.note]:[]);
+const hepListItems=()=>HEP_BLOCKS[0].ex.filter(ex=>!ex.dormant);
+/* Which items are finished, and the first that isn't — the one that opens on its own. */
+function hepState(items,detail){
+  const done=items.filter(ex=>hepItemDone(ex,detail[ex.key])).map(ex=>ex.key);
+  const cur=items.filter(ex=>done.indexOf(ex.key)<0).map(ex=>ex.key)[0]||null;
+  return {done,cur};
+}
+function hepItemCls(key,st){
+  if(st.done.indexOf(key)>=0) return hepDoneOpen?"hx-open":"hx-gone";
+  return key===st.cur||hepOpen.has(key)?"hx-open":"hx-up";
+}
+const hepHoldLabel=()=>hepClockRunning?"■ "+fmt(hepElapsedSec()):"⏱ Hold timer";
+/* An item's boxes: exactly the prescribed ones (R and L side by side on a per-side item, right
+   first), plus a box for any extra value an old day holds, numbered in the order they're stored. */
+function hepSetsHtml(ex,entries){
+  const cols=ex.sides?2:1, n=Math.max(hepPrescribed(ex),entries.length);
+  const ph=ex.type==="timed"?"sec":ex.unit===" done"?"done":"reps";
+  let h=`<div class="sets">`;
+  for(let row=0;row*cols<n;row++){
+    h+=`<div class="set"><span class="n">${row+1}</span>`;
+    for(let c=0;c<cols&&row*cols+c<n;c++){
+      const i=row*cols+c;
+      h+=`<input inputmode="decimal" placeholder="${cols>1?(c?"L ":"R ")+ph:ph}" id="hepIn_${ex.key}_${i}" value="${entries[i]!=null?entries[i]:""}" oninput="hepBoxInput('${ex.key}',${n})">`;
+    }
+    h+=`</div>`;
+  }
+  return h+`</div>`;
+}
+function hepItemHtml(ex,num,entries,cls){
+  const dose=hepDose(ex.rx), cues=hepCues(ex), timed=ex.type==="timed";
+  return `<div class="hx ${cls}" id="hx_${ex.key}">
+    ${num?`<div class="hx-line" onclick="hepOpenItem('${ex.key}')"><span class="hx-num">${num}</span><span class="hx-n">${ex.n}</span><span class="hx-dose">${dose}</span></div>`:""}
+    <div class="hx-body"><div class="hx-h"><span class="hx-name">${ex.n}</span><span class="hx-amt">${dose}</span></div>
+    ${hepSetsHtml(ex,entries)}
+    ${timed||cues.length?`<div class="hx-btns">${timed?`<button class="hep-hold${hepClockRunning?" on":""}" onclick="toggleHepClock()">${hepHoldLabel()}</button>`:""}${cues.length?`<button class="cuebtn${hepCuesOpen.has(ex.key)?" on":""}" onclick="hepToggleCues('${ex.key}',this)">Cues</button>`:""}</div>`:""}
+    ${cues.length?`<div class="hx-cues"${hepCuesOpen.has(ex.key)?"":" hidden"} id="hxc_${ex.key}">${cues.map(c=>`<div>${c}</div>`).join("")}</div>`:""}</div></div>`;
+}
 function renderHepTab(m){
-  document.getElementById("title").textContent="HEP · "+todayLabel();
-  const detail=loadHepDetail();
-  let h="";
-  HEP_BLOCKS.forEach((b,bi)=>{
-    h+=`<div class="notecard${b.library?" collapsed":""}" id="hepBlk${bi}"><label class="hep-blk-label" onclick="toggleHepBlockCollapse(${bi})">${b.label}<span class="hep-blk-ind">▾</span></label><div class="hep-blk-body">`;
-    if(b.note) h+=`<div class="hep-blk-note">${b.note}</div>`;
-    b.ex.forEach(ex=>{
-      /* Library is read-only: name, rx and note, plus the reason on a dormant item. */
-      if(b.library){
-        h+=`<div class="ex"><div class="ex-name">${ex.n}${ex.dormant?` <span class="hep-dormant">dormant</span>`:""}${ex.retire?` <span class="hep-dormant">retire pending</span>`:""}</div><div class="ex-rx">${ex.rx}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:""}${ex.dormant?`<div class="ex-note">${ex.reason}</div>`:""}${ex.retire?`<div class="ex-note">${HEP_RETIRE_NOTE}</div>`:""}</div>`;
-        return;
-      }
-      if(ex.dormant) return;
-      const entries=detail[ex.key]||[];
-      /* Exactly the prescribed boxes: one per set, or an R and an L per set on a per-side item.
-         A day logged under the old 3-entry cap can hold more than that; its extra values still
-         get a box so nothing logged is hidden or dropped on edit. Boxes are numbered in reading
-         order (R1, L1, R2, L2…), which is the order hepBoxInput stores them in. */
-      const cols=ex.sides?2:1, n=Math.max((ex.sets||1)*cols,entries.length);
-      const ph=ex.type==="timed"?"sec":ex.unit===" done"?"done":"reps";
-      h+=`<div class="ex"><div class="ex-name">${ex.n}</div><div class="ex-rx">${ex.rx}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:""}<div class="sets">`;
-      for(let row=0;row*cols<n;row++){
-        h+=`<div class="set"><span class="n">${row+1}</span>`;
-        for(let c=0;c<cols&&row*cols+c<n;c++){
-          const i=row*cols+c;
-          h+=`<input inputmode="decimal" placeholder="${cols>1?(c?"L ":"R ")+ph:ph}" id="hepIn_${ex.key}_${i}" value="${entries[i]!=null?entries[i]:""}" oninput="hepBoxInput('${ex.key}',${n})">`;
-        }
-        h+=`</div>`;
-      }
-      h+=`</div></div>`;
-    });
-    h+=`</div></div>`;
-  });
+  document.getElementById("title").textContent="HEP";
+  const detail=loadHepDetail(), b1=HEP_BLOCKS[0], items=hepListItems(), st=hepState(items,detail);
+  const parts=b1.label.split(" · "), now=new Date();
+  const dt=now.toLocaleDateString("en-US",{weekday:"short"})+" · "+now.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  let h=`<div class="hep-head"><div class="hh-l"><div class="hh-d">${(dt+(parts[1]?" · "+parts[1]:"")).toUpperCase()}</div><div class="hh-t">HEP · ${parts[0]}</div></div>
+    <div class="hh-n" id="hepCount">${st.done.length}/${items.length}</div></div>
+    <div class="hh-bar"><div id="hepBar" style="width:${Math.round(st.done.length/items.length*100)}%"></div></div>`;
+  if(b1.note) h+=`<div class="hep-safe">⚠ ${b1.note}</div>`;
+  h+=`<button class="hx-doneline" id="hxDone" onclick="hepToggleDone()"${st.done.length?"":" hidden"}>${hepDoneLineHtml(st)}</button>`;
+  h+=`<div class="hx-list">`+items.map((ex,i)=>hepItemHtml(ex,i+1,detail[ex.key]||[],hepItemCls(ex.key,st))).join("")+`</div>`;
+  /* Float and Library: two buttons, each opening its panel below them. */
+  const fl=HEP_BLOCKS.filter(b=>b.hepIdx==null&&!b.library), lib=HEP_BLOCKS.filter(b=>b.library);
+  h+=`<div class="hep-2"><button class="hep-pb${hepPanel==="float"?" on":""}" id="hepPbFloat" onclick="hepTogglePanel('float')">Float</button><button class="hep-pb${hepPanel==="library"?" on":""}" id="hepPbLibrary" onclick="hepTogglePanel('library')">Library</button></div>`;
+  h+=`<div class="hep-panel" id="hepPanelFloat"${hepPanel==="float"?"":" hidden"}>`+fl.map(b=>`<div class="hp-l">${b.label}</div>${b.note?`<div class="hp-note">${b.note}</div>`:""}`
+    +b.ex.filter(ex=>!ex.dormant).map(ex=>hepItemHtml(ex,0,detail[ex.key]||[],"hx-open")).join("")).join("")+`</div>`;
+  /* Library is read-only: name, rx and note, plus the reason on a dormant item. */
+  h+=`<div class="hep-panel" id="hepPanelLibrary"${hepPanel==="library"?"":" hidden"}>`+lib.map(b=>`<div class="hp-l">${b.label}</div>`+b.ex.map(ex=>
+    `<div class="ex"><div class="ex-name">${ex.n}${ex.dormant?` <span class="hep-dormant">dormant</span>`:""}${ex.retire?` <span class="hep-dormant">retire pending</span>`:""}</div><div class="ex-rx">${ex.rx}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:""}${ex.dormant?`<div class="ex-note">${ex.reason}</div>`:""}${ex.retire?`<div class="ex-note">${HEP_RETIRE_NOTE}</div>`:""}</div>`).join("")).join("")+`</div>`;
+  h+=`<button class="hep-go" onclick="setView('session')">Go to session ›</button>`;
   m.innerHTML=h;
 }
-function toggleHepBlockCollapse(bi){
-  const el=document.getElementById("hepBlk"+bi); if(el) el.classList.toggle("collapsed");
+const hepDoneLineHtml=st=>`<span class="ck">✓</span> ${hepListItems().filter(ex=>st.done.indexOf(ex.key)>=0).map(ex=>ex.n).join(" · ")}`;
+/* Re-folds the list in place (no re-render, so nothing typed is lost): on focus leaving the page,
+   and after a tap on a line, the ✓ line or Cues. An item with focus inside is left alone. */
+function hepSync(){
+  if(view!=="hep") return;
+  const items=hepListItems(), st=hepState(items,loadHepDetail());
+  items.forEach(ex=>{
+    const el=document.getElementById("hx_"+ex.key); if(!el||el.contains(document.activeElement)) return;
+    el.className="hx "+hepItemCls(ex.key,st);
+  });
+  const n=document.getElementById("hepCount"); if(n) n.textContent=st.done.length+"/"+items.length;
+  const bar=document.getElementById("hepBar"); if(bar) bar.style.width=Math.round(st.done.length/items.length*100)+"%";
+  const dl=document.getElementById("hxDone"); if(dl){ dl.hidden=!st.done.length; dl.innerHTML=hepDoneLineHtml(st); dl.classList.toggle("on",hepDoneOpen); }
 }
+function hepOpenItem(key){ hepOpen.add(key); hepSync(); }
+function hepToggleDone(){ hepDoneOpen=!hepDoneOpen; hepSync(); }
+function hepToggleCues(key,btn){
+  if(hepCuesOpen.has(key)) hepCuesOpen.delete(key); else hepCuesOpen.add(key);
+  const c=document.getElementById("hxc_"+key); if(c) c.hidden=!hepCuesOpen.has(key);
+  if(btn) btn.classList.toggle("on",hepCuesOpen.has(key));
+}
+function hepTogglePanel(p){
+  hepPanel=hepPanel===p?null:p;
+  [["float","Float"],["library","Library"]].forEach(([k,id])=>{
+    const el=document.getElementById("hepPanel"+id); if(el) el.hidden=hepPanel!==k;
+    const b=document.getElementById("hepPb"+id); if(b) b.classList.toggle("on",hepPanel===k);
+  });
+}
+/* The Session summary card's HEP button counts the way this screen does — items with every box
+   filled ("HEP 6/8") — so the two agree. Display only: B1's daily tick (hep_<date>), the HEP
+   panel's checkbox and its 0/1 row keep their own one-value-per-item rule. */
+function hepScreenCount(){ const items=hepListItems(); return {done:hepState(items,loadHepDetail()).done.length,total:items.length}; }
+function hepSumLabel(){ const c=hepScreenCount(); return "HEP "+c.done+"/"+c.total; }
+function hepSumCls(){ const c=hepScreenCount(); return c.done>=c.total?"ok":c.done>0?"warn":"bad"; }
+/* The hold-timer buttons show the shared stopwatch (the HEP dock's Start/Stop), live. */
+function hepHoldPaint(){ document.querySelectorAll(".hep-hold").forEach(b=>{ b.textContent=hepHoldLabel(); b.classList.toggle("on",hepClockRunning); }); }
 
 /* ================= LIVE HR (WHOOP broadcast via Web Bluetooth) ================= */
 let hrDevice=null, live={zoneSecs:[0,0,0,0,0,0], pxi:0, lastBpm:null, secs:0, tick:null};
@@ -4021,7 +4124,7 @@ function summaryCardHtml(s,day,w){
         : `Gold = 100% + a progression · Silver 100% · Bronze 80%+ · below that, Partial.`)
       +`<br><br><b>Loading:</b> ${MESO03_LOADING_RULE}`
     : `${MODEL_DESC[curModel()]} Target ${pxiSet.target} · Gold ±5%.`;
-  const hep=!viewWeeks, n=hep?hepCount(loadHep()):0;
+  const hep=!viewWeeks;
   const btn=(k,label,extra)=>`<button class="sum-btn pv-ok${sumOpen===k?" on":""}" data-k="${k}"${extra||""} onclick="toggleSum('${k}')">${label}</button>`;
   const panel=(k,body)=>`<div class="sum-panel${sumOpen===k?" open":""}" data-k="${k}">${body}</div>`;
   if(sumOpen==="hep"&&!hep) sumOpen=null;
@@ -4030,7 +4133,7 @@ function summaryCardHtml(s,day,w){
       <span class="sum-est${est&&est.over?" warn":""}">~${mins} min · ${s.blocks.length} block${s.blocks.length===1?"":"s"}</span></div>
     <div class="sum-bar"><span id="sumFill"></span></div>
     <div class="sum-med" id="sumMed"></div>
-    <div class="sum-btns">${hep?btn("hep","HEP "+n+"/"+hepTargetIdx().length,` id="sumHep" data-st="${hepCls(n)}"`):""}${btn("how","How it runs")}${btn("score","Scoring")}</div>
+    <div class="sum-btns">${hep?btn("hep",hepSumLabel(),` id="sumHep" data-st="${hepSumCls()}"`):""}${btn("how","How it runs")}${btn("score","Scoring")}</div>
     ${hep?panel("hep",hepPanelHtml()):""}
     ${panel("how",(est?`<div class="meta${est.over?" warn":""}"><b>Estimated time:</b> ${est.text}</div>`:"")+`<div class="howto"><b>How it runs:</b> press ▶ when you reach the block's equipment. <b>Bell = start your set.</b> Rest for the remainder of the interval. Link WHOOP up top and RKD scores itself while you follow the bells.</div>`
       +`<div class="meta"><b>HR target:</b> ${hrText(day,w)}</div>`
@@ -5149,7 +5252,7 @@ function confirmPastedWorkout(){
 
 /* ================= INIT ================= */
 /* Fold a finished block once focus has left it — never while you're still typing in it. */
-document.getElementById("main").addEventListener("focusout",()=>setTimeout(syncBlockCollapse,0));
+document.getElementById("main").addEventListener("focusout",()=>setTimeout(()=>{ syncBlockCollapse(); hepSync(); },0));
 const ws=document.getElementById("weekSel");
 /* Labelled "Block 1 · Wk N" — these are the OLD 8-week program's weeks, not the current
    block's. Reuses LEGACY_START so the date isn't defined in two places. The clamp to 8 is

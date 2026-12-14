@@ -2051,7 +2051,7 @@ autoCheckHepBlocks(det); eq(loadHep()[0],true,"the eighth completes B1");
 
 section("HEP — prescribed set boxes, logged as typed");
 /* The real renderHepTab(), with its title line and date label stubbed. */
-loadRegions("var todayLabel=function(){return \"Sun, Sep 20\";};\n"+region("function renderHepTab(m){","function toggleHepBlockCollapse(bi){"));
+loadRegions("var todayLabel=function(){return \"Sun, Sep 20\";};\n"+region("/* ---- shared stopwatch","/* ================= LIVE HR"));
 var HEP_SETS={b1_scapwallslides:2,b1_pillowcase:1,b1_wallball:1,b1_levator:2,b1_fingerspreads:2,b1_platepinch:2,
               b1_ulnarslider:2,b1_radialglide:2,float_nightsplint:1};
 var HEP_SIDES=["b1_wallball","b1_levator","b1_fingerspreads","b1_platepinch","b1_ulnarslider","b1_radialglide"];
@@ -2069,7 +2069,8 @@ ok(/<span class="n">1<\/span><input inputmode="decimal" placeholder="R sec" id="
 ok(/<span class="n">2<\/span><input inputmode="decimal" placeholder="R reps" id="hepIn_b1_ulnarslider_2"/.test(H),"...set 2 starts with R again (box 3)");
 eq((H.match(/<span class="n">\d+<\/span>/g)||[]).length,2+1+1+2+2+2+2+2+1,"one numbered row per set, not per box");
 ok(/<span class="n">1<\/span><input inputmode="decimal" placeholder="R sec" id="hepIn_b1_wallball_0"[^>]*><input inputmode="decimal" placeholder="L sec" id="hepIn_b1_wallball_1"[^>]*><\/div><\/div>/.test(H),"wall ball circles: one row, R sec then L sec");
-ok(H.indexOf('<div class="ex-name">Standing wall ball circles</div><div class="ex-rx">1 min per arm · arm straight, small circles, shoulders down</div><div class="ex-note">Mini Swiss ball, 2–3 lb</div>')>=0,"...with the ball size as its note line");
+ok(H.indexOf('<span class="hx-name">Standing wall ball circles</span><span class="hx-amt">1 min per arm</span>')>=0,"...its dose on the right");
+ok(/id="hxc_b1_wallball"><div>arm straight, small circles, shoulders down<\/div><div>Mini Swiss ball, 2–3 lb<\/div><\/div>/.test(H),"...and the rest of the rx plus the ball size behind Cues");
 ok(!/logHepEntry|>Log</.test(H),"no Log button");
 ok((H.match(/id="hepIn_[^"]*"/g)||[]).every(function(x){ return /_\d+"$/.test(x); }),"no free-entry input left — every input is a numbered set box");
 ok(/id="hepIn_b1_levator_0" value="" oninput="hepBoxInput\('b1_levator',4\)"/.test(H),"each box saves on input, no second tap");
@@ -2094,6 +2095,42 @@ eq(hepBoxes(hepRender(),"b1_scapwallslides"),3,"an old 3-entry day keeps a box p
 resetState(); saveHepDetail({});
 HEP_BLOCKS[0].ex.forEach(function(e){ hepType(e.key,0,"5"); hepBoxInput(e.key,e.sets*(e.sides?2:1)); });
 eq(loadHep()[0],true,"filling one box on every B1 item completes B1");
+/* The layout around the boxes. */
+resetState(); saveHepDetail({}); hepOpen=new Set(); hepDoneOpen=false; hepCuesOpen=new Set(); hepPanel=null;
+var items=hepListItems();
+eq(items.length,8,"the list is B1's 8 items");
+var st=hepState(items,{});
+eq(st.done.length+" "+st.cur,"0 b1_scapwallslides","nothing logged: item 1 is current");
+H=hepRender();
+ok(/<div class="hh-n" id="hepCount">0\/8<\/div>/.test(H)&&/HEP · B1 Gym/.test(H)&&/· PRE-LIFT<\/div>/.test(H),"header: date · PRE-LIFT, HEP · B1 Gym, 0/8");
+ok(H.indexOf('<div class="hep-safe">⚠ Stop the glides for the day if tingling increases or lingers.</div>')>=0,"the safety note, unchanged, on one line");
+ok(/id="hx_b1_scapwallslides"/.test(H)&&/class="hx hx-open" id="hx_b1_scapwallslides"/.test(H),"item 1 opens on its own");
+ok(/class="hx hx-up" id="hx_b1_pillowcase"/.test(H),"...the rest are one line each");
+ok(/<span class="hx-num">2<\/span><span class="hx-n">Pillowcase isometric<\/span><span class="hx-dose">5 × 5 s holds<\/span>/.test(H),"...number, name, dose");
+eq((H.match(/class="hep-hold/g)||[]).length,3,"a hold-timer button on the three timed items only");
+ok(/id="hxDone" onclick="hepToggleDone\(\)" hidden>/.test(H),"no ✓ line until something is done");
+ok(/onclick="hepTogglePanel\('float'\)">Float<\/button><button[^>]*onclick="hepTogglePanel\('library'\)">Library<\/button>/.test(H),"Float and Library side by side");
+ok(/id="hepPanelFloat" hidden>/.test(H)&&/id="hepPanelLibrary" hidden>/.test(H),"...their panels closed until tapped");
+ok(/onclick="setView\('session'\)">Go to session ›<\/button>$/.test(H),"Go to session at the bottom");
+/* Finished = every prescribed box filled. One value isn't enough to fold (that still ticks B1 as before). */
+saveHepDetail({b1_scapwallslides:[10,10],b1_pillowcase:[5],b1_wallball:[60]});
+st=hepState(items,loadHepDetail());
+eq(st.done.join()+" | "+st.cur,"b1_scapwallslides,b1_pillowcase | b1_wallball","wall ball with R only isn't finished; it's current");
+H=hepRender();
+ok(/class="hx hx-gone" id="hx_b1_scapwallslides"/.test(H)&&/class="hx hx-gone" id="hx_b1_pillowcase"/.test(H),"finished items fold away");
+ok(H.indexOf('<span class="ck">✓</span> Scapular wall slides · Pillowcase isometric</button>')>=0,"...into one ✓ line naming them");
+ok(/id="hepCount">2\/8</.test(H)&&/id="hepBar" style="width:25%"/.test(H),"2/8 and the bar at 25%");
+hepDoneOpen=true; ok(/class="hx hx-open" id="hx_b1_scapwallslides"/.test(hepRender()),"tapping the ✓ line reopens them");
+hepDoneOpen=false; hepOpen.add("b1_radialglide"); ok(/class="hx hx-open" id="hx_b1_radialglide"/.test(hepRender()),"tapping an upcoming line opens it");
+hepOpen=new Set();
+eq(hepDose("2 × 8 per arm, both arms · arm out, palm up"),"2 × 8 per arm, both arms","dose: the rx up to the first ·");
+eq(hepPrescribed(HEP_BLOCKS[0].ex[3]),4,"levator: 2 sets × R/L = 4 boxes to finish");
+saveHepDetail({b1_scapwallslides:[10,10],b1_pillowcase:[5],b1_wallball:[60]});
+eq(hepSumLabel()+" "+hepSumCls(),"HEP 2/8 warn","the summary card's HEP button counts as this screen does");
+HEP_BLOCKS[0].ex.forEach(function(e){ hepType(e.key,0,"5"); hepBoxInput(e.key,e.sets*(e.sides?2:1)); });
+eq(loadHep()[0]+" "+hepSumLabel(),"true HEP 1/8","...while B1's daily tick keeps its own rule: one value per item ticks B1, but only Pillowcase (1 box) is finished");
+ok(SRC.indexOf('btn("hep",hepSumLabel(),` id="sumHep" data-st="${hepSumCls()}"`)')>=0,"the card's button uses that label");
+resetState(); saveHepDetail({});
 
 section("Export this cycle so far");
 /* The real export code; only shareJson (the share sheet / download) is swapped for a recorder. */
