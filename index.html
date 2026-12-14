@@ -279,7 +279,6 @@ body.ivt-amb .selects{background:transparent}
 /* Scales with the viewport so it stays big on a phone without overflowing a narrow one. */
 .ivt-phase .time{font-family:var(--disp); font-weight:700; font-size:clamp(76px,24vw,116px); line-height:.95; font-variant-numeric:tabular-nums; margin:6px 0}
 .ivt-phase .rd{font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
-.pxi-pill{font-family:var(--disp); font-weight:700; font-size:15px; color:var(--z4); white-space:nowrap}
 .medal-pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--surface); border:1px solid var(--line)}
 .plan-chip{display:inline-block; margin:0 0 12px; padding:4px 12px; border-radius:999px; font-family:var(--disp); font-weight:700; font-size:14px; letter-spacing:.04em; background:var(--surface); border:1px solid var(--line)}
 .pr-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px}
@@ -2085,7 +2084,6 @@ const MODEL_DESC={
   strength:"Inverted-U per your sheet: Z0 1 · Z1 2 · Z2 4 (peak) · Z3 3 · Z4 1.5 · Z5 0.8 pts/min. Score by lifting, not redlining.",
   summit:"Cardio family with a Z4 boost (~4.35 pts/min at 80–89%)."};
 const ZONE_NAMES=["Below zones","Zone 1 · 40–59% HRR","Zone 2 · 60–69% HRR","Zone 3 · 70–79% HRR","Zone 4 · 80–89% HRR","Zone 5 · 90%+ HRR"];
-function zoneOf(pct){ if(pct>=90)return 5; if(pct>=80)return 4; if(pct>=70)return 3; if(pct>=60)return 2; if(pct>=40)return 1; return 0; }
 /* %HRR (Karvonen) — matches WHOOP zone boundaries exactly (RHR 46 / max 185 → Z2 = 130–143 bpm) */
 function hrPct(bpm){ const r=pxiSet.restingHr||46, m=pxiSet.maxHr||185; return Math.round((bpm-r)/Math.max(1,m-r)*100); }
 function zoneOfBpm(bpm){ const r=pxiSet.restingHr||46, H=Math.max(1,(pxiSet.maxHr||185)-r);
@@ -2841,9 +2839,6 @@ function ivtApplyPreset(p){
 }
 /* Indices, not names, in the onclick handlers: every mutation re-renders, so they're never
    stale, and a preset name can hold quotes without any escaping to get wrong. */
-/* Meso 03 Tuesday's stations: loads 20/10 × 8 and takes you to the RKD tab, where the timer starts.
-   Not a built-in — it's the Tabata numbers under the session's own name, so nothing reads "all-out". */
-function ivtLoadStations(){ ivtApplyPreset({name:"Stations 20/10 × 8",prep:IVT_DEFAULTS.prep,work:20,rest:10,rounds:8}); setView("pxi"); }
 function ivtLoadBuiltin(i){ const p=IVT_BUILTINS[i]; if(p) ivtApplyPreset(p); }
 function ivtLoadCustom(i){ const p=loadIvtPresets()[i]; if(p) ivtApplyPreset(p); }
 /* Two-tap delete, same shape as the draft banner's armDiscard/cancelDiscard: the first tap arms
@@ -4516,6 +4511,10 @@ function saveSession(){
 }
 function logRest(){
   if(viewWeeks) return;
+  /* A stations run counting on this Tuesday stops first, so it can't go on filling rounds into a
+     day just closed out as rest. Nothing is filled; the draft on disk keeps its last snapshot, for
+     the banner to report like any other conflicting draft. */
+  if(stRun||stPending){ stClear(); const sw=document.getElementById("stWrap"); if(sw) sw.innerHTML=stWrapHtml(); }
   const w=+document.getElementById("weekSel").value, day=curDay();
   const logs=loadLogs();
   const bk=blockFor(); /* same stamp as saveSession — rest days show in history and weeklyTotals too */
@@ -4686,7 +4685,6 @@ const EXERCISE_GROUP={};
  ["Core",["Hanging Knee Tuck","SB Hip Rolls","DB Side Bend","DB Psoas March","Plank alt Shoulder Taps",
     "KB Around The World","SB Back Extension","KB Halo"]]
 ].forEach(([g,ks])=>ks.forEach(k=>EXERCISE_GROUP[k]=g));
-const DAY_LABEL={upper:"Mon",tue:"Tue",lower:"Wed",thu:"Thu",mixed:"Fri",sat:"Sat",sun:"Sun",strengthFree:"Freeform",fullBodyA:"FB-A",fullBodyB:"FB-B",fullBodyC:"FB-C",meso02Mon:"Mon",meso02Wed:"Wed",meso02Fri:"Fri",meso03Mon:"Mon",meso03Tue:"Tue",meso03Thu:"Thu",meso03Wed:"Wed",meso03Fri:"Fri",meso03Sat:"Sat"};
 const escAttr=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 /* Keyed by block + week-within-block, so two unrelated blocks never share a bucket.
    Was keyed on l.week (weekSel), which pinned everything after Aug 24 into a single "8".

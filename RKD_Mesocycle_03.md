@@ -159,7 +159,7 @@ Fixed sets all block; the Deload week takes 2 sets of everything (Sled Push 2 ro
 
 **Tuesday — Zone 2 stations (since 2026-11-09):** this block's Tuesday is its own template (`meso03Tue`); the shared `tue` stays as-is for history and outside the window.
 
-- **Format:** 5 min easy bike, then each station 20 s work / 10 s rest × 8 (4 min), 1 min to switch. The interval timer runs the 20/10s (the session's "Load the 20/10 × 8 timer" button). Order: machine → lunge → squat/hinge → footwork → core/carry.
+- **Format:** 5 min easy bike, then each station 20 s work / 10 s rest × 8 (no rest after the 8th), 1 min to switch. One Play on the session page runs the warm-up and every station, switches included, with no taps between (the one-play stations run, since 2026-12-13; it replaced the "Load the 20/10 × 8 timer" button). Order: machine → lunge → squat/hinge → footwork → core/carry.
 - **Info line:** "Steady effort, not all-out: HR in Z2 (60s %HRR, about 130–143 bpm), peak low Z3 (low 70s %HRR). No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows). Carries light."
 - **Logging:** one row per station, load × rounds completed (8). Every station logs under the shared key `Conditioning Station`, with the station as its display name. Conditioning, not lifts: no PR tile, no PR flag, and no Last time line or weight hints (they'd show another station's numbers).
 - **Medal (on total strap time, warm-up included):** Gold ≥25 min, Z3 ≤5, no Z4/Z5 · Silver ≥20 min, Z3 ≤8, Z4+Z5 ≤1 · Bronze ≥15 min · else Partial. **Deload:** Gold ≥15 · Silver ≥12 · Bronze ≥9 min, same zone limits. RKD still accrues on the strength curve and counts in weekly totals. Earlier Tuesday logs keep the medals they were stamped with.

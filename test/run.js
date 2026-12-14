@@ -183,7 +183,7 @@ loadRegions(
   region("function curModel(){","/* ================= STATE"),      /* curve per day         */
   region("function weeklyTotals(logs){","/* ================= HISTORY: LIST + SESSION SNAPSHOT"),
   region("/* ================= HISTORY: LIST + SESSION SNAPSHOT","function renderHistory(m){"), /* history list + snapshot */
-  region("const e1rm=","const DAY_LABEL="),                         /* PR_KEYS + PR_LABEL    */
+  region("const e1rm=","const escAttr=s=>"),                        /* PR_KEYS + PR_LABEL    */
   region("const setKey=(bi,ei)=>","/* ================= HEP"),           /* extra-set keying */
   region("function blockHtml(s,bi){","/* ---- Extra sets ---- */"),      /* set rows + controls */
   region("/* ---- Extra sets ---- */","/* ---- Freeform (strengthFree)"),/* add/remove sets   */
@@ -846,7 +846,7 @@ LOGS=[];
 ok(SRC.indexOf("function lastSymptomsFor(key){\n  if(!key||NO_LAST_TIME.includes(key)) return [];")>=0,"...and no last-session symptoms");
 eq(PASTE_WORKOUT_KEYS["Conditioning Station"],"Conditioning Station","Paste Workout knows Conditioning Station");
 ok(!parsePastedWorkout("RKD-WORKOUT\nDATE: 2026-11-10\nConditioning Station | 1x8 | Upright bike\nEND-WORKOUT").error,"...and accepts it");
-ok(SRC.indexOf('meso03Mon:"Mon",meso03Tue:"Tue",')>=0,"history labels it Tue");
+eq(histDayDate({date:new Date(2026,10,10,9).toISOString()}).slice(0,3),"Tue","history labels it Tue (from its date)");
 ok(/Zone 2 stations/.test(hrText("meso03Tue",8)),"HR target box covers it");
 /* Other blocks' Tuesdays, and Thursday, are unchanged. */
 [[2026,9,22,"Meso 2"],[2026,12,29,"after Meso 3"],[2026,11,12,"Meso 3 Thursday"]].forEach(function(c){
@@ -977,7 +977,7 @@ resetState(); thuPick={cardio:"green",routine:null}; DAY="meso02Wed"; TODAY="202
    are stamped, never re-graded; the Zone 2 medal still grades a shared-thu Finish. */
 eq(finishMedal("thu","zone2",[],50,[0,0,30,0,0,0]).medal,"GOLD","a shared-thu Finish still medals on % time in Z2");
 eq(planText({done:12,total:18,prog:0}),"Sets 12/18 · 0 progressions","lift days' plan text unchanged");
-ok(SRC.indexOf('meso03Tue:"Tue",meso03Thu:"Thu",')>=0,"history labels it Thu");
+eq(histDayDate({date:new Date(2026,10,26,9).toISOString()}).slice(0,3),"Thu","history labels it Thu (from its date)");
 ok(/Zone 2 \+ mobility/.test(hrText("meso03Thu",8)),"HR target box covers it");
 
 section("Meso 3 lift days — medal on plan completion");
@@ -2408,6 +2408,22 @@ ok(SRC.indexOf("if(!viewWeeks) h+=staleDraftBannerHtml();")>=0&&SRC.indexOf("if(
 /* Six: lift days, Tue/Thu Zone 2, Meso 03's Tuesday stations, Sat with and without blocks, Sun. */
 eq((SRC.match(/restoreSessionDraft\(\);[^\n]*lockPreviewForm\(m\);/g)||[]).length,6,"every Session render path locks the preview form");
 ok(SRC.indexOf("blockTag(blockFor(planDate()))")>=0,"the title shows the previewed week");
+
+section("Rest day — stops a live stations run first");
+resetState(); viewWeeks=0; DAY="meso03Tue"; TODAY="2026-10-27"; LOGS=[];
+DOM.weekSel={id:"weekSel",value:"8"}; DOM.note={id:"note",value:""};
+["syncNav","releaseAwake","clearInterval"].forEach(function(f){ if(typeof this[f]!=="function") this[f]=function(){}; },this);
+LS["dtp-draft_2026-10-27_meso03Tue"]=JSON.stringify({day:"meso03Tue",fields:{},stations:{start:1,paused:0,pausedAt:null,skip:0,skipped:[],filled:[]}});
+var restDraftBefore=LS["dtp-draft_2026-10-27_meso03Tue"];
+stPending=null; stRun={start:Date.now()-60e3,paused:0,pausedAt:null,skip:0,skipped:[],filled:[],done:false,int:null,awake:false};
+logRest();
+ok(!stLive()&&stRun===null&&stPending===null,"logging a rest day stops the run");
+eq(LOGS.length+" "+LOGS[0].medal,"1 Rest ✓","...and the rest day is still logged");
+eq(LS["dtp-draft_2026-10-27_meso03Tue"],restDraftBefore,"...and the draft on disk is left as it was, for the banner");
+eq(draftHold,true,"...under the usual hold");
+stRun={done:true,filled:[],skipped:[]}; logRest();
+eq(stRun,null,"a finished run's summary card is cleared too");
+draftHold=false; LOGS=[]; resetState();
 
 section("Interval timer — built-in presets");
 resetState(); ivtPresetMem=[];
