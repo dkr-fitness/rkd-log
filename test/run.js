@@ -1410,9 +1410,9 @@ eq(lastNoteFor("Rack Pull"),"L 75, R elbow fine","the last session's note comes 
 LOGS.push({entries:[{key:"Rack Pull",sets:[{w:"245",r:"5"}]}]});
 eq(lastNoteFor("Rack Pull"),"","...but not past a later session that left none");
 eq(lastNoteFor("Pallof"),"","an exercise never noted has none");
-eq(lastLineText("70","10","L 75, R elbow fine"),"Last time: 70 × 10 · note: L 75, R elbow fine","last-time line carries the note");
-eq(lastLineText("70","10",""),"Last time: 70 × 10","...and reads as before without one");
-eq(lastLineText("","","bar slipped"),"Last time: note: bar slipped","a note shows even with no numbers for this set");
+eq(lastLineText("70","10","L 75, R elbow fine"),"Last 70 × 10 · note: L 75, R elbow fine","last-time line carries the note");
+eq(lastLineText("70","10",""),"Last 70 × 10","...and reads as before without one");
+eq(lastLineText("","","bar slipped"),"Last note: bar slipped","a note shows even with no numbers for this set");
 eq(lastLineText("","",""),"No previous numbers for this set","...and nothing at all reads as before");
 
 section("Reload — today's draft opens, whichever day it is on");
@@ -1839,6 +1839,16 @@ ok(SRC.indexOf('placeholder="${escAttr(hw)}" oninput="focusPlates()"')>=0,"set m
 ok(SRC.indexOf("${ex.plates?`<div class=\"f-plates\"")>=0,"...on every set's screen of a plate lift");
 ok(SRC.indexOf("${ex.plates&&ex.ramps&&st.i===0?`<div class=\"f-ramps\"")>=0,"...with the ramps on set 1's screen");
 ok(SRC.indexOf('if(p==="w") focusPlates();')>=0,"...and as ±5 steps it");
+loadRegions(region("function focusPlateText(total,bar){","/* The plate line in set mode,"));
+eq(focusRampText("155",45,[.5,.75]),"Ramps: 75 · 115","set mode's ramps: one compact line, same loads as the session page");
+eq(focusRampText("185",45,[.5,.75]),"Ramps: 95 · 140","...halfway ramp takes fewer plates (95, not 90)");
+eq(focusRampText("180",0,[.5]),"Warm-up: 90","...Leg Press's single warm-up");
+eq(focusRampText("",45,[.5,.75]),"","...nothing without a working weight");
+eq(focusPlateText("160",45),"per side 57.5 = 45 + 10 + 2.5","set mode's plate line reads per side, plates summed");
+eq(focusPlateText("187",45),"can't load 187 · nearest 185\nper side 70 = 45 + 25","...an unloadable weight names the nearest, as on the session page");
+eq(focusPlateText("45",45),"bar only","...the empty bar");
+eq(focusPlateText("40",45),"","...nothing below the bar");
+eq(focusPlateText("180",0),"per side 90 = 45 + 45","...Leg Press: plates only");
 ok(SRC.indexOf('if(k==="Safety Bar Squat") pxiSet.ssbBar=v>0?v:null;')>=0&&SRC.indexOf('savePxiSet();\n  }));')>=0,"bar weights are settings, saved with the scoring settings (safety bar still in ssbBar)");
 
 section("Meso 3 Wednesday squat — Back Squat on the old key");

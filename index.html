@@ -353,6 +353,8 @@ body.ivt-amb .selects{background:transparent}
 .focusbtn{width:100%; padding:14px; margin-bottom:14px; border-radius:10px; border:none; background:var(--amber); color:var(--bg); font-size:17px; font-weight:800; font-family:var(--disp); letter-spacing:.06em; text-transform:uppercase}
 #focus{position:fixed; inset:0; z-index:50; overflow-y:auto; background:var(--bg); padding:14px 16px 20px; display:flex; flex-direction:column; gap:12px}
 #focus[hidden]{display:none}
+#focus>*{flex-shrink:0} /* a tall set screen scrolls; it never squashes a line */
+#focus.tm{padding-bottom:0} /* the bell timer is pinned to the bottom edge */
 /* Import guard for a partial (cycle) file. Above set mode and the dock, below the alert flash. */
 #impConfirm{position:fixed; inset:0; z-index:55; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; padding:16px}
 #impConfirm[hidden]{display:none}
@@ -368,36 +370,43 @@ body.ivt-amb.z3 #focus{background-image:var(--zg3)}
 body.ivt-amb.z4 #focus{background-image:var(--zg4)}
 body.ivt-amb.z5 #focus{background-image:var(--zg5)}
 .f-top{display:flex; align-items:center; gap:10px}
-.f-blk{flex:1; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.7)}
 .f-sub{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.7)}
-.f-x{width:48px; height:48px; border-radius:10px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:20px; font-weight:800}
-.f-hr{font-family:var(--disp); font-weight:700; font-size:22px; letter-spacing:.04em}
-.f-hr .z{font-size:15px; color:rgba(255,255,255,.75); text-transform:uppercase; letter-spacing:.08em}
+.f-x,.f-voice{flex:0 0 44px; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:18px; font-weight:800}
+.f-voice{font-size:20px; opacity:.55}
+.f-voice.on{opacity:1; background:var(--amber); color:var(--bg); border-color:var(--amber)}
+.f-hr{flex:1; min-width:0; text-align:center; font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums}
 .f-name{font-family:var(--disp); font-weight:700; font-size:32px; line-height:1.05; text-transform:uppercase; letter-spacing:.03em}
-.f-rx{font-size:16px; color:rgba(255,255,255,.8)}
-.f-set{font-family:var(--disp); font-weight:700; font-size:64px; line-height:1}
-.f-set small{font-size:26px; color:rgba(255,255,255,.7)}
-.f-last{font-size:17px; color:rgba(255,255,255,.8)}
-.f-plates,.f-why,.f-ramps{margin-top:-4px; font-family:var(--mono); font-size:17px; text-align:center; white-space:pre-line; color:rgba(255,255,255,.8)}
-.f-ramps{font-size:15px; color:rgba(255,255,255,.7)}
-.f-row{display:flex; align-items:center; gap:10px}
-.f-row label{flex:0 0 58px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.7)}
-.f-row input{flex:1; min-width:0; height:64px; font-size:40px; font-family:var(--mono); text-align:center; background:rgba(0,0,0,.28); color:var(--text); border:1px solid rgba(255,255,255,.3); border-radius:10px}
-.f-step{flex:0 0 64px; height:64px; border-radius:10px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:22px; font-weight:800}
+.f-rx{font-size:14px; line-height:1.35; color:var(--muted); margin-top:-6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer}
+.f-rx.open{white-space:normal}
+.f-set{font-family:var(--disp); font-weight:700; font-size:72px; line-height:.95; letter-spacing:.01em}
+.f-set small{font-size:28px; color:rgba(255,255,255,.7)}
+.f-last{font-size:18px; color:rgba(255,255,255,.85)}
+.f-last .up{color:var(--green); font-weight:700}
+.f-plates,.f-why,.f-ramps{margin-top:-6px; font-family:var(--mono); font-size:15px; text-align:center; white-space:pre-line; color:var(--muted)}
+.f-ramps{font-size:14px; white-space:normal}
+.f-row{display:flex; align-items:center; gap:8px}
+.f-row label{flex:0 0 58px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.f-row.fw{flex-wrap:wrap}
+.f-row.fw label{flex:0 0 100%; margin-bottom:-4px; font-size:12px; letter-spacing:.1em}
+.f-row input{flex:1; min-width:0; height:72px; font-size:56px; font-weight:600; font-family:var(--mono); text-align:center; background:rgba(0,0,0,.28); color:var(--text); border:1px solid var(--input); border-radius:12px; padding:0}
+.f-step{flex:0 0 72px; height:72px; border-radius:12px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-family:var(--disp); font-size:26px; font-weight:700}
 .f-act{display:flex; gap:10px}
 .f-act button{flex:1; min-height:68px; border-radius:12px; border:none; font-size:20px; font-weight:800; font-family:var(--disp); letter-spacing:.05em; text-transform:uppercase}
-.f-same{background:rgba(255,255,255,.16); color:var(--text)}
+.f-act .f-same{flex:2; background:rgba(255,255,255,.14); color:var(--text); font-size:18px}
+.f-act .f-done{flex:3; font-size:24px}
 .f-done{background:var(--green); color:var(--bg)}
-.f-timer{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-radius:12px; background:rgba(0,0,0,.25)}
-.f-timer .t{font-family:var(--disp); font-weight:700; font-size:48px; line-height:1; font-variant-numeric:tabular-nums}
-.f-timer .l{font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.75)}
-.f-timer button{min-height:52px; padding:0 16px; border-radius:10px; border:none; background:var(--amber); color:var(--bg); font-weight:800; font-size:16px}
-.f-nav{display:flex; align-items:center; gap:10px; margin-top:auto}
-.f-nav button{flex:1; min-height:52px; border-radius:10px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:16px; font-weight:700}
-.f-nav span{font-size:14px; color:rgba(255,255,255,.7); min-width:56px; text-align:center}
-.f-next{font-size:14px; color:rgba(255,255,255,.7)}
-.f-voice{height:48px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.2); color:var(--text); font-size:14px; font-weight:700}
-.f-voice.on{background:var(--amber); color:var(--bg); border-color:var(--amber)}
+.f-sm{display:flex; gap:10px}
+.f-sm .n-open,.f-sm .p-open{flex:1; min-width:0; min-height:44px; font-size:15px}
+.f-timer{position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; background:var(--surface); border-top:1px solid var(--line)}
+.f-timer .tb{flex:1; min-width:0}
+.f-timer .t{font-family:var(--disp); font-weight:700; font-size:56px; line-height:1; color:var(--amber); font-variant-numeric:tabular-nums}
+.f-timer .t.idle{opacity:.45}
+.f-timer .l{font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.f-timer button{flex:0 0 64px; width:64px; height:64px; border-radius:50%; border:none; background:var(--amber); color:var(--bg); font-size:24px; font-weight:800}
+.f-nav{display:flex; align-items:center; gap:10px}
+.f-nav button{flex:1; min-height:48px; border-radius:10px; border:1px solid var(--input); background:rgba(0,0,0,.2); color:var(--text); font-size:16px; font-weight:700}
+.f-nav span{font-size:14px; color:var(--muted); min-width:56px; text-align:center}
+.f-next{font-size:14px; color:var(--muted)}
 /* ===== Pain check ===== */
 .p-open{min-height:52px; border-radius:10px; border:1px solid rgba(224,91,91,.7); background:rgba(0,0,0,.2); color:var(--pain); font-size:17px; font-weight:800}
 .p-kinds{display:flex; flex-direction:column; gap:10px}
@@ -2268,12 +2277,12 @@ function lastNoteFor(key){
   }
   return "";
 }
-/* Set mode's "Last time" line: numbers for this set, then last session's note for the exercise. */
+/* Set mode's "Last" line: numbers for this set, then last session's note for the exercise. */
 function lastLineText(lw,lr,note){
   const bits=[];
   if(lw||lr) bits.push((lw||"–")+" × "+(lr||"–"));
   if(note) bits.push("note: "+note);
-  return bits.length?"Last time: "+bits.join(" · "):"No previous numbers for this set";
+  return bits.length?"Last "+bits.join(" · "):"No previous numbers for this set";
 }
 
 /* ================= HEP TRACKER (compliance only — no RKD scoring) =================
@@ -2973,9 +2982,11 @@ function toggleVoice(){
   const vb=document.getElementById("ivtVoiceBtn"); if(vb) vb.outerHTML=voiceBtnHtml("ivt-voice","ivtVoiceBtn");
   if(focusIdx!=null) renderFocus();
 }
-function voiceBtnHtml(cls,id){
+function voiceBtnHtml(cls,id,iconOnly){
   const on=alertCfg().voice;
-  return `<button class="${cls}${on?" on":""}" id="${id}" onclick="toggleVoice()" title="Spoken cues">🗣 ${on?"Voice on":"Voice off"}</button>`;
+  return iconOnly
+    ?`<button class="${cls}${on?" on":""}" id="${id}" onclick="toggleVoice()" title="Spoken cues" aria-label="Voice cues ${on?"on":"off"}" aria-pressed="${on}">🗣</button>`
+    :`<button class="${cls}${on?" on":""}" id="${id}" onclick="toggleVoice()" title="Spoken cues">🗣 ${on?"Voice on":"Voice off"}</button>`;
 }
 function say(text){
   if(!alertCfg().voice||!window.speechSynthesis) return;
@@ -3039,7 +3050,7 @@ function openFocus(bi,ei,pain){
 }
 function closeFocus(){
   if(focusIdx==null) return;
-  focusIdx=null; focusPain=null; focusNoteKey=null; releaseAwake();
+  focusIdx=null; focusPain=null; focusNoteKey=null; focusRxKey=null; releaseAwake();
   document.getElementById("focus").hidden=true; syncNav();
   /* Set mode writes the page's own inputs; bring the notes and the folded blocks up to date. */
   document.querySelectorAll('[id^="xn_"]').forEach(el=>{ const p=el.id.split("_"); el.innerHTML=exNoteHtml(+p[1],+p[2]); });
@@ -3120,6 +3131,9 @@ function painPanelHtml(){
 /* The note field is collapsed until asked for, and stays open only for the exercise it was
    opened on — moving to another exercise folds it away again. */
 let focusNoteKey=null;
+/* The rest-of-prescription line is one line, cut with "…"; a tap opens it for that exercise. */
+let focusRxKey=null;
+function focusRxToggle(el){ const k=el.dataset.k; focusRxKey=focusRxKey===k?null:k; el.classList.toggle("open",focusRxKey===k); }
 function focusNoteToggle(){
   const steps=focusStepsFor(focusSession().blocks,extraFor), st=steps[focusIdx]; if(!st) return;
   const k=setKey(st.bi,st.ei);
@@ -3137,16 +3151,32 @@ function focusStep(p,delta){
   el.value=String(Math.round(v*10)/10);
   if(p==="w") focusPlates();
 }
+/* Set mode's plate line: "per side 57.5 = 45 + 10 + 2.5". A weight that can't be loaded says
+   so and shows the nearest one that can, as plateText() does on the session page. */
+function focusPlateText(total,bar){
+  const b=plateBreakdown(total,bar); if(!b) return "";
+  const side=Math.round((b.total-bar)/2*100)/100;
+  const ps=b.plates.length?"per side "+side+" = "+b.plates.join(" + "):"bar only";
+  return b.exact?ps:"can't load "+parseFloat(total)+" · nearest "+b.total+"\n"+ps;
+}
+/* Set 1's ramp sets in set mode, one compact line: "Ramps: 75 · 115" (Leg Press: "Warm-up: 90").
+   Same loads as rampText() on the session page; the plates for each are there. */
+function focusRampText(work,bar,ramps){
+  work=parseFloat(work);
+  if(!ramps||!ramps.length||!(work>0)||plateBreakdown(work,bar)==null) return "";
+  const ws=ramps.map(f=>{ const b=rampLoad(Math.max(work*f,bar||0),bar); return b?b.total:null; }).filter(x=>x!=null);
+  return ws.length?(ramps.length>1?"Ramps: ":"Warm-up: ")+ws.join(" · "):"";
+}
 /* The plate line in set mode, on every set of a plate-loaded lift, plus set 1's ramp sets —
    both follow the box as it's typed or stepped, before Done. */
 function focusPlates(){
   const pl=document.getElementById("fPlates"); if(!pl) return;
   const fw=document.getElementById("fW"), w=fw?(fw.value.trim()||fw.placeholder):"";
   const bar=pl.dataset.bar===""?null:+pl.dataset.bar;
-  /* Two lines at set mode's size, so "nearest 185 lb" and the plates don't wrap mid-list. */
-  pl.textContent=bar==null?"":plateText(w,bar).replace(": ",":\n");
+  /* Per side, as you load it; an unloadable weight puts "nearest" on its own line. */
+  pl.textContent=bar==null?"":focusPlateText(w,bar);
   const rp=document.getElementById("fRamps");
-  if(rp) rp.textContent=bar==null?"":rampText(w,bar,rp.dataset.ramps.split(",").map(Number));
+  if(rp) rp.textContent=bar==null?"":focusRampText(w,bar,rp.dataset.ramps.split(",").map(Number));
 }
 /* Writes the set into the session page's inputs, then moves on. `same` fills last time's
    numbers first, so an unchanged set is a single tap. */
@@ -3165,9 +3195,9 @@ function renderFocus(){
   if(focusIdx==null||view!=="session"){ closeFocus(); return; }
   const s=focusSession(), steps=focusStepsFor(s.blocks,extraFor);
   if(!steps.length){ closeFocus(); return; }
-  el.hidden=false; syncNav();
-  const top=`<div class="f-top"><span class="f-blk">Set mode · ${escAttr(s.name.split(" — ")[0])}</span>${voiceBtnHtml("f-voice","fVoiceBtn")}<button class="f-x" onclick="closeFocus()">✕</button></div>
-    <div class="f-hr"><span id="fBpm">${live.lastBpm!=null?live.lastBpm:"--"}</span> bpm · <span class="z" id="fZone">${escAttr(document.getElementById("zoneName").textContent)}</span></div>`;
+  el.hidden=false; el.classList.remove("tm"); syncNav();
+  const top=`<div class="f-top"><button class="f-x" onclick="closeFocus()" aria-label="Close set mode">✕</button>
+    <div class="f-hr"><span id="fBpm">${live.lastBpm!=null?live.lastBpm:"--"}</span> bpm · <span id="fZone">${escAttr(document.getElementById("zoneName").textContent)}</span></div>${voiceBtnHtml("f-voice","fVoiceBtn",true)}</div>`;
   if(focusIdx>=steps.length){
     focusIdx=steps.length; el.dataset.idx="done";
     /* Next › can skip sets, so reaching the end doesn't mean everything was logged — count it. */
@@ -3199,32 +3229,51 @@ function renderFocus(){
   const note=exNoteFor(st.bi,st.ei), noteOpen=focusNoteKey===setKey(st.bi,st.ei);
   /* A redraw mid-typing (a bell, say) rebuilds the textarea; put the caret back in it. */
   const typingNote=document.activeElement&&document.activeElement.id==="fNote";
+  /* Short prescription on the block line ("4 × 4–5 @ RPE 8"); the rest of it as a muted line
+     under the name. No count up front → no short form, and the whole rx goes under the name. */
+  const rs=rxSplit(ex.rx), rxShort=rs.short.replace(" · "," @ "), rxRest=rs.short?rs.rest.join(" · "):(ex.rx||"");
+  const hint=step&&step.why?`<span class="up">${step.why.charAt(0)==="↑"?"↑ try "+escAttr(step.w):"hold"}</span>`:"";
+  /* What comes after this set, for the timer line: "then set 3 · 160 × 5". Its numbers are the
+     next set's own boxes, typed or hinted, from the session page. */
+  let then="";
+  if(nxEx){
+    /* Typed, else a numeric hint; the session page's bare "wt"/"reps" placeholders aren't numbers. */
+    const num=el=>!el?"":/^\d/.test(el.value)?el.value:/^\d/.test(el.placeholder)?el.placeholder:"";
+    const vw=num(focusInput("w",nx)), vr=num(focusInput("r",nx));
+    then="then "+(nxEx===ex?"":(nxEx.n||"Exercise")+" ")+"set "+(nx.i+1)+(vw||vr?" · "+(vw||"–")+" × "+(vr||"–"):"");
+  }
+  const unit=ex.rUnit==="sec"?"Seconds":ex.rUnit==="yd"?"Yards":ex.rUnit==="rds"?"Rounds":"Reps";
+  if(b.bells) el.classList.add("tm");
   el.innerHTML=top+`
-    <div class="f-sub">${escAttr(b.letter)} · ${escAttr(b.t)}${b.ex.length>1?" · superset":""}</div>
+    <div class="f-sub">${escAttr(b.letter)} · ${escAttr(b.t)}${rxShort?" · "+escAttr(rxShort):""}</div>
     <div class="f-name">${escAttr(ex.n||"Exercise")}</div>
-    ${ex.rx?`<div class="f-rx">${escAttr(ex.rx)}</div>`:""}
+    ${rxRest?`<div class="f-rx${focusRxKey===setKey(st.bi,st.ei)?" open":""}" data-k="${setKey(st.bi,st.ei)}" onclick="focusRxToggle(this)">${escAttr(rxRest)}</div>`:""}
     <div class="f-set">SET ${st.i+1} <small>of ${st.total}${st.i>=ex.sets?" · extra":""}</small></div>
-    <div class="f-last">${escAttr(lastLineText(lw,lr,lastNoteFor(ex.key)))}</div>
+    <div class="f-last">${escAttr(lastLineText(lw,lr,lastNoteFor(ex.key)))}${hint?" · "+hint:""}</div>
     ${nowSym.map(e=>`<div class="p-line">⚠ Today: ${escAttr(painText(e))}</div>`).join("")}
     ${lastSym.map(e=>`<div class="p-line">⚠ Last session: ${escAttr(painText(e))}</div>`).join("")}
-    <div class="f-row"><label>Weight</label><button class="f-step" onclick="focusStep('w',-5)">−5</button>
+    <div class="f-row fw"><label for="fW">Weight</label><button class="f-step" onclick="focusStep('w',-5)">−5</button>
       <input id="fW" inputmode="decimal" value="${escAttr(w?w.value:"")}" placeholder="${escAttr(hw)}" oninput="focusPlates()"><button class="f-step" onclick="focusStep('w',5)">+5</button></div>
-    ${step&&step.why?`<div class="f-why">${escAttr(step.why)}</div>`:""}
     ${ex.plates?`<div class="f-plates" id="fPlates" data-bar="${barFor(ex)??""}"></div>`:""}
+    ${step&&step.why?`<div class="f-why">${escAttr(step.why)}</div>`:""}
     ${ex.plates&&ex.ramps&&st.i===0?`<div class="f-ramps" id="fRamps" data-ramps="${ex.ramps.join(",")}"></div>`:""}
-    <div class="f-row"><label>${ex.rUnit==="sec"?"Seconds":ex.rUnit==="yd"?"Yards":ex.rUnit==="rds"?"Rounds":"Reps"}</label><button class="f-step" onclick="focusStep('r',-1)">−1</button>
+    <div class="f-row fw"><label for="fR">${unit}</label><button class="f-step" onclick="focusStep('r',-1)">−1</button>
       <input id="fR" inputmode="numeric" value="${escAttr(r?r.value:"")}" placeholder="${escAttr(hr)}"><button class="f-step" onclick="focusStep('r',1)">+1</button></div>
-    <div class="f-act">${hw||hr?`<button class="f-same" onclick="focusDone(true)">Same as last ✓</button>`:""}<button class="f-done" onclick="focusDone(false)">Done ✓</button></div>
-    ${noteOpen
-      ?`<textarea class="n-text" id="fNote" rows="3" placeholder="Note for this exercise — any set" oninput="focusNoteInput(this.value)">${escAttr(note)}</textarea>
-        <button class="n-open" onclick="focusNoteToggle()">Close note</button>`
+    <div class="f-act">${hw||hr?`<button class="f-same" onclick="focusDone(true)">Same as last</button>`:""}<button class="f-done" onclick="focusDone(false)">Done ✓</button></div>
+    ${noteOpen?`<textarea class="n-text" id="fNote" rows="3" placeholder="Note for this exercise — any set" oninput="focusNoteInput(this.value)">${escAttr(note)}</textarea>`:""}
+    <div class="f-sm">${noteOpen
+      ?`<button class="n-open" onclick="focusNoteToggle()">Close note</button>`
       :`<button class="n-open${note?" has":""}" onclick="focusNoteToggle()">${note?"✎ "+escAttr(note):"+ Note"}</button>`}
-    <button class="p-open" onclick="painOpen()">⚠ Pain</button>
+    <button class="p-open" onclick="painOpen()">⚠ Pain</button></div>
+    <div class="f-nav"><button onclick="focusGo(-1)"${focusIdx===0?' disabled style="opacity:.35"':""}>‹ Prev</button><span>${focusIdx+1}/${steps.length}</span><button onclick="focusGo(1)">Next ›</button></div>
+    ${!b.bells&&then?`<div class="f-next">Next: ${escAttr(then.replace(/^then /,""))}</div>`:""}
     ${b.bells?`<div class="f-timer">${isRun
-      ?`<div><div class="l">Block ${escAttr(b.letter)} · set ${run.setNo} of ${run.bells}</div><div class="t" id="fTimer">${fmt(Math.max(0,Math.ceil((run.end-Date.now())/1000)))}</div></div><button onclick="stopBlock()">Stop</button>`
-      :`<div class="l">Bells: ${b.bells} × ${fmt(interval(b))}</div><button onclick="playBlock(${st.bi})">▶ Start bells</button>`}</div>`:""}
-    ${nxEx?`<div class="f-next">Next: ${escAttr(nxEx.n||"Exercise")} · set ${nx.i+1}</div>`:""}
-    <div class="f-nav"><button onclick="focusGo(-1)"${focusIdx===0?' disabled style="opacity:.35"':""}>‹ Prev</button><span>${focusIdx+1}/${steps.length}</span><button onclick="focusGo(1)">Next ›</button></div>`;
+      ?`<div class="tb"><div class="t" id="fTimer">${fmt(Math.max(0,Math.ceil((run.end-Date.now())/1000)))}</div>
+         <div class="l">${run.setNo<run.bells?"to next bell":"to block end"} · bell ${run.setNo} of ${run.bells}${then?" · "+escAttr(then):""}</div></div>
+         <button onclick="stopBlock()" aria-label="Stop bells">■</button>`
+      :`<div class="tb"><div class="t idle">${fmt(interval(b))}</div>
+         <div class="l">${b.bells} bells × ${fmt(interval(b))}${then?" · "+escAttr(then):""}</div></div>
+         <button onclick="playBlock(${st.bi})" aria-label="Start bells">▶</button>`}</div>`:""}`;
   if(focusTyped){ document.getElementById("fW").value=focusTyped.w; document.getElementById("fR").value=focusTyped.r; }
   focusPlates();
   if(typingNote&&noteOpen){ const ta=document.getElementById("fNote"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } }
