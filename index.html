@@ -64,7 +64,9 @@ body.ivt-run #hrBar{height:12px; margin-top:9px}
 .hb-stat .v{font-family:var(--disp); font-weight:700; font-size:24px; line-height:1; font-variant-numeric:tabular-nums}
 .hb-stat .l{font-size:9px; text-transform:uppercase; letter-spacing:.12em; color:rgba(255,255,255,.6)}
 .hb-zone{flex:1; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.85)}
-#btnConnect{background:var(--blue); color:#fff; border:none; border-radius:999px; padding:7px 14px; font-weight:700; font-size:12px}
+#btnConnect{position:relative; background:var(--blue); color:#fff; border:none; border-radius:999px; padding:7px 14px; font-weight:700; font-size:12px}
+/* The pill stays compact in the HR band; an invisible margin makes its tap area 45px tall. */
+#btnConnect::after{content:""; position:absolute; inset:-8px -4px}
 #btnConnect.linked{background:rgba(255,255,255,.14); font-size:11px}
 /* continuous 40–100% HRR bar: fixed-range fill + zone-width segments doubling as boundary ticks */
 #hrBar{position:relative; margin-top:6px; height:8px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.08)}
@@ -172,6 +174,7 @@ main{padding:12px 14px}
 .set.now .n{color:var(--amber)}
 .set input{width:80px; background:var(--surface); border:1px solid var(--input); border-radius:7px; color:var(--text); font-family:var(--mono); font-size:15px; padding:8px; text-align:center}
 .set input:focus{outline:none; border-color:var(--amber)}
+.block .set input,.hx .set input{min-height:44px} /* session set boxes and HEP entry boxes: a 44px tap target */
 .set .x{color:var(--muted)}
 .plates,.why,.ramps{margin:-2px 0 2px 28px; font-family:var(--mono); font-size:12px; color:var(--muted)}
 .ramps{margin:0 0 4px 28px; white-space:pre-line}
@@ -197,7 +200,7 @@ main{padding:12px 14px}
 .formref-section ul,.formref-section ol{margin:0; padding-left:20px; font-size:13px; color:var(--muted)}
 .formref-section li{margin-bottom:3px}
 .rpe-row{display:flex; gap:6px; margin-top:6px}
-.rpe{flex:1; padding:9px 0; border-radius:8px; border:1px solid var(--input); background:var(--surface); color:var(--muted); font-weight:700}
+.rpe{flex:1; min-height:44px; padding:9px 0; border-radius:8px; border:1px solid var(--input); background:var(--surface); color:var(--muted); font-weight:700}
 .rpe.on{background:var(--amber); color:var(--bg); border-color:var(--amber)}
 .savebtn{width:100%; padding:14px; border-radius:10px; border:none; background:var(--green); color:var(--bg); font-size:17px; font-weight:800; font-family:var(--disp); letter-spacing:.06em; text-transform:uppercase}
 .restbtn{width:100%; padding:12px; margin-top:8px; border-radius:10px; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:15px; font-weight:700; font-family:var(--disp); letter-spacing:.06em; text-transform:uppercase}
@@ -285,6 +288,9 @@ body.ivt-amb .selects{background:transparent}
 .pr-rest{padding:10px 12px}
 .pr-rest .formref-label{margin-bottom:0}
 .pr-rest:not(.collapsed) .formref-label{margin-bottom:10px}
+/* Paste Workout's header: 44px to tap, reaching into the panel's padding so the panel keeps its size. */
+#pastePanel .formref-label{min-height:44px; margin:-14px 0 -4px}
+#pastePanel.collapsed .formref-label{margin-bottom:-14px}
 /* Weekly RKD: one compact bar row per week, scaled to the best week on record. */
 .wk-row{display:flex; align-items:center; gap:9px; padding:5px 0}
 .wk-l{flex:0 0 106px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -330,6 +336,8 @@ body.ivt-amb .selects{background:transparent}
 .zDot{width:100%; height:5px; border-radius:3px}
 .fieldrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0}
 .fieldrow span{font-size:14px}
+/* The HEP panel's checkbox row is its label, so the whole 44px row toggles it. */
+.notecard label.hep-chk{display:flex; min-height:44px; padding:0; margin:0; font-size:inherit; color:inherit; cursor:pointer}
 /* zone compliance rows (Tue/Thu Z2 + Sat class) */
 .zc-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line)}
 .zc-row:last-child{border-bottom:none}
@@ -372,7 +380,7 @@ body.ivt-amb #focus :is(.f-hr,.f-rx,.f-plates,.f-why,.f-ramps,.f-row label,.f-ne
 .f-voice.on{opacity:1; background:var(--amber); color:var(--bg); border-color:var(--amber)}
 .f-hr{flex:1; min-width:0; text-align:center; font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums}
 .f-name{font-family:var(--disp); font-weight:700; font-size:32px; line-height:1.05; text-transform:uppercase; letter-spacing:.03em}
-.f-rx{font-size:14px; line-height:1.35; color:var(--muted); margin-top:-6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer}
+.f-rx{font-size:14px; line-height:1.35; color:var(--muted); padding:13px 0; margin:-19px 0 -13px; /* 45px to tap, same place on screen */ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer}
 .f-rx.open{white-space:normal}
 .f-set{font-family:var(--disp); font-weight:700; font-size:72px; line-height:.95; letter-spacing:.01em}
 .f-set small{font-size:28px; color:rgba(255,255,255,.7)}
@@ -445,7 +453,7 @@ body.ivt-amb #focus :is(.f-hr,.f-rx,.f-plates,.f-why,.f-ramps,.f-row label,.f-ne
 .hep-go{width:100%; min-height:56px; margin:6px 0 10px; border-radius:12px; border:none; background:var(--amber); color:var(--bg); font-family:var(--disp); font-weight:700; font-size:20px; letter-spacing:.06em; text-transform:uppercase}
 /* ===== History list + session snapshot ===== */
 .hchips{display:flex; gap:8px; margin:0 0 12px}
-.hchip{flex:0 0 auto; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:14px; font-weight:600}
+.hchip{flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:14px; font-weight:600}
 .hchip.on{background:var(--amber); border-color:var(--amber); color:var(--bg)}
 .hg-h{display:flex; justify-content:space-between; align-items:center; gap:8px; margin:14px 2px 6px; font-family:var(--disp); font-weight:700; font-size:14px; letter-spacing:.08em; color:var(--muted)}
 .hg-t{display:flex; gap:10px; font-family:var(--body); font-size:13px; letter-spacing:0}
@@ -460,10 +468,10 @@ body.ivt-amb #focus :is(.f-hr,.f-rx,.f-plates,.f-why,.f-ramps,.f-row label,.f-ne
 .hr-r{flex:0 0 auto; display:flex; align-items:center; gap:6px}
 .hr-go{color:var(--muted); font-size:20px}
 .hio{display:flex; gap:8px; margin:6px 0 4px}
-.hio button{flex:1; min-height:40px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:13px; font-weight:600}
+.hio button{flex:1; min-height:44px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:13px; font-weight:600}
 .snap-top{display:flex; align-items:center; gap:10px; margin-bottom:10px}
 .snap-back{flex:0 0 auto; min-height:44px; padding:0 4px; background:none; border:none; color:var(--amber); font-size:16px; font-weight:700}
-.snap-sel{flex:1; min-width:0; min-height:40px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:14px; padding:0 8px}
+.snap-sel{flex:1; min-width:0; min-height:44px; border-radius:8px; border:1px solid var(--input); background:var(--card); color:var(--text); font-size:14px; padding:0 8px}
 .snap-d{font-size:13px; color:var(--muted)}
 .snap-n{font-family:var(--disp); font-weight:700; font-size:24px; line-height:1.1; text-transform:uppercase; letter-spacing:.02em}
 .snap-sum{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; font-size:14px; color:var(--text)}
@@ -2430,7 +2438,7 @@ const hepRowHtml=n=>`<div class="zc-row ${hepCls(n)}"><span class="zl">HEP</span
 function hepPanelHtml(){
   const arr=loadHep(); const n=hepCount(arr);
   let h=`<div class="notecard"><label>Daily HEP · ${todayLabel()} — always today, not the selected Week/Day</label>`;
-  hepTargetIdx().forEach(i=>{ h+=`<div class="fieldrow"><span>${HEP_LABELS[i]}</span><input type="checkbox" id="hep${i}" ${arr[i]?"checked":""} onchange="toggleHep(${i})"></div>`; });
+  hepTargetIdx().forEach(i=>{ h+=`<label class="fieldrow hep-chk"><span>${HEP_LABELS[i]}</span><input type="checkbox" id="hep${i}" ${arr[i]?"checked":""} onchange="toggleHep(${i})"></label>`; });
   h+=`<div id="hepStatus">${hepRowHtml(n)}</div></div>`;
   return h;
 }
