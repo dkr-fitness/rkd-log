@@ -494,15 +494,15 @@ body.st-live #dock:has(> .dock-idle){display:none} /* "press ▶ on that block" 
 .stn-play b{display:block; font-family:var(--disp); font-size:24px; letter-spacing:.04em; text-transform:uppercase}
 .stn-play small{display:block; font-size:13px; color:var(--muted); margin-top:2px}
 .stn-card{position:sticky; z-index:5; margin:0 0 14px; padding:12px 14px; border-radius:14px; background:var(--surface); border:2px solid var(--line); display:flex; flex-direction:column; gap:6px}
-.stn-card.work{border-color:var(--green)} .stn-card.rest{border-color:var(--red)} .stn-card.warm,.stn-card.switch,.stn-card.resume{border-color:var(--amber)} .stn-card.done{border-color:var(--green)}
+.stn-card.work{border-color:var(--green)} .stn-card.rest{border-color:var(--red)} .stn-card.warm,.stn-card.switch,.stn-card.cool,.stn-card.resume{border-color:var(--amber)} .stn-card.done{border-color:var(--green)}
 .stn-card.paused .stn-t{opacity:.45}
 .stn-top{display:flex; align-items:center; gap:10px}
 .stn-chip{font-family:var(--disp); font-weight:700; font-size:15px; letter-spacing:.1em; text-transform:uppercase; padding:3px 10px; border-radius:999px; background:var(--raised); color:var(--muted); white-space:nowrap}
 .stn-card.work .stn-chip,.stn-card.done .stn-chip{background:var(--green); color:var(--bg)} .stn-card.rest .stn-chip{background:var(--red); color:#fff}
-.stn-card.warm .stn-chip,.stn-card.switch .stn-chip,.stn-card.resume .stn-chip{background:var(--amber); color:var(--bg)}
+.stn-card.warm .stn-chip,.stn-card.switch .stn-chip,.stn-card.cool .stn-chip,.stn-card.resume .stn-chip{background:var(--amber); color:var(--bg)}
 .stn-where{flex:1; min-width:0; text-align:right; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .stn-t{font-family:var(--disp); font-weight:700; font-size:80px; line-height:.9; text-align:center; font-variant-numeric:tabular-nums}
-.stn-card.work .stn-t{color:var(--green)} .stn-card.rest .stn-t{color:var(--pain)} .stn-card.warm .stn-t,.stn-card.switch .stn-t{color:var(--amber)}
+.stn-card.work .stn-t{color:var(--green)} .stn-card.rest .stn-t{color:var(--pain)} .stn-card.warm .stn-t,.stn-card.switch .stn-t,.stn-card.cool .stn-t{color:var(--amber)}
 .stn-name{font-family:var(--disp); font-weight:700; font-size:22px; line-height:1.1; text-transform:uppercase; letter-spacing:.03em; text-align:center}
 .stn-dots{display:flex; justify-content:center; gap:8px}
 .stn-dots i{width:14px; height:14px; border-radius:50%; border:2px solid var(--input)}
@@ -581,6 +581,14 @@ body.st-live .block.st-done .bh-t .t::after{content:" · done ✓"; color:var(--
        top — so the list opens on one complete Mon–Sun week for the block you're training, with
        the other blocks' lifting days below. Each block group carries its date range. -->
   <select id="daySel" onchange="onDayChange()">
+    <optgroup id="ogMeso04" label="Mesocycle 04 · 12/28–2/28">
+      <option value="meso04Mon">Mon · Hinge + Press</option>
+      <option value="meso04Tue">Tue · Z2 Stations</option>
+      <option value="meso04Wed">Wed · Squat + Pull-Up</option>
+      <option value="meso04Thu">Thu · Stations + Mobility</option>
+      <option value="meso04Fri">Fri · Hinge + Lower Chest</option>
+      <option value="meso04Sat">Sat · Hard Conditioning</option>
+    </optgroup>
     <optgroup id="ogMeso03" label="Mesocycle 03 · 10/19–12/27">
       <option value="meso03Mon">Mon · Hinge Lead</option>
       <option value="meso03Tue">Tue · Z2 Stations</option>
@@ -661,7 +669,13 @@ const EQ={
  meso03Fri:"Light DBs or bodyweight (Y-raise) · DBs (RDL, step-up) · box or bench (step-up) · cable or DB (neutral-grip row) · KB or DB (suitcase carry)",
  meso03Tue:"Bike, stair climber, treadmill or incline walk (by week) · open floor · light KB or DB on carry and deadlift weeks · band (Pallof walkout, week 6)",
  meso03Thu:"Bike, treadmill or incline walk (green day) · open floor or mat · rack post (deep squat, C: lat stretch) · band or strap (B: hamstring floss) · foam roller and a doorway (C)",
- meso03Sat:"Leg press machine · DB (single-leg RDL) · open floor (backward lunges) · cable + rope (face pull) · sled or treadmill · bike or treadmill (optional cooldown)"};
+ meso03Sat:"Leg press machine · DB (single-leg RDL) · open floor (backward lunges) · cable + rope (face pull) · sled or treadmill · bike or treadmill (optional cooldown)",
+ meso04Mon:"Light band (pull-aparts) · rack pull station with DBs and a flat bench beside it · DBs (Bulgarian split squat) · cable or band (Pallof)",
+ meso04Wed:"Rack near the rig's C handles · wall (scap slides) · band for assisted pull-ups · cable station with two pulleys — high for the pressdown, eye level for the face pull",
+ meso04Fri:"Light DBs (Y-raise) · barbell (RDL) with DBs and a bench set one notch of decline (~15°) beside it · cable or DB (neutral-grip row) · mat (dead bug)",
+ meso04Tue:"Bike, stair climber, treadmill or incline walk (by week) · open floor · light KB or DB on carry and deadlift weeks · band (Pallof walkout, some weeks)",
+ meso04Thu:"The week's first three Tuesday stations (green/yellow) or a treadmill (red) · open floor or mat · rack post (deep squat, C: lat stretch) · band or strap (B: hamstring floss) · foam roller and a doorway (C)",
+ meso04Sat:"Assault or upright bike · sled or treadmill · incline treadmill · light DBs, box, KB (by week) · from week 3: bench + bar (hip thrust) and leg press machine"};
 // Mesocycle 01 (rebuild block) — a fixed 3-week structure
 // running 8/17–9/6. Its own week phase is computed from
 // the real calendar date, deliberately independent of weekSel (which is the OLD 8-week
@@ -772,7 +786,7 @@ const meso03ThuAuto=()=>"ABC"[(((meso03TplWeek()-1)%3)+3)%3];
    values on the wrong movements — and stamped on the log at Finish. A preview of another week
    always shows that week's rotation. */
 let thuPick={cardio:"green",routine:null};
-const thuRoutine=()=>(!viewWeeks&&thuPick.routine)||meso03ThuAuto();
+const thuRoutine=auto=>(!viewWeeks&&thuPick.routine)||auto||meso03ThuAuto(); /* auto: the day's own rotation (Meso 04 passes its own) */
 /* Meso 03 Tuesday (2026-11-09): Zone 2 intervals on stations that rotate weekly, in place of the
    shared straight Zone 2 (its own template id, meso03Tue, so other blocks' Tuesdays and old logs
    are untouched). Order is machine → lunge → squat/hinge → footwork → core/carry; the Deload week
@@ -835,6 +849,109 @@ function mesoPhase3(){
   const p=phaseForWeek(meso03Week(),"meso03");
   return {label:p+" Phase",rpe:MESO03_PHASE_CUE[p]};
 }
+// Mesocycle 04 — 9-week block, 12/28/2026–2/28/2027 (RKD_Mesocycle_04.md). Goals: lower chest,
+// a pull-up rebuild and one hard Saturday; the big lower-body lifts hold at the plan's loads.
+// Lift days pair the goal work with the main lift (Block A) and run ~40 min after the HEP.
+// Phases from PHASE_PLAN: Baseline ×2, Volume ×3, Performance ×3, Deload.
+const MESO04_START=new Date(2026,11,28); // Mon Dec 28, 2026
+const MESO04_END_DAY=62; // Sun 2/28/2027 — last day of the 9-week window (day 0 = Mon 12/28)
+function inMeso04Window(){
+  const days=Math.floor((planDate()-MESO04_START)/864e5);
+  return days>=0&&days<=MESO04_END_DAY;
+}
+/* Meso 04's week by its own calendar, like meso03Week(): previews as week 1 before 12/28. */
+function meso04Week(){ return Math.floor((planDate()-MESO04_START)/864e5/7)+1; }
+const meso04Phase=()=>phaseForWeek(meso04Week(),"meso04");
+const meso04Deload=()=>meso04Phase()==="Deload";
+/* Which block's Deload a day follows: Meso 04's days their own, everything else Meso 03's (as before). */
+const dayDeload=day=>/^meso04/.test(day||"")?meso04Deload():meso03Deload();
+const MESO04_PHASE_CUE={
+ Baseline:"Slightly lighter main lifts; week 1 tests the bench, decline press and pull-ups. Leave reps in reserve.",
+ Volume:"Main lifts hold at the plan's load. Goal lifts fill the rep range before adding load.",
+ Performance:"Main lifts at the plan's top load — still no PR chasing. Goal lifts heavier, fewer reps.",
+ Deload:"Less volume, same patterns, crisp reps. Leave fresh."};
+function mesoPhase4(){ const p=meso04Phase(); return {label:p+" Phase",rpe:MESO04_PHASE_CUE[p]}; }
+/* Shown once in the Scoring box on Meso 04's lift days; set 1's hint applies it (loadStep). */
+const MESO04_LOADING_RULE="Main lifts hold at the plan's loads — no PR chasing. Goal lifts (DB bench, decline press, single-arm row) and the pressdown step up in the Volume phase once every set hits the top of the range: +5 lb (pressdown +2.5). Any symptom on a lift, or the Deload week → hold. Set 1's hint does the math. Single-arm: right side sets the load; left matches.";
+const loadingRuleFor=day=>/^meso04/.test(day||"")?MESO04_LOADING_RULE:MESO03_LOADING_RULE;
+/* The Equinox rig's handles, standing under it looking up. Pull-ups and scap pull-ups use C. */
+const RIG_HANDLES="C = center angles (bases 10½″ apart, bending out — hands ~14–18″, palms partly facing): the pull-up handles, same spot every week · N = neutral posts: too wide · W = wide loops on the ends: not used this block.";
+const PULLUP_CUE="C handles (center angles) · hands ~14–18″ · forearms vertical at top, elbows to ribs · stop at first ugly rep or any tingling · step down, never drop";
+const SCAP_PULLUP_CUE="C handles · quick reps, no long hang · shoulder blades down and back, elbows straight";
+/* Tuesday reuses Meso 03's station cards in order (its weeks 2–7, then round again); the Deload
+   week takes the three-station card. Thursday runs the first three of that week's Tuesday. */
+const meso04TueCard=()=>{ const w=meso04Week(); return w>=9?8:((Math.max(1,w)-1)%6)+2; };
+const meso04TueStations=()=>MESO03_TUE_STATIONS[meso04TueCard()];
+const meso04ThuStations=()=>meso04TueStations().slice(0,3);
+const MESO04_TUE_INFO="Steady effort, not all-out: HR in WHOOP Z2 (132–144 bpm as of Dec 19), peak low Z3. Red recovery → walk 25–35 min instead. No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows). Carries light.";
+const MESO04_THU_RULE="Check WHOOP recovery first: green or yellow → 3 of this week's Tuesday stations, 20 s / 10 s × 8 (~14 min) · red → easy 15-min walk instead. Mobility either way (~15 min). Cap 25–35 min — Saturday is the only hard day.";
+const MESO04_THU_CARDIO={
+ green:{label:"Green/Yellow · Stations"},
+ walk:{key:"Thursday Walk",t:"Easy walk",mins:15,label:"Red · Walk",
+   n:"Easy walk",rx:"15 min · no zone target · log minutes when done"}};
+/* Meso 03's mobility routines, rotated by Meso 04's week: A 1/4/7 · B 2/5/8 · C 3/6/9. */
+const meso04ThuAuto=()=>"ABC"[(((meso04Week()-1)%3)+3)%3];
+/* Saturday: hard conditioning, 40 s on / 20 s off, 1 min to switch. Weeks 1–2 run the same five
+   stations, 5 rounds each; weeks 3–8 add the strength piece first and run 3 rounds of a weekly
+   list; the Deload week reuses week 8's list at RPE 6, no strength piece. */
+const MESO04_SAT_INFO="Mostly WHOOP Z4 (159–171 bpm) · Z3 (145–158) is fine on leg stations and early rounds · Z5 (172+) is bike only, and brief · RPE about 8. WHOOP is the source of truth, BFT classes included. Any Saturday can swap in a BFT class.";
+const M4S={bike:"Assault bike (legs drive, hands light)",sled:"Sled push, arms straight",tread:"Incline treadmill power walk or jog, 10–12%",
+  upbike:"Upright bike (hands light)",box:"Box step-ups",kbdl:"Light KB deadlift (arms straight)"};
+const M4S_NOTES={[M4S.bike]:"The one station where HR can climb into Z5.",[M4S.sled]:"No sled → treadmill push: motor on, 0.8 mph."};
+const MESO04_SAT_STATIONS={
+ 1:[M4S.bike,M4S.sled,M4S.tread,"Light DB step-ups (~15s), alternating legs","Skater bounds (bodyweight)"],
+ 3:[M4S.bike,M4S.sled,M4S.tread,"Walking lunge (light DBs)","Skater bounds"],
+ 4:[M4S.upbike,M4S.box,M4S.tread,M4S.kbdl,"Lateral shuffle"],
+ 5:[M4S.bike,M4S.sled,"Treadmill jog (1–2%)","Reverse lunge","Low squat jumps"],
+ 6:[M4S.upbike,M4S.box,M4S.tread,M4S.sled,"Carioca"],
+ 7:[M4S.bike,"Walking lunge",M4S.tread,M4S.kbdl,"Skater bounds"],
+ 8:[M4S.bike,M4S.sled,M4S.tread,M4S.box,"Lateral shuffle"]};
+const meso04SatStations=()=>{ const w=meso04Week(); return MESO04_SAT_STATIONS[w<=2?1:w>=9?8:w]; };
+/* Pull-up max for a week of Meso 04: the most reps in any one Pull-Up set logged that week (the
+   week 1 test, the week 8 retest). null = nothing logged; 0 counts — a logged "0" is a result. */
+function pullupMaxIn(week){
+  let best=null;
+  (typeof loadLogs==="function"?loadLogs():[]).forEach(l=>{
+    const b=blockOf(l); if(b.id!=="meso04"||b.week!==week) return;
+    (l.entries||[]).forEach(e=>{ if(e.key!=="Pull-Up") return;
+      e.sets.forEach(s=>{ const t=String(s.r==null?"":s.r).trim(), r=parseFloat(t); if(t!==""&&r>=0&&(best==null||r>best)) best=r; }); });
+  });
+  return best;
+}
+/* Wednesday's pull-ups for a week, from the week 1 max M (RKD_Mesocycle_04.md, Pull-up
+   progression): M ≥ 5 runs sets of H = ⌊M/2⌋ up to 3 × M; M 1–4 runs band-assisted sets plus two
+   unassisted singles, then unassisted sets one short of max; M = 0 stays band-assisted. Weeks 1
+   and 8 are the test and retest; the Deload is 2 × half the week 8 max. Band sets log under their
+   own key, so they never read as unassisted reps. Until week 1 is logged, the rx lists all three
+   columns on M ≥ 5's set count. */
+function meso04Pullups(wk){
+  const PU="Pull-Up", N="Pull-Up (C handles)", BAND="Band-Assisted Pull-Up", BN="Band-Assisted Pull-Up (C handles)";
+  const STOP=" · right side tingles or elbow hurts → stop the set, switch to the band";
+  const one=(key,n,sets,rx)=>({key,n,sets,rx});
+  if(wk<=1||wk===8) return {sets:1,ex:[one(PU,N,1,"1 × max clean reps · "+(wk===8?"retest":"test")+", fresh, before any squats · brief hang to start, chin over the handles, controlled lowering, step down · log 0 if none")]};
+  if(wk>=9){
+    const n=pullupMaxIn(8);
+    if(n===0) return {sets:2,ex:[one(BAND,BN,2,"2 × 5 band-assisted · Deload")]};
+    return {sets:2,ex:[one(PU,N,2,"2 × "+(n!=null?Math.max(1,Math.floor(n/2)):"half your week 8 max")+" · Deload"+(n!=null?" (week 8 max "+n+")":"")+STOP)]};
+  }
+  const M=pullupMaxIn(1), early=wk<=5;
+  if(M==null){
+    const sets=[4,4,5,5,3,3][wk-2];
+    const col={2:["4 × H","band 4 × 5 + 2 unassisted singles","band 4 × 5"],3:["4 × (H + 1)","same, thinner band once 4 × 6 is clean","same"],
+               4:["5 × (H + 1)","same","same"],5:["5 × (H + 2)","same","same"],6:["3 × (M − 1)","3 sets unassisted, 1 short of max","band 4 × 6"],7:["3 × M","same","same"]}[wk];
+    return {sets,ex:[one(PU,N,sets,sets+" sets · no week 1 test logged yet · M ≥ 5: "+col[0]+" (H = half of M, rounded down) · M 1–4: "+col[1]+" · M = 0: "+col[2]+STOP)]};
+  }
+  if(M>=5){
+    const H=Math.floor(M/2), t={2:[4,H],3:[4,H+1],4:[5,H+1],5:[5,H+2],6:[3,M-1],7:[3,M]}[wk];
+    return {sets:t[0],ex:[one(PU,N,t[0],t[0]+" × "+t[1]+" · week 1 max "+M+STOP)]};
+  }
+  const band=n=>one(BAND,BN,4,"4 × "+n+" band-assisted"+(wk>=3&&early?" · thinner band once 4 × 6 is clean":""));
+  if(M>=1){
+    if(early) return {sets:4,ex:[band(5),one(PU,N,2,"2 × 1 · unassisted singles · week 1 max "+M+STOP)]};
+    return {sets:3,ex:[one(PU,N,3,"3 × "+Math.max(1,M-1)+" · unassisted, 1 short of max ("+M+")"+STOP)]};
+  }
+  return {sets:4,ex:[band(early?5:6)]};
+}
 /* ================= BLOCK / WEEK IDENTITY =================
    Single source of truth for "which training block does a date belong to, and which week of
    that block is it" — same calendar day-offset math as inMeso01Window()/inMeso02Window().
@@ -843,15 +960,17 @@ function mesoPhase3(){
    session after that — across Meso01 and Meso02, two unrelated blocks — as "week 8".
    weekSel is left in place and still selects the legacy upper/lower/mixed loads (DL/OHP/ROW);
    it is just no longer the source of truth for the displayed label or for log grouping.
-   The four windows tile with no gap: Jul 6–Aug 16, Aug 17–Sep 6, Sep 7–Oct 18, Oct 19–Dec 27. */
+   The five windows tile with no gap: Jul 6–Aug 16, Aug 17–Sep 6, Sep 7–Oct 18, Oct 19–Dec 27,
+   Dec 28–Feb 28. */
 const LEGACY_START=new Date(2026,6,6); // Mon Jul 6, 2026 — the original 8-week block
 const LEGACY_END_DAY=41;               // Sun Aug 16 — Meso01 supersedes it the next day
 const BLOCKS=[
  {id:"legacy",label:"Block 1",start:LEGACY_START,lastDay:LEGACY_END_DAY},
  {id:"meso01",label:"Meso 1", start:MESO01_START,lastDay:MESO01_END_DAY},
  {id:"meso02",label:"Meso 2", start:MESO02_START,lastDay:MESO02_END_DAY},
- {id:"meso03",label:"Meso 3", start:MESO03_START,lastDay:MESO03_END_DAY}];
-const BLOCK_ORD={pre:-1,legacy:0,meso01:1,meso02:2,meso03:3,open:4};
+ {id:"meso03",label:"Meso 3", start:MESO03_START,lastDay:MESO03_END_DAY},
+ {id:"meso04",label:"Meso 4", start:MESO04_START,lastDay:MESO04_END_DAY}];
+const BLOCK_ORD={pre:-1,legacy:0,meso01:1,meso02:2,meso03:3,meso04:4,open:5};
 function blockFor(when){
   const t=(when?new Date(when):new Date()).getTime();
   for(let i=BLOCKS.length-1;i>=0;i--){ /* newest first — a later block wins any overlap */
@@ -861,7 +980,7 @@ function blockFor(when){
   /* FALLBACK for dates no block covers — FLAGGED FOR CONFIRMATION. Past the end of the last
      defined block we keep counting weeks ("Off-block · Wk 1, 2, …") so totals keep advancing
      and unrelated weeks never merge into one bucket — i.e. the exact failure being fixed here
-     does not just reappear after Dec 27. Anything before Block 1 began is "Pre-block". */
+     does not just reappear after the last block (Feb 28, 2027). Anything before Block 1 began is "Pre-block". */
   const last=BLOCKS[BLOCKS.length-1];
   const past=Math.floor((t-last.start)/864e5)-last.lastDay;
   return past>0?{id:"open",label:"Off-block",week:Math.ceil(past/7)}
@@ -920,13 +1039,14 @@ function previewWeekText(){
    block that does deviates via PHASE_PLAN: Meso 02 runs a second Volume phase in weeks 5–6
    instead of Performance, because the goal is muscle gain and 3×3–5 heavy builds strength more
    than size. Meso 03 runs 10 weeks — a third Volume week, two Performance, a Deload week, then
-   (extended 2026-12-13) one more Performance week and a second Deload; the only block with
-   Deload. A block shorter than its plan (Meso 1's 3 weeks) or one that overruns clamps to the
+   (extended 2026-12-13) one more Performance week and a second Deload. Meso 04 runs 9 weeks:
+   Baseline ×2, Volume ×3, Performance ×3, then a Deload. A block shorter than its plan (Meso 1's 3 weeks) or one that overruns clamps to the
    nearest defined week. Distinct from mesoPhase()/mesoPhase2() above, which are hand-authored,
    per-meso RPE/exercise guidance text — this is the plain display/prescription label. */
 const PHASE_PLAN_DEFAULT=["Baseline","Baseline","Volume","Volume","Performance","Performance"];
 const PHASE_PLAN={meso02:["Baseline","Baseline","Volume","Volume","Volume","Volume"],
-                  meso03:["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload","Performance","Deload"]};
+                  meso03:["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload","Performance","Deload"],
+                  meso04:["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Performance","Deload"]};
 function phaseForWeek(weekNum,blockId){
   const plan=PHASE_PLAN[blockId]||PHASE_PLAN_DEFAULT;
   return plan[Math.min(plan.length,Math.max(1,weekNum))-1];
@@ -937,7 +1057,7 @@ function phaseForWeek(weekNum,blockId){
    Phase only applies to mesocycle blocks (id "meso*") — Block 1 and off-block have no phase
    concept — appended verbosely on blockText and as a single-letter suffix on blockTag. */
 const blockText=b=>b.label+" · Wk "+b.week+(b.id.startsWith("meso")?" · "+phaseForWeek(b.week,b.id)+" Phase":"");
-const BLOCK_SHORT={pre:"PRE",legacy:"B1",meso01:"M1",meso02:"M2",meso03:"M3",open:"OFF"};
+const BLOCK_SHORT={pre:"PRE",legacy:"B1",meso01:"M1",meso02:"M2",meso03:"M3",meso04:"M4",open:"OFF"};
 const blockTag=b=>(BLOCK_SHORT[b.id]||b.id)+"·W"+b.week+(b.id.startsWith("meso")?"·"+phaseForWeek(b.week,b.id)[0]:"");
 /* The header's small line ("M3 · Week 9 · Performance", uppercased by CSS). */
 const blockLine=b=>(BLOCK_SHORT[b.id]||b.id)+" · Week "+b.week+(b.id.startsWith("meso")?" · "+phaseForWeek(b.week,b.id):"");
@@ -959,7 +1079,13 @@ function hrText(day,w){
    meso03Fri:`Pull + hinge — strength curve throughout. ${mesoPhase3().label} · ${mesoPhase3().rpe}`,
    meso03Tue:`Zone 2 stations — 20 s work / 10 s rest, steady not all-out. Live in Z2 (60s %HRR), peak low Z3; the medal counts strap time and time above Z2. ${mesoPhase3().label}`,
    meso03Thu:`Zone 2 + mobility — green day: live in Z2 (60s %HRR), ≤5 min Z3, no Z4/Z5. Walk day: easy, no zone target. The medal is plan completion, not heart rate. ${mesoPhase3().label}`,
-   meso03Sat:`Full range — effort cap 7/10. Strength curve, RKD counts in weekly totals; medal on plan completion (Gold = every set done, no progression needed). ${mesoPhase3().label} — ${mesoPhase3().label==="Deload Phase"?"2 sets of everything this week.":"fixed sets all block; only the tempo cue changes (none on Face Pull)."}${mesoPhase3().label==="Baseline Phase"?" "+MESO03_SAT_CALIBRATION:""}`}[day];
+   meso03Sat:`Full range — effort cap 7/10. Strength curve, RKD counts in weekly totals; medal on plan completion (Gold = every set done, no progression needed). ${mesoPhase3().label} — ${mesoPhase3().label==="Deload Phase"?"2 sets of everything this week.":"fixed sets all block; only the tempo cue changes (none on Face Pull)."}${mesoPhase3().label==="Baseline Phase"?" "+MESO03_SAT_CALIBRATION:""}`,
+   meso04Mon:`Hinge + press — strength curve, Z1–Z2 base, Rack Pull spikes to Z3 OK. ${mesoPhase4().label} · ${mesoPhase4().rpe}`,
+   meso04Wed:`Squat + pull-up — strength curve throughout. Stop the pull-ups at the first ugly rep or any tingling. ${mesoPhase4().label} · ${mesoPhase4().rpe}`,
+   meso04Fri:`Hinge + lower chest — strength curve throughout, presses stop at 90°. ${mesoPhase4().label} · ${mesoPhase4().rpe}`,
+   meso04Tue:`Zone 2 stations — 20 s work / 10 s rest, steady not all-out. Live in WHOOP Z2 (132–144 bpm), peak low Z3; the medal counts strap time and time above Z2. Red recovery → walk 25–35 min. ${mesoPhase4().label}`,
+   meso04Thu:`Easy day — green/yellow: 3 stations in WHOOP Z2 (132–144 bpm), then mobility. Red: easy walk, then mobility. The medal is plan completion, not heart rate. ${mesoPhase4().label}`,
+   meso04Sat:`Hard conditioning, Summit curve (cardio ramp with a Z4 boost). ${MESO04_SAT_INFO} RKD counts in weekly totals; the medal is plan completion (Gold = every station and set done). ${mesoPhase4().label}${meso04Deload()?" — RPE 6, no strength piece.":""}`}[day];
 }
 // Shared pre-activation cue — surfaces on every exercise that needs the right-lat
 // cue (Deadlift + DB Shoulder Press).
@@ -1634,6 +1760,40 @@ FORM_GLOSSARY["Back Squat (straight bar)"]={
    "Drive through mid-foot; hips and chest rise together."],
   injuryNotes:[
    "Elbow/nerve: if your pinky or ring finger tingles, widen your grip first. Back off if there's pain."]};
+/* Meso 04's pull-up rebuild (RKD_Mesocycle_04.md). Wording is the plan's own, not clinician-reviewed.
+   The band-assisted sets log under their own key and share this entry. */
+FORM_GLOSSARY["Pull-Up"]={
+  name:"Pull-Up (C handles)",
+  status:"✅ CLEARED · Stop at the first ugly rep or any tingling",
+  setup:[
+   "Rig handles, standing under the rig looking up: <b>C</b> = center angles (bases 10½″ apart, bending outward), <b>N</b> = neutral posts (too wide), <b>W</b> = wide loops on the ends (not used this block).",
+   "Use <b>C</b>: hands land about 14–18″ apart, palms partly facing each other. Same spot every week so the numbers compare.",
+   "Brief hang to start — no long dead hangs."],
+  execution:[
+   "Pull until the chin is over the handles; elbows drive down toward the ribs.",
+   "Lower under control, then step down from the bar. Never drop."],
+  checkpoints:[
+   "✅ Forearms roughly vertical at the top; ✅ elbows down toward the ribs; ✅ no pinky-side pressure",
+   "❌ An ugly rep (kipping, half range, shrugging) = the set ended on the rep before"],
+  injuryNotes:[
+   "Stop at the first ugly rep or any tingling. If the right side tingles or the elbow hurts, stop the set and switch to the band.",
+   "Grip load adds up with Monday's rack pulls. If grip or the ulnar side is still tired from Monday, note it.",
+   "<i>From RKD_Mesocycle_04.md; not clinician-reviewed.</i>"]};
+FORM_GLOSSARY["Band-Assisted Pull-Up"]=FORM_GLOSSARY["Pull-Up"];
+FORM_GLOSSARY["Scap Pull-Up"]={
+  name:"Scap Pull-Up (C handles)",
+  setup:[
+   "<b>C</b> handles (center angles) — the pull-up handles. N (neutral posts) is too wide; W (wide loops) isn't used.",
+   "Hang with the elbows straight. Quick reps, no long hang."],
+  execution:[
+   "Pull the shoulder blades down and back without bending the elbows, then let them rise under control.",
+   "It's the Wednesday pull-up warm-up, and a check that the right shoulder moves well before loading."],
+  checkpoints:[
+   "✅ Elbows stay straight; ✅ shoulder blades lead",
+   "❌ Bending the elbows turns it into a partial pull-up"],
+  injuryNotes:[
+   "Any tingling: stop, and treat the pull-ups that follow the same way.",
+   "<i>From RKD_Mesocycle_04.md; not clinician-reviewed.</i>"]};
 function formRefSection(title,items,ordered){
   if(!items||!items.length) return "";
   const tag=ordered?"ol":"ul";
@@ -1986,6 +2146,110 @@ function getSession(w,day){
      {letter:"F",t:"Cooldown (optional)",mins:5,bells:1,ex:[
        {n:"Optional cooldown — easy bike or incline walk",rx:"5 min · skip it if short on time · cap 7/10 effort",sets:0}]}]};
   }
+  // Mesocycle 04 — RKD_Mesocycle_04.md. Block A pairs the main lift with the goal lift (one set
+  // each, then rest); the main lifts hold at the plan's loads, the goal lifts progress. Tuesday,
+  // Thursday and Saturday run on the one-play stations runner.
+  if(/^meso04/.test(day)){
+    const P=meso04Phase(), wk=meso04Week(), DL4=P==="Deload";
+    const by=o=>o[P];
+    const RAMPCUE="1–2 ramp sets, not logged · then all working sets at one weight";
+    /* Main lifts: [sets, reps, load] per phase. The Deload load is ~85% of week 8's. */
+    const main=(o,cue)=>{ const r=by(o); return {sets:r[0],rx:r[0]+" × "+r[1]+" @ "+r[2]+" · "+RAMPCUE+(cue?" · "+cue:"")}; };
+    /* Accessories: [sets, rx] per phase, with the Deload taking Baseline loads at 2 sets. */
+    const acc=(o,tail)=>{ const r=by(o); return {sets:r[0],rx:r[1]+(tail?" · "+tail:"")}; };
+    const PAIR=(a1,a2)=>" · pair: "+a1+" set → rest → "+a2+" set → rest";
+    const station=(letter,t,n,o,note)=>({letter,t,mins:Math.round((o.rounds*o.work+(o.rounds-1)*o.rest)/60),bells:0,stn:o,ex:[
+      {key:"Conditioning Station",n,rx:o.rounds+" × "+o.work+" s work / "+o.rest+" s rest · 1 min to switch · log load × rounds",sets:1,rUnit:"rds",note}]});
+    const Z2STN={work:20,rest:10,rounds:8};
+    if(day==="meso04Mon"){
+      const rp=main({Baseline:[3,"6–8","~195 lb"],Volume:[3,"5","205 lb"],Performance:[3,"5","215 lb"],Deload:[2,"5","~185 lb (~85% of week 8)"]},"double overhand"+PAIR("rack pull","bench"));
+      const bp=wk===1?{sets:1,rx:"1 × 8 @ RPE 7 · test: ramp up from the 40s (not logged) to a set of 8 at RPE 7 — that weight is X, your working weight from week 2 · flat bench, stop at 90° elbow flexion · log one DB's weight"}
+        :acc({Baseline:[3,"3 × 8 @ X (week 1's set of 8)"],Volume:[3,"3 × 8–10 @ X · +5 lb once every set hits 10"],
+              Performance:[3,"3 × 6–8 @ end-of-Volume weight + 5 lb"],Deload:[2,"2 × 4–6 @ week 8's weight · 2 reps short of usual"]},
+             "flat bench, stop at 90° elbow flexion · log one DB's weight"+PAIR("rack pull","bench"));
+      const bss=acc({Baseline:[2,"2 × 8/leg @ 40 lb"],Volume:[3,"3 × 8/leg @ 40 lb"],Performance:[2,"2 × 8/leg @ 45 lb"],Deload:[2,"2 × 8/leg @ 40 lb"]},"right → left → rest"+SS("Split squat","Pallof")),
+            pf=acc({Baseline:[2,"2 × 10/side"],Volume:[3,"3 × 10/side"],Performance:[3,"3 × 10/side"],Deload:[2,"2 × 10/side"]},"neutral grip, static hold · right → left"+SS("Split squat","Pallof"));
+      return {name:"MONDAY — Hinge + Press", type:"lift", blocks:[
+       {letter:"W",t:"Activation",mins:4,bells:2,ex:[
+         {key:"Band Pull-Aparts",n:"Band Pull-Aparts",rx:"2 × 15 · light, first in session",sets:2}]},
+       // Rack set → rest → bench set → rest: one bell per pair.
+       m3blk("A","Rack Pull + DB Bench",240,Math.max(rp.sets,bp.sets),[
+         {key:"Rack Pull",n:"Rack Pull",rx:rp.rx,sets:rp.sets,plates:true,ramps:RAMPS},
+         {key:"DB Bench Press (90°)",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"DB Bench Press",rx:bp.rx,sets:bp.sets}]),
+       m3blk("B","Split Squat + Pallof",225,Math.max(bss.sets,pf.sets),[
+         {key:"Bulgarian SS",n:"Bulgarian Split Squat",rx:bss.rx,sets:bss.sets},
+         {key:"Pallof",n:"Pallof Press",rx:pf.rx,sets:pf.sets}])]};
+    }
+    if(day==="meso04Wed"){
+      const sq=main({Baseline:[3,"6–8","~160 lb"],Volume:[3,"5","170 lb"],Performance:[3,"5","175 lb"],Deload:[2,"5","~150 lb (~85% of week 8)"]},
+        "straight bar · grip wide enough that elbows stay comfortable · back off if there's pain or pinky/ring-finger tingling");
+      const pu=meso04Pullups(wk,P), test=wk===1||wk===8;
+      const tp=acc({Baseline:[3,"3 × 10/side @ 15 lb"],Volume:[3,"3 × 10–12/side · 17.5 lb once all hit 12"],Performance:[3,"3 × 8–10/side @ 17.5–20 lb"],Deload:[2,"2 × 10/side @ 15 lb"]},
+             "single-arm, pushdown only (no overhead) · right → left"+SS("Pressdown","Face pull")),
+            fp=acc({Baseline:[3,"3 × 12 @ 20 lb"],Volume:[3,"3 × 12–15 @ 20 lb"],Performance:[3,"3 × 12 @ 22.5–25 lb"],Deload:[2,"2 × 12 @ 20 lb"]},
+             "rope at eye level · thumbs back, loose hands · elbows lead to shoulder height · 1 s pause"+SS("Pressdown","Face pull"));
+      const sqEx={key:"Safety Bar Squat",formKey:"Back Squat (straight bar)",n:SQUAT_NAME,rx:sq.rx+(test?"":PAIR("squat","pull-up")+" · extra pull-up sets go after the last squat set"),sets:sq.sets,plates:true,ramps:RAMPS};
+      const pullEx=pu.ex.map(x=>Object.assign({note:PULLUP_CUE},x));
+      const blocks=[
+       {letter:"W",t:"Activation",mins:5,bells:2,ex:[
+         {key:"Scapular Wall Slide",n:"Scapular Wall Slide",rx:"2 × 10 · slow, elbows on the wall · first in session",sets:2},
+         {key:"Scap Pull-Up",n:"Scap Pull-Up (C handles)",rx:"2 × 5 · quick reps · checks the right shoulder moves well before loading",sets:2,note:SCAP_PULLUP_CUE}]}];
+      // Week 1's test (and week 8's retest) comes first, fresh, before any squats.
+      if(test) blocks.push({letter:"A",t:"Pull-Up "+(wk===1?"Test":"Retest"),mins:4,bells:1,ex:pullEx},
+                           {letter:"B",t:"Squat",mins:12,ramp:RAMP,bells:sq.sets,ex:[sqEx]});
+      else blocks.push(m3blk("A","Squat + Pull-Up",210,Math.max(sq.sets,pu.sets),[sqEx].concat(pullEx)));
+      blocks.push(m3blk(test?"C":"B","Pressdown + Face Pull",165,Math.max(tp.sets,fp.sets),[
+        {key:"Rope Triceps Pressdown",prog:P==="Volume"?"acc":undefined,n:"SA Rope Triceps Pressdown",rx:tp.rx,sets:tp.sets},
+        {key:"Face Pull",n:"Face Pull (cable rope)",rx:fp.rx,sets:fp.sets}]));
+      return {name:"WEDNESDAY — Squat + Pull-Up", type:"lift", blocks};
+    }
+    if(day==="meso04Fri"){
+      const rdl=main({Baseline:[3,"6–8","~150 lb"],Volume:[3,"5","160 lb"],Performance:[3,"5","165 lb"],Deload:[2,"5","~140 lb (~85% of week 8)"]},"barbell"+PAIR("RDL","decline press"));
+      const DEC="one notch of decline (~15°), stop at 90° elbow flexion · log one DB's weight";
+      const dp=wk===1?{sets:1,rx:"1 × 10 @ RPE 7 · test: ramp up from ~30s (not logged) to a set of 10 at RPE 7 — that weight is Y, your working weight from week 2 · "+DEC}
+        :acc({Baseline:[3,"3 × 10 @ Y (week 1's set of 10)"],Volume:[3,"3 × 10–12 @ Y · +5 lb once every set hits 12"],
+              Performance:[3,"3 × 8–10 @ end-of-Volume weight + 5 lb"],Deload:[2,"2 × 6–8 @ week 8's weight · 2 reps short of usual"]},DEC+PAIR("RDL","decline press"));
+      const ngr=acc({Baseline:[3,"3 × 8–10/side @ 60 lb"],Volume:[3,"3 × 10–12/side @ 60 lb · 65 lb once all hit 12"],Performance:[3,"3 × 8/side @ 65 lb"],Deload:[2,"2 × 6/side @ 65 lb · 2 reps short of usual"]},
+              "single-arm, right → left · sit tall ~90°, no rocking · stop at first sign of pain"+SS("Row","Dead bug")),
+            db=acc({Baseline:[3,"3 × 8/side"],Volume:[3,"3 × 10/side"],Performance:[3,"3 × 10/side"],Deload:[2,"2 × 8/side"]},"ribs down, slow"+SS("Row","Dead bug"));
+      return {name:"FRIDAY — Hinge + Lower Chest", type:"lift", blocks:[
+       {letter:"W",t:"Activation",mins:4,bells:2,ex:[
+         {key:"Prone Y-Raises",n:"Prone Y-Raises",rx:"2 × 15 @ 2.5 lb · light, first in session",sets:2}]},
+       m3blk("A","RDL + Decline Press",240,Math.max(rdl.sets,dp.sets),[
+         {key:"Romanian Deadlift (DB)",n:"Romanian Deadlift (barbell)",rx:rdl.rx,sets:rdl.sets,plates:true,ramps:RAMPS},
+         {key:"Decline DB Press",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"Slight Decline DB Press",rx:dp.rx,sets:dp.sets}]),
+       m3blk("B","Row + Dead Bug",225,Math.max(ngr.sets,db.sets),[
+         {key:"Neutral-Grip Row",prog:P==="Volume"?"acc":undefined,n:"SA Neutral-Grip Row",rx:ngr.rx,sets:ngr.sets},
+         {key:"Bird Dog",n:"Dead Bug",rx:db.rx,sets:db.sets}])]};
+    }
+    if(day==="meso04Tue"){
+      return {name:"ZONE 2 STATIONS — Optional", type:"stations", info:MESO04_TUE_INFO, blocks:[
+        {letter:"W",t:"Warm-up",mins:5,bells:1,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building into Z2",sets:0}]}]
+        .concat(meso04TueStations().map((st,i)=>station(String.fromCharCode(65+i),"Station "+(i+1),st[0],Z2STN,"Hotel: "+st[1])))};
+    }
+    if(day==="meso04Thu"){
+      // Green/yellow: three stations on the runner, then mobility. Red: one walk row, then mobility.
+      const c=MESO04_THU_CARDIO[thuPick.cardio]?thuPick.cardio:"green", r=thuRoutine(meso04ThuAuto()), rt=MESO03_THU_ROUTINES[r];
+      const cardio=c==="green"
+        ?meso04ThuStations().map((st,i)=>station("S"+(i+1),"Station "+(i+1),st[0],Z2STN,"Hotel: "+st[1]))
+        :[{letter:"Z",t:"Cardio · "+MESO04_THU_CARDIO.walk.t,mins:15,bells:1,ex:[{key:"Thursday Walk",n:MESO04_THU_CARDIO.walk.n,rx:MESO04_THU_CARDIO.walk.rx,sets:1,rUnit:"min"}]}];
+      return {name:"EASY DAY + MOBILITY — "+r+": "+rt.t, type:"mobility", cardio:c, routine:r, cardioN:cardio.length,
+        rule:MESO04_THU_RULE, cardioOpts:MESO04_THU_CARDIO, autoRoutine:meso04ThuAuto(), blocks:cardio
+        .concat(rt.ex.map((x,i)=>({letter:String.fromCharCode(65+i),t:"Mobility "+r+(i+1),mins:0,bells:0,ex:[
+          {key:x[0],n:x[0],rx:x[2],sets:x[1],rUnit:x[3]||undefined,note:x[4]}]})))};
+    }
+    if(day==="meso04Sat"){
+      const strength=wk>=3&&!DL4, rounds=wk<=2?5:3, o={work:40,rest:20,rounds};
+      const blocks=[{letter:"W",t:"Warm-up",mins:5,bells:1,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building up",sets:0}]}];
+      // Strength first (~10–12 min): hip thrust ⇄ leg press, one bell per pair.
+      if(strength) blocks.push(m3blk("A","Strength · Hip Thrust + Leg Press",210,3,[
+        {key:"Hip Thrust",n:"Hip Thrust",rx:"3 × 8–10 · start 80–100 lb · full hip extension, pause at top"+SS("Hip thrust","Leg press"),sets:3,plates:true},
+        {key:"Leg Press",n:"Leg Press",rx:"3 × 10 @ 220–230 lb · full depth · tailbone stays on pad"+SS("Hip thrust","Leg press"),sets:3,plates:true,ramps:[.5]}]));
+      meso04SatStations().forEach((n,i)=>blocks.push(station(String.fromCharCode(66+i-(strength?0:1)),"Station "+(i+1),n,o,M4S_NOTES[n])));
+      blocks.push({letter:"Z",t:"Cooldown",mins:3,bells:1,stCool:true,ex:[{n:"Easy bike or walk",rx:"3:00 · easy, let HR come down",sets:0}]});
+      return {name:"SATURDAY · HARD — Conditioning", type:"lift", info:MESO04_SAT_INFO+(DL4?" Deload week: RPE 6, no strength piece.":""), blocks};
+    }
+  }
   if(day==="upper"){
     const o=OHP(w),r=ROW(w);const early=w<=2;
     const blocks=[
@@ -2067,8 +2331,10 @@ const interval=b=>b.bells>0?(b.ivl||q15(b.mins*60/b.bells)):0;
    about a minute to change stations. */
 const EST_WARMUP_MIN=15, EST_CHANGE_SEC=60, EST_FLAG_MIN=65;
 function estSessionMins(s){
-  const secs=s.blocks.filter(b=>b.t!=="Activation")
-    .reduce((a,b)=>a+b.bells*interval(b)+(b.ramp||0)+EST_CHANGE_SEC,0);
+  /* Blocks the stations runner plays (Meso 04's Saturday) count as the run's own length instead. */
+  const sc=stationScript(s.blocks), inRun=sc.stations.map(x=>x.bi).concat([sc.warmBi,sc.coolBi]);
+  const secs=s.blocks.filter((b,bi)=>b.t!=="Activation"&&inRun.indexOf(bi)<0)
+    .reduce((a,b)=>a+b.bells*interval(b)+(b.ramp||0)+EST_CHANGE_SEC,0)+sc.total;
   return Math.round(EST_WARMUP_MIN+secs/60);
 }
 function estText(s){
@@ -2123,11 +2389,15 @@ function tueTierText(deload){
   return `Gold ≥${g.min} min, Z3 ≤${g.z3}, no Z4/Z5 · Silver ≥${s.min} min, Z3 ≤${s.z3}, Z4+Z5 ≤${s.hi} · Bronze ≥${b.min} min · below that, Partial.`;
 }
 const LIFT_DAYS=["upper","lower","mixed","fullBodyA","fullBodyB","fullBodyC","meso02Mon","meso02Wed","meso02Fri",
-                 "meso03Mon","meso03Wed","meso03Fri","meso03Sat"];
+                 "meso03Mon","meso03Wed","meso03Fri","meso03Sat","meso04Mon","meso04Wed","meso04Fri","meso04Sat"];
 /* Meso 03 lift days medal on doing the plan, not on heart rate. RKD still accrues and still
    counts in weekly totals; it just no longer sets the medal on these days. Stamped at Finish and
    never re-graded, so earlier blocks' logs keep the medals they were saved with. */
-const PLAN_DAYS=["meso03Mon","meso03Wed","meso03Fri","meso03Sat"];
+const PLAN_DAYS=["meso03Mon","meso03Wed","meso03Fri","meso03Sat","meso04Mon","meso04Wed","meso04Fri","meso04Sat"];
+/* Days with their own Tuesday-style stations medal, the Zone 2 + mobility Thursdays, and every
+   day that runs the one-play stations runner (its run rides in the day's draft). */
+const TUE_STN_DAYS=["meso03Tue","meso04Tue"], THU_DAYS=["meso03Thu","meso04Thu"];
+const ST_DAYS=["meso03Tue","meso04Tue","meso04Thu","meso04Sat"];
 /* Heaviest set that was actually done (second box > 0), most reps breaking a tie. */
 function topSet(sets){
   let t=null;
@@ -2157,7 +2427,7 @@ function loadStep(day,ex,logs){
   const t=last&&topSet(last.sets), top=last&&repTop(last.rx);
   if(!t||!t.w||!top) return null;
   const u=ex.rUnit==="yd"?" yd":"", hold=why=>({w:t.w,why:"hold: "+why});
-  if(meso03Deload()) return hold("Deload week");
+  if(dayDeload(day)) return hold("Deload week");
   if(sym) return hold("symptom logged last time");
   if(!last.sets.slice(0,last.programmed||last.sets.length).every(x=>parseFloat(x.r)>=top))
     return hold("aim for "+(repTop(ex.rx)||top)+u);
@@ -2286,7 +2556,7 @@ function planScore(entries,lastOf){
 }
 /* Saturday (7/10 cap) and the Deload week take Gold at 100% with no progression, so the medal
    never asks for more than the cap or the deload allows. There's no Silver on those days. */
-const planCapped=day=>day==="meso03Sat"||meso03Deload();
+const planCapped=day=>day==="meso03Sat"||day==="meso04Sat"||dayDeload(day);
 function planMedalFor(p,capped){
   if(!p||!p.total) return null;
   if(p.done>=p.total) return capped||p.prog>0?{t:"GOLD",c:"var(--gold)"}:{t:"SILVER",c:"var(--silver)"};
@@ -2299,13 +2569,13 @@ const planText=p=>"Sets "+p.done+"/"+p.total+(p.prog==null?"":" · "+p.prog+" pr
 /* Meso 03 Thursday (Zone 2 + mobility): the same completion count across the cardio row and every
    mobility set, pain credit included. Gold at 100% (capped, like Saturday) — no progression to
    chase, so none is counted and there's no Silver. Bronze 80%+, else Partial. */
-const PLAN_CHIP_DAYS=PLAN_DAYS.concat(["meso03Thu"]);
+const PLAN_CHIP_DAYS=PLAN_DAYS.concat(THU_DAYS);
 function thuPlan(entries){ const p=planScore(entries,()=>null); p.prog=null; return p; }
 /* The medal a Finish stamps. Plan days medal whenever anything was done, strap or no strap;
    other lift days still need an RKD to grade. */
 function finishMedal(day,type,entries,pxi,zoneMins,lastOf){
   if(type==="zone2"){ const md=zoneMins?zone2MedalFor(zoneMins):null; return {medal:md?md.t:null}; }
-  if(type==="stations"){ const md=zoneMins?tueMedalFor(zoneMins,meso03Deload()):null; return {medal:md?md.t:null}; }
+  if(type==="stations"){ const md=zoneMins?tueMedalFor(zoneMins,dayDeload(day)):null; return {medal:md?md.t:null}; }
   if(type==="mobility"){
     const plan=thuPlan(entries), md=plan.done>0?planMedalFor(plan,true):null;
     return {medal:md?md.t:null,plan};
@@ -2334,7 +2604,8 @@ function curModel(){
   if(pxiSet.model!=="auto") return pxiSet.model;
   /* sheet: strength curve on all lifting days (mixed through Block B); class day = cardio ramp informationally.
      Meso 03's Saturday is its own template id (meso03Sat), not "sat", so it scores as a lift day. */
-  return curDay()==="sat"?"cardio":"strength";
+  /* Meso 04's Saturday is hard conditioning: the Summit curve (cardio ramp with a Z4 boost). */
+  return curDay()==="sat"?"cardio":curDay()==="meso04Sat"?"summit":"strength";
 }
 
 /* ================= STATE / STORAGE ================= */
@@ -2456,12 +2727,15 @@ const HEP_BICEP_DORMANT_REASON="Deprioritized — no longer needed";
 const HEP_LAT_RX="3×/day · 2–3 reps, 10–30+ sec · loose grip right side, don't load hand/wrist";
 const HEP_FINKELSTEIN_RX="3–5 reps · progressive hold · 2×/day (reduced from 3–4×)";
 const HEP_RETIRE_NOTE="Retire pending — confirm before using. Built for the earlier July plan.";
+const HEP_DROPPED_REASON="Dropped from B1 Gym for Meso 04 (Dec 2026)";
+/* An item with days (getDay() values) is only on the list those days — Scap pull-ups, Wednesdays. */
+const hepToday=ex=>!ex.days||ex.days.indexOf(new Date().getDay())>=0;
 const HEP_PUSHUP_DORMANT_REASON="Goal met — floor push-ups now run in training (Meso 02 Wednesday), not as an HEP item";
 const HEP_BLOCKS=[
  {label:"B1 Gym · pre-lift", hepIdx:0, note:"Stop the glides for the day if tingling increases or lingers.", ex:[
    {key:"b1_scapwallslides",n:"Scapular wall slides",rx:"2 × 10 · slow, elbows stay on the wall",sets:2,type:"reps"},
-   {key:"b1_pillowcase",n:"Pillowcase isometric",rx:"5 × 5 s holds",sets:1,type:"reps"},
-   {key:"b1_wallball",n:"Standing wall ball circles",rx:"1 min per arm · arm straight, small circles, shoulders down",sets:1,sides:true,type:"timed",note:"Mini Swiss ball, 2–3 lb"},
+   // Wednesdays only (days: getDay() values) — the pull-up warm-up, also logged in the session.
+   {key:"b1_scappullup",n:"Scap pull-ups (C handles)",rx:"2 × 5 · "+SCAP_PULLUP_CUE+" · checks the right shoulder moves well before loading",sets:2,type:"reps",days:[3],note:RIG_HANDLES},
    {key:"b1_levator",n:"Levator scap stretch",rx:"2 × 30 s per side · keep the stretching arm straight · ⚠️ if warming or tingling into fingertips, back off",sets:2,sides:true,type:"timed",note:HEP_LEVATOR_NOTE},
    {key:"b1_fingerspreads",n:"Finger spreads",rx:"2 × 15 each hand · rubber band around the fingers",sets:2,sides:true,type:"reps"},
    {key:"b1_platepinch",n:"Plate pinch hold",rx:"2 × 20–30 s per side · 5 lb plate, thumb flat on one face, fingers flat on the other, arm straight · right first",sets:2,sides:true,type:"timed"},
@@ -2499,7 +2773,10 @@ const HEP_BLOCKS=[
    {key:"float_kt",n:"KT taping",rx:"as needed",type:"reps",unit:" done"},
    {key:"float_diagonal",n:"Diagonal / fascial line stretch",rx:"daily · trial both sides",type:"reps",unit:" done"},
    {key:"b1_pushups",n:"Wall push-ups",rx:"max pain-free reps · progress toward 5-pushup goal",type:"reps",dormant:true,reason:HEP_PUSHUP_DORMANT_REASON},
-   {key:"b1_bicep",n:"Standing bicep stretch at wall",rx:"3–4×/day · palm UP",type:"timed",dormant:true,reason:HEP_BICEP_DORMANT_REASON}]}
+   {key:"b1_bicep",n:"Standing bicep stretch at wall",rx:"3–4×/day · palm UP",type:"timed",dormant:true,reason:HEP_BICEP_DORMANT_REASON},
+   // Dropped from B1 Gym 2026-12-19 (RKD_Mesocycle_04.md, HEP Changes). Keys kept for history.
+   {key:"b1_pillowcase",n:"Pillowcase isometric",rx:"5 × 5 s holds",type:"reps",dormant:true,reason:HEP_DROPPED_REASON},
+   {key:"b1_wallball",n:"Standing wall ball circles",rx:"1 min per arm · arm straight, small circles, shoulders down",type:"timed",note:"Mini Swiss ball, 2–3 lb",dormant:true,reason:HEP_DROPPED_REASON}]}
 ];
 let hepDetailMem={};
 const hepDetailKey=()=>"hepDetail_"+todayStr();
@@ -2514,7 +2791,7 @@ function autoCheckHepBlocks(detail){
   HEP_BLOCKS.forEach(b=>{
     if(b.hepIdx==null) return;
     if(arr[b.hepIdx]) return;
-    if(b.ex.filter(ex=>!ex.dormant).every(ex=>(detail[ex.key]||[]).length>0)){ arr[b.hepIdx]=true; changed=true; }
+    if(b.ex.filter(ex=>!ex.dormant&&hepToday(ex)).every(ex=>(detail[ex.key]||[]).length>0)){ arr[b.hepIdx]=true; changed=true; }
   });
   if(changed){ saveHep(arr); const el=document.getElementById("hepStatus"); if(el) el.innerHTML=hepRowHtml(hepCount(arr)); }
 }
@@ -2568,7 +2845,7 @@ const hepPrescribed=ex=>(ex.sets||1)*(ex.sides?2:1);
 const hepItemDone=(ex,entries)=>(entries||[]).length>=hepPrescribed(ex);
 const hepDose=rx=>String(rx||"").split(" · ")[0];
 const hepCues=ex=>String(ex.rx||"").split(" · ").slice(1).concat(ex.note?[ex.note]:[]);
-const hepListItems=()=>HEP_BLOCKS[0].ex.filter(ex=>!ex.dormant);
+const hepListItems=()=>HEP_BLOCKS[0].ex.filter(ex=>!ex.dormant&&hepToday(ex));
 /* Which items are finished, and the first that isn't — the one that opens on its own. */
 function hepState(items,detail){
   const done=items.filter(ex=>hepItemDone(ex,detail[ex.key])).map(ex=>ex.key);
@@ -3157,21 +3434,32 @@ function highlightSet(bi,setNo){
 const STN_WORK=20, STN_REST=10, STN_ROUNDS=8, STN_SWITCH=60;
 /* Coming back to a live run more than this long past its end asks instead of finishing (stTick). */
 const STN_LATE_SECS=600;
-/* The flat script, from the day's blocks — so the Deload week's 3 stations come with it. Round 8's
-   rest is dropped: its work runs straight into the switch (or the end). */
+/* The flat script, from the day's blocks — so the Deload week's 3 stations come with it. The last
+   round's rest is dropped: its work runs straight into the switch (or the end). A station block's
+   stn ({work, rest, rounds}) sets its timing; without one it's Tuesday's 20/10 × 8. The warm-up is
+   the set-less block right before station 1 (Tuesday's easy bike) — a lift block there (Meso 04
+   Saturday's strength piece) means the warm-up ran on its own ▶ earlier. A block flagged stCool
+   right after the last station (Saturday's cooldown) runs as the last phase. */
+const stnTiming=b=>Object.assign({work:STN_WORK,rest:STN_REST,rounds:STN_ROUNDS},b&&b.stn||{});
 function stationScript(blocks){
   const segs=[], stations=[]; let t=0;
   const add=(kind,secs,si,round)=>{ segs.push({kind,secs,si,round,at:t}); t+=secs; };
-  const isStn=b=>!!(b&&b.ex[0]&&b.ex[0].key==="Conditioning Station");
-  blocks.forEach((b,bi)=>{ if(isStn(b)) stations.push({bi,n:b.ex[0].n}); });
-  const w=blocks[0]&&!isStn(blocks[0])?blocks[0]:null;
+  const isStn=b=>!!(b&&b.ex&&b.ex[0]&&b.ex[0].key==="Conditioning Station");
+  blocks.forEach((b,bi)=>{ if(isStn(b)) stations.push(Object.assign({bi,n:b.ex[0].n},stnTiming(b))); });
+  const f=stations.length?stations[0].bi:-1, l=stations.length?stations[stations.length-1].bi:-1;
+  const wb=f>0?blocks[f-1]:null, w=wb&&!(wb.ex||[]).some(ex=>ex.sets>0)?wb:null;
+  const cb=l>=0?blocks[l+1]:null, c=cb&&cb.stCool?cb:null;
   if(w&&w.mins) add("warm",w.mins*60,0,0);
   stations.forEach((st,si)=>{
     if(si) add("switch",STN_SWITCH,si,0);
-    for(let r=1;r<=STN_ROUNDS;r++){ add("work",STN_WORK,si,r); if(r<STN_ROUNDS) add("rest",STN_REST,si,r); }
+    for(let r=1;r<=st.rounds;r++){ add("work",st.work,si,r); if(r<st.rounds) add("rest",st.rest,si,r); }
   });
-  return {segs,stations,total:t,warmName:w?(w.ex[0]&&w.ex[0].n)||"Warm-up":""};
+  if(c&&c.mins&&stations.length) add("cool",c.mins*60,stations.length-1,0);
+  return {segs,stations,total:t,warmName:w?(w.ex[0]&&w.ex[0].n)||"Warm-up":"",warmBi:w&&w.mins?f-1:-1,
+          coolName:c?(c.ex[0]&&c.ex[0].n)||"Cooldown":"",coolBi:c&&c.mins&&stations.length?l+1:-1};
 }
+/* The block the runner's card sits above: the warm-up it plays, else station 1. */
+function stRunTop(s){ const sc=stationScript(s.blocks); return sc.warmBi>=0?sc.warmBi:sc.stations.length?sc.stations[0].bi:-1; }
 /* Seconds into the run. st: {start, paused, pausedAt, skip} — ms since epoch, ms, ms or null, s. */
 function stElapsed(st,now){
   const p=st.paused+(st.pausedAt!=null?now-st.pausedAt:0);
@@ -3255,10 +3543,11 @@ function stTick(){
   stPaint(sc,p,el);
 }
 function stCue(sc,g){
-  const name=g.kind==="warm"?sc.warmName:sc.stations[g.si].n;
+  const name=g.kind==="warm"?sc.warmName:g.kind==="cool"?sc.coolName:sc.stations[g.si].n;
   if(g.kind==="work"||g.kind==="warm"){ bell(); flashAlert("go"); }
   else { ac(); if(AC){ tone(440,0,.3,.45); if(g.kind==="switch") tone(440,.35,.3,.45); } flashAlert("rest"); }
   say(g.kind==="warm"?"Warm-up. "+name
+    :g.kind==="cool"?"Cooldown. "+name
     :g.kind==="work"?(g.round===1?"Station "+(g.si+1)+". "+name+". Work":"Work")
     :g.kind==="rest"?"Rest":"Switch. Next: "+name);
 }
@@ -3315,19 +3604,21 @@ function stHalt(){
 }
 /* Finish: the session is saved, so the run has nothing left to fill. */
 function stClear(){ if(!stRun&&!stPending) return; if(stLive()){ clearInterval(stRun.int); if(stRun.awake) releaseAwake(); } stRun=null; stPending=null; document.body.classList.remove("st-live"); syncNav(); }
-const stPhaseLabel={warm:"Warm-up",work:"Work",rest:"Rest",switch:"Switch"};
+const stPhaseLabel={warm:"Warm-up",work:"Work",rest:"Rest",switch:"Switch",cool:"Cooldown"};
 function stWhere(sc,g){
   const n=sc.stations.length;
   return g.kind==="warm"?"Station 1 of "+n+" up next"
     :g.kind==="switch"?"Station "+(g.si+1)+" of "+n+" up next"
-    :"Station "+(g.si+1)+" of "+n+" · round "+g.round+" of "+STN_ROUNDS;
+    :g.kind==="cool"?"All "+n+" stations done"
+    :"Station "+(g.si+1)+" of "+n+" · round "+g.round+" of "+sc.stations[g.si].rounds;
 }
 function stNextText(sc,i){
   const nx=sc.segs[i+1]; if(!nx) return "Next: done";
   return nx.kind==="rest"?"Next: rest "+fmt(nx.secs)
     :nx.kind==="switch"?"Next: switch → "+sc.stations[nx.si].n
+    :nx.kind==="cool"?"Next: cooldown "+fmt(nx.secs)
     :sc.segs[i].kind==="warm"?"Next: "+sc.stations[nx.si].n+" · work"
-    :"Next: work · round "+nx.round+" of "+STN_ROUNDS;
+    :"Next: work · round "+nx.round+" of "+sc.stations[nx.si].rounds;
 }
 /* The card is rebuilt only when the phase or its state changes; ticks just move the numbers, so
    a tap on Pause never lands on a button that was swapped out under the finger. */
@@ -3340,11 +3631,11 @@ function stPaint(sc,p,el){
   if(c.dataset.k!==key){
     c.dataset.k=key;
     c.className="stn-card "+g.kind+(paused?" paused":"");
-    const done=g.kind==="warm"?0:stRoundsDone(sc,g.si,el,stRun.skipped);
-    const dots=g.kind==="warm"?"":Array.from({length:STN_ROUNDS},(x,r)=>`<i class="${r<done?"d":g.kind==="work"&&r===g.round-1?"n":""}"></i>`).join("");
+    const flat=g.kind==="warm"||g.kind==="cool", done=flat?0:stRoundsDone(sc,g.si,el,stRun.skipped);
+    const dots=flat?"":Array.from({length:sc.stations[g.si].rounds},(x,r)=>`<i class="${r<done?"d":g.kind==="work"&&r===g.round-1?"n":""}"></i>`).join("");
     c.innerHTML=`<div class="stn-top"><span class="stn-chip">${paused?"Paused · ":""}${stPhaseLabel[g.kind]}</span><span class="stn-where">${escAttr(stWhere(sc,g))}</span></div>
       <div class="stn-t" id="stT"></div>
-      <div class="stn-name">${escAttr(g.kind==="warm"?sc.warmName:sc.stations[g.si].n)}</div>
+      <div class="stn-name">${escAttr(g.kind==="warm"?sc.warmName:g.kind==="cool"?sc.coolName:sc.stations[g.si].n)}</div>
       ${dots?`<div class="stn-dots">${dots}</div>`:""}
       <div class="stn-next">${escAttr(stNextText(sc,p.i))}</div>
       <div class="stn-bar"><div id="stBar"></div></div>
@@ -3361,8 +3652,10 @@ function stPaint(sc,p,el){
 /* Done / now / upcoming on the page's own station rows — their load boxes stay editable. */
 function stPaintList(sc,p,el){
   const cur=p.seg&&(p.seg.kind==="work"||p.seg.kind==="rest")?p.seg.si:-1;
-  const w=document.getElementById("blk0");
-  if(w&&sc.warmName){ w.classList.toggle("st-done",!!p.seg&&p.seg.kind!=="warm"||!p.seg); w.classList.toggle("st-now",!!p.seg&&p.seg.kind==="warm"); }
+  const w=sc.warmBi>=0?document.getElementById("blk"+sc.warmBi):null;
+  if(w){ w.classList.toggle("st-done",!!p.seg&&p.seg.kind!=="warm"||!p.seg); w.classList.toggle("st-now",!!p.seg&&p.seg.kind==="warm"); }
+  const c=sc.coolBi>=0?document.getElementById("blk"+sc.coolBi):null;
+  if(c){ c.classList.toggle("st-done",!p.seg); c.classList.toggle("st-now",!!p.seg&&p.seg.kind==="cool"); }
   sc.stations.forEach((s,si)=>{
     const b=document.getElementById("blk"+s.bi); if(!b) return;
     const over=stStationOver(sc,si,el);
@@ -3383,7 +3676,7 @@ function stWrapHtml(){
   }
   if(stPending&&stEnded(stPending)) return `<div class="stn-card resume"><div class="stn-top"><span class="stn-chip">Run over</span></div>
       <div class="stn-name">This run ended while the app was closed</div>
-      <div class="stn-ctl"><button class="stn-fill" onclick="stFillEnded()">Fill unfinished stations (${STN_ROUNDS} rounds)</button><button class="stn-skip" onclick="stLeaveEnded()">Leave as is</button></div></div>`;
+      <div class="stn-ctl"><button class="stn-fill" onclick="stFillEnded()">Fill unfinished stations (${sc.stations[0]?sc.stations[0].rounds:STN_ROUNDS} rounds)</button><button class="stn-skip" onclick="stLeaveEnded()">Leave as is</button></div></div>`;
   if(stPending){
     const el=stElapsed(stPending,Date.now()), p=stationAt(sc,el);
     const where=stPhaseLabel[p.seg.kind]+" · "+stWhere(sc,p.seg)+(stPending.pausedAt!=null?" · paused":"");
@@ -3391,8 +3684,9 @@ function stWrapHtml(){
       <div class="stn-next">${escAttr(where)}</div>
       <div class="stn-ctl"><button class="stn-pause" onclick="stResume()">▶ Resume run</button><button class="stn-skip" onclick="stStartOver()">Start over</button></div></div>`;
   }
+  const s0=sc.stations[0]||stnTiming(null);
   return `<button class="stn-play" onclick="stPlay()"><span class="pb">▶</span><span><b>Play stations</b>
-    <small>${sc.stations.length} stations · ${fmt(sc.total)} · warm-up, then ${STN_ROUNDS} × ${STN_WORK}/${STN_REST} each, ${fmt(STN_SWITCH)} to switch</small></span></button>`;
+    <small>${sc.stations.length} stations · ${fmt(sc.total)} · ${sc.warmName?"warm-up, then ":""}${s0.rounds} × ${s0.work}/${s0.rest} each, ${fmt(STN_SWITCH)} to switch${sc.coolName?", then cooldown":""}</small></span></button>`;
 }
 /* ================= ALERTS =================
    Cues that reach you with music in your headphones. flashAlert() always runs; spoken cues are
@@ -3794,13 +4088,13 @@ function draftSlot(day){
 function applyDraft(d,k,resumed){
   freeformNames=normalizeFreeform(d.freeform).slice();
   /* Thursday's cardio/routine picks decide which rows exist, so they come back with the draft. */
-  if(d.day==="meso03Thu") thuPick=Object.assign({cardio:"green",routine:null},d.thu||{});
+  if(THU_DAYS.includes(d.day)) thuPick=Object.assign({cardio:"green",routine:null},d.thu||{});
   extraSets=Object.assign({},d.extra||{});
   painEvents=JSON.parse(JSON.stringify(d.pain||{}));
   exNotes=Object.assign({},d.exNotes||{});
   /* A stations run saved mid-way waits for Resume run / Start over; a live one stops first. */
   if(stLive()) stHalt();
-  stPending=d.day==="meso03Tue"&&d.stations?Object.assign({},d.stations):null;
+  stPending=ST_DAYS.includes(d.day)&&d.stations?Object.assign({},d.stations):null;
   live.zoneSecs=(d.zoneSecs||[0,0,0,0,0,0]).slice(); live.pxi=d.pxi||0; live.secs=d.secs||0;
   /* The clock picks up where the draft left off; feeds entry.duration. If it is already running
      (switching days mid-session), restart its interval so time before the switch isn't added. */
@@ -3853,7 +4147,7 @@ function persistDraft(){
   /* An exercise note is typed content, same as a set. */
   const hasExNote=Object.keys(exNotes).some(k=>k.indexOf(day+"|")===0);
   /* A stations run under way is content too: its clock is what Resume run picks up from. */
-  const stations=day==="meso03Tue"?stSaved():undefined;
+  const stations=ST_DAYS.includes(day)?stSaved():undefined;
   const has=!!stations||Object.keys(f).length>0||rpe>0||(note||"").trim()!==""||(strain||"")!==""||hasExtra||hasPain||hasExNote||live.secs>=DRAFT_MIN_SECS;
   const slot=draftSlot(day);
   if(!has){ removeDraft(slot.key); if(curDraft.key===slot.key) resetCurDraft(); return; }
@@ -3863,7 +4157,7 @@ function persistDraft(){
     fields:f,rpe:rpe||0,strain:strain||"",note:note||"",
     activity:sessionDraft?sessionDraft.activity:null,
     freeform:freeformNames.slice(),
-    thu:day==="meso03Thu"?Object.assign({},thuPick):undefined,
+    thu:THU_DAYS.includes(day)?Object.assign({},thuPick):undefined,
     extra:Object.assign({},extraSets),
     pain:JSON.parse(JSON.stringify(painEvents)),
     exNotes:Object.assign({},exNotes),
@@ -4054,7 +4348,7 @@ function render(){
 
   /* ---- Meso 03 Tue: Zone 2 stations ---- */
   if(s.type==="stations"){
-    const dl=meso03Deload();
+    const dl=dayDeload(day);
     h+=infoBox("ibTueRules","meta","Rules",MESO03_TUE_FORMAT+" "+s.info+" Skip freely — it must make the next lift better, not worse.");
     h+=`<div id="stWrap">${stWrapHtml()}</div>`;
     h+=infoBox("ibTueScore","meta px","Scoring",`Same strength curve as lift days — RKD accrues live and counts in weekly totals. The medal is staying in the plan, on total strap time (warm-up included) and time above Z2${dl?" — Deload week":""}: ${tueTierText(dl)}`);
@@ -4070,27 +4364,31 @@ function render(){
   }
   /* ---- Meso 03 Thu: Zone 2 + mobility ---- */
   if(s.type==="mobility"){
-    const green=s.cardio==="green", auto=meso03ThuAuto();
-    h+=infoBox("ibThuRule","meta warn","Thursday rule",MESO03_THU_RULE);
+    const green=s.cardio==="green", auto=s.autoRoutine||meso03ThuAuto(), nc=s.cardioN||1, opts=s.cardioOpts||MESO03_THU_CARDIO;
+    const runner=s.blocks.some(b=>b.stn);
+    h+=infoBox("ibThuRule","meta warn","Thursday rule",s.rule||MESO03_THU_RULE);
     h+=infoBox("ibThuScore","meta px","Scoring",`Same strength curve as lift days — RKD accrues live and counts in weekly totals. The medal is the plan: sets done ÷ sets prescribed, cardio and mobility together (minutes in the cardio row count it done). Gold = 100% · Bronze 80%+ · below that, Partial. A ⚠ Pain entry not marked "went away" counts that movement as complete.`);
     h+=`<div class="plan-chip" id="planChip"></div>`;
     h+=infoBox("ibEq","meta eq","Equipment",EQ[day]);
     h+=`<div class="notecard"><label>Cardio — by WHOOP recovery</label><div class="row2">`
-      +Object.keys(MESO03_THU_CARDIO).map(k=>`<button class="btn2${s.cardio===k?" acc":""}" style="flex:1" onclick="setThuPick('cardio','${k}')">${MESO03_THU_CARDIO[k].label}</button>`).join("")
+      +Object.keys(opts).map(k=>`<button class="btn2${s.cardio===k?" acc":""}" style="flex:1" onclick="setThuPick('cardio','${k}')">${opts[k].label}</button>`).join("")
       +`</div></div>`;
     h+=`<button class="focusbtn" onclick="openFocus()">Set mode — one set at a time</button>`;
-    h+=blockHtml(s,0);
-    if(green) h+=`<div class="notecard"><label>Zone caps (live from WHOOP)</label><div id="zc" data-type="thuZ2"></div></div>`;
+    if(runner) h+=`<div id="stWrap">${stWrapHtml()}</div>`;
+    for(let bi=0;bi<nc;bi++) h+=blockHtml(s,bi);
+    if(green&&!runner) h+=`<div class="notecard"><label>Zone caps (live from WHOOP)</label><div id="zc" data-type="thuZ2"></div></div>`;
     h+=`<div class="notecard"><label>Mobility — routine ${s.routine}${s.routine===auto?" (this week's)":" (swapped from "+auto+")"}</label><div class="row2">`
       +Object.keys(MESO03_THU_ROUTINES).map(k=>`<button class="btn2${s.routine===k?" acc":""}" style="flex:1" onclick="setThuPick('routine','${k}')">${k}</button>`).join("")
       +`</div><div class="meta warn" style="margin:10px 0 0"><b>Every routine:</b> ${MESO03_THU_ELBOW}</div></div>`;
-    s.blocks.forEach((b,bi)=>{ if(bi>0) h+=blockHtml(s,bi); });
+    s.blocks.forEach((b,bi)=>{ if(bi>=nc) h+=blockHtml(s,bi); });
     h+=rpeNoteSaveHtml();
     h+=`<button class="restbtn" onclick="logRest()">Log full rest day instead</button>`;
     m.innerHTML=h; curRPE=0; restoreSessionDraft();
     /* A draft adopted just now (day switch) can carry other picks than the form was built with. */
-    if(s.cardio!==thuPick.cardio||s.routine!==thuRoutine()) return render();
-    updatePlanChip(); lockPreviewForm(m); updateCompliance(); return;
+    if(s.cardio!==thuPick.cardio||s.routine!==thuRoutine(auto)) return render();
+    updatePlanChip(); lockPreviewForm(m); updateCompliance();
+    if(runner&&stLive()) stTick(); else document.body.classList.remove("st-live");
+    return;
   }
   /* ---- Tue / Thu: optional Zone 2 ---- */
   if(s.type==="zone2"){
@@ -4143,12 +4441,20 @@ function render(){
   /* ---- Lifting days ---- */
   if(s.retest) h+=`<div class="meta warn"><b>Deload retest:</b> ${s.retest.replace(/^Retest: /,"")}</div>`;
   h+=summaryCardHtml(s,day,w);
+  /* Meso 04's Saturday: its HR target stays on show, not behind How it runs. */
+  if(s.info) h+=`<div class="meta"><b>HR target:</b> ${s.info}</div>`;
   h+=`<button class="focusbtn" onclick="openFocus()">Set mode — one set at a time</button>`;
-  s.blocks.forEach((b,bi)=>{ h+=blockHtml(s,bi);
+  /* A lift day with stations (Meso 04's Saturday): the runner sits above the first one, after the
+     warm-up and the strength piece, which keep their own ▶. */
+  const firstStn=s.blocks.findIndex(b=>b.stn);
+  s.blocks.forEach((b,bi)=>{
+    if(firstStn>=0&&bi===stRunTop(s)) h+=`<div id="stWrap">${stWrapHtml()}</div>`;
+    h+=blockHtml(s,bi);
     if(day==="strengthFree") h+=`<div class="row2" style="margin:-6px 0 14px"><button class="btn2" onclick="addFreeformEx()">+ Add exercise</button></div>`;
   });
   h+=rpeNoteSaveHtml();
   m.innerHTML=h; curRPE=0; restoreSessionDraft(); updatePlanChip(); refreshWeightHints(); lockPreviewForm(m); syncBlockCollapse();
+  if(firstStn>=0&&stLive()) stTick(); else if(firstStn>=0) document.body.classList.remove("st-live");
 }
 /* Lift days' summary card: sets logged with a progress bar, the time estimate and block count,
    and three buttons that open what used to be the stack of info boxes — HEP (today's checkboxes),
@@ -4165,9 +4471,9 @@ function summaryCardHtml(s,day,w){
     : planDay
     ? `${MODEL_DESC[curModel()]} RKD accrues and counts in weekly totals, but the medal is the plan: sets done ÷ sets prescribed, every exercise. A ⚠ Pain entry not marked "went away" counts that exercise as complete. A progression = top set beats Last time on load, or on reps at the same load, with no pain logged on it. `
       +(planCapped(day)
-        ? `${day==="meso03Sat"?"Saturday (cap 7/10)":"Deload week"}: Gold = 100%, no progression needed · Bronze 80%+ · below that, Partial.`
+        ? `${day==="meso03Sat"?"Saturday (cap 7/10)":day==="meso04Sat"?"Saturday":"Deload week"}: Gold = 100%, no progression needed · Bronze 80%+ · below that, Partial.${day==="meso04Sat"?" Each station counts as done once its rounds box is filled.":""}`
         : `Gold = 100% + a progression · Silver 100% · Bronze 80%+ · below that, Partial.`)
-      +`<br><br><b>Loading:</b> ${MESO03_LOADING_RULE}`
+      +`<br><br><b>Loading:</b> ${loadingRuleFor(day)}`
     : `${MODEL_DESC[curModel()]} Target ${pxiSet.target} · Gold ±5%.`;
   const hep=!viewWeeks;
   const btn=(k,label,extra)=>`<button class="sum-btn pv-ok${sumOpen===k?" on":""}" data-k="${k}"${extra||""} onclick="toggleSum('${k}')">${label}</button>`;
@@ -4205,7 +4511,7 @@ function updatePlanChip(){
     if(sum) paintSummary(planScore(entries,()=>null),null,false);
     return;
   }
-  const thu=day==="meso03Thu", prior=thu?null:loadLogs();
+  const thu=THU_DAYS.includes(day), prior=thu?null:loadLogs();
   const plan=thu?thuPlan(entries):planScore(entries,k=>lastFor(k,prior));
   const md=plan.done>0?planMedalFor(plan,thu||planCapped(day)):null;
   livePlan={day,plan,md};
@@ -4222,9 +4528,13 @@ function paintSummary(plan,md,planDay){
 /* Anything logged in Thursday's mobility rows (blocks 1+): a typed box, an added set, a symptom
    or an exercise note. Those rows are positional, so a routine swap would move it all onto
    another routine's movements — the swap is refused instead. */
-function thuMobilityLogged(){
-  const f=(sessionDraft&&sessionDraft.fields)||{}, mob=k=>{ const m=/^meso03Thu\|(\d+)_/.exec(k); return m&&+m[1]>0; };
-  return Object.keys(f).some(id=>{ const m=/^[wr]_(\d+)_/.exec(id); return m&&+m[1]>0&&f[id]!==""; })
+/* day/from default to Meso 03's Thursday, whose mobility starts at block 1. Meso 04's starts after
+   its cardio blocks (three stations or one walk), and from = 0 asks about the whole day. */
+function thuMobilityLogged(day,from){
+  day=day||"meso03Thu"; from=from==null?1:from;
+  const f=(sessionDraft&&sessionDraft.fields)||{};
+  const mob=k=>{ const i=k.indexOf("|"); if(k.slice(0,i)!==day) return false; const m=/^(\d+)_/.exec(k.slice(i+1)); return m&&+m[1]>=from; };
+  return Object.keys(f).some(id=>{ const m=/^[wr]_(\d+)_/.exec(id); return m&&+m[1]>=from&&f[id]!==""; })
     ||Object.keys(extraSets).some(mob)||Object.keys(painEvents).some(k=>mob(k)&&painEvents[k].length)||Object.keys(exNotes).some(mob);
 }
 /* Thursday's cardio (green/walk) and routine (A/B/C) buttons. Cardio is one row in the same
@@ -4232,11 +4542,18 @@ function thuMobilityLogged(){
 function setThuPick(what,val){
   if(viewWeeks) return;
   captureSessionDraft();
+  const day=curDay(), s=focusSession(), auto=s.autoRoutine||meso03ThuAuto();
   if(what==="routine"){
-    if(val===thuRoutine()) return;
-    if(thuMobilityLogged()){ toast("Clear this routine's entries to swap — they'd land on other movements"); return; }
-    thuPick.routine=val===meso03ThuAuto()?null:val;
-  } else thuPick.cardio=val;
+    if(val===thuRoutine(auto)) return;
+    if(thuMobilityLogged(day,s.cardioN||1)){ toast("Clear this routine's entries to swap — they'd land on other movements"); return; }
+    thuPick.routine=val===auto?null:val;
+  } else {
+    if(val===thuPick.cardio) return;
+    /* Meso 04: stations and the walk are different rows (three blocks vs one), so the swap would
+       move everything typed onto other rows — refused once anything is logged or a run started. */
+    if(day==="meso04Thu"&&(stRun||stPending||thuMobilityLogged(day,0))){ toast("Clear today's entries to switch — they'd land on other rows"); return; }
+    thuPick.cardio=val;
+  }
   closeFocus(); stopBlock(); render(); scheduleDraftSave();
 }
 function blockHtml(s,bi){
@@ -4535,8 +4852,8 @@ function renderLiveScore(){
   const parts=[]; for(let i=1;i<=5;i++){ if(mins[i]>=0.5) parts.push("Z"+i+" "+mins[i].toFixed(0)+"m"); }
   document.getElementById("liveMins").textContent=parts.length?parts.join(" · "):"no zone time yet";
   const me=document.getElementById("liveMedal");
-  if(curDay()==="meso03Tue"){
-    const md=tueMedalFor(mins,meso03Deload());
+  if(TUE_STN_DAYS.includes(curDay())){
+    const md=tueMedalFor(mins,dayDeload(curDay()));
     if(live.secs>0){ me.textContent=md.t+" pace · "+tueMins(mins).total.toFixed(0)+" min logged"; me.style.color=md.c; }
     else { me.textContent=""; me.style.color="var(--muted)"; }
     return;
@@ -4632,7 +4949,7 @@ function manualScore(){
   const lift=LIFT_DAYS.includes(curDay()), zone2Day=curDay()==="tue"||curDay()==="thu";
   let md=null, tag="reference only";
   if(PLAN_CHIP_DAYS.includes(curDay())) tag="RKD only · medal is plan completion";
-  else if(curDay()==="meso03Tue"){ md=tueMedalFor(mins,meso03Deload()); tag=md.t+" · "+tueMins(mins).total+" min logged"; }
+  else if(TUE_STN_DAYS.includes(curDay())){ md=tueMedalFor(mins,dayDeload(curDay())); tag=md.t+" · "+tueMins(mins).total+" min logged"; }
   else if(lift){ md=medalFor(pxi,pxiSet.target); tag=md?md.t+" · target "+pxiSet.target:tag; }
   else if(zone2Day){ const pz=pctZ2(mins); md=medalFor(pz,100); tag=md?md.t+" · "+pz+"% in Z2":tag; }
   pendingManual={pxi,mins,model};
@@ -4649,7 +4966,11 @@ const e1rm=(w,r)=>w*(1+r/30);
    from PR_KEYS), and lastFor/lastNoteFor/lastSymptomsFor return nothing for them: no Last time
    line, no weight or reps hints. */
 const NO_LAST_TIME=["Conditioning Station"];
-const PR_KEYS={"Bench Press":"lb","Deadlift":"lb","Leg Press":"lb","Chest-Supported Row":"lb","DB Shoulder Press":"lb","DB Row":"lb","Back Squat":"lb","OHP":"lb","BB Row":"lb","Weighted Pull-Up":"+lb","Dead Hang":"sec","SKB RDL":"kg","Hip Thrust":"lb","Wall Push-Up Progression":"reps","Rope Triceps Pressdown":"lb","Bulgarian SS":"lb","Cable Pullover":"lb","Single-Arm DB Row":"lb","Neutral-Grip Cable Row":"lb","Romanian Deadlift (DB)":"lb","Rack Pull":"lb","Chest Press":"lb","Triceps Extension":"lb","Neutral-Grip Row":"lb","Goblet Squat":"lb","SA Chest Press":"lb","SA RDL":"lb","Safety Bar Squat":"lb","Plate Pinch Hold":"hold"};
+const PR_KEYS={"Bench Press":"lb","Deadlift":"lb","Leg Press":"lb","Chest-Supported Row":"lb","DB Shoulder Press":"lb","DB Row":"lb","Back Squat":"lb","OHP":"lb","BB Row":"lb","Weighted Pull-Up":"+lb","Dead Hang":"sec","SKB RDL":"kg","Hip Thrust":"lb","Wall Push-Up Progression":"reps","Rope Triceps Pressdown":"lb","Bulgarian SS":"lb","Cable Pullover":"lb","Single-Arm DB Row":"lb","Neutral-Grip Cable Row":"lb","Romanian Deadlift (DB)":"lb","Rack Pull":"lb","Chest Press":"lb","Triceps Extension":"lb","Neutral-Grip Row":"lb","Goblet Squat":"lb","SA Chest Press":"lb","SA RDL":"lb","Safety Bar Squat":"lb","Plate Pinch Hold":"hold","DB Bench Press (90°)":"lb","Decline DB Press":"lb","Pull-Up":"reps"};
+/* Meso 04: DB Bench Press (90°) and Decline DB Press are new keys. The flat bench starts fresh
+   rather than continuing the BFT class history's "DB Bench Press" (EXTRA_EXERCISES), which stays
+   as it is. Pull-Up is unassisted reps (best set); band-assisted sets log as "Band-Assisted
+   Pull-Up" and Scap Pull-Up is a warm-up — neither tracked. */
 /* "hold" = longest hold, in seconds, read from the reps box (Plate Pinch Hold logs plate load ×
    seconds). Dead Hang predates it and keeps its own seconds-in-the-weight-box rule. */
 /* User-facing labels where the internal key has gone stale. The key itself never changes — it's
@@ -4675,7 +4996,7 @@ const EXERCISE_GROUP={};
  ["Upper",["Bench Press","Chest-Supported Row","DB Shoulder Press","DB Row","OHP","BB Row",
     "Weighted Pull-Up","Dead Hang","Wall Push-Up Progression","Rope Triceps Pressdown","Cable Pullover",
     "Single-Arm DB Row","Neutral-Grip Cable Row","Chest Press","Triceps Extension","Neutral-Grip Row",
-    "SA Chest Press","Plate Pinch Hold",
+    "SA Chest Press","Plate Pinch Hold","DB Bench Press (90°)","Decline DB Press","Pull-Up",
     "KB Bent Over Row alt from Grnd","TRX Rear Delt Fly","DB Bench Press","DB Incline Row DBL Arm",
     "BB Military Press","Chin Up","KB Tricep Push Up","DB Pull Over","Wall Extensions",
     "KB Bottoms Up Press SA","PB Straight Arm Pull Down","Shoulder Pass Through","Scapular Roll",
@@ -4801,7 +5122,7 @@ function setChip(s,unit){
 const rxShortAt=rx=>rxSplit(rx).short.replace(" · "," @ ");
 /* The block's prescribed timing, as its card on the Session page shows it — except a Tuesday
    station, whose card says "5 min" but which runs 8 × 20/10. */
-const blockTiming=b=>b.ex.some(ex=>ex.key==="Conditioning Station")?STN_ROUNDS+" × "+STN_WORK+"/"+STN_REST+" s":b.bells?(b.bells===1?fmt(b.mins*60):b.bells+" × "+fmt(interval(b))):b.mins?b.mins+" min":"";
+const blockTiming=b=>b.ex.some(ex=>ex.key==="Conditioning Station")?(t=>t.rounds+" × "+t.work+"/"+t.rest+" s")(stnTiming(b)):b.bells?(b.bells===1?fmt(b.mins*60):b.bells+" × "+fmt(interval(b))):b.mins?b.mins+" min":"";
 /* The day's template as it stood on the session's date, for block names and timings. Templates
    read the calendar in several places (meso phases, Meso 3's week), so the clock is pinned to the
    session's start for this one synchronous call and put back after. Thursday's picks come from
@@ -4813,7 +5134,7 @@ function tplForLog(l){
   Pinned.prototype=Real.prototype; Pinned.now=()=>t; Pinned.parse=Real.parse; Pinned.UTC=Real.UTC;
   try{
     window.Date=Pinned;
-    if(l.day==="meso03Thu") thuPick={cardio:l.cardio||"green",routine:l.routine||null};
+    if(THU_DAYS.includes(l.day)) thuPick={cardio:l.cardio||"green",routine:l.routine||null};
     return getSession(l.week||8,l.day);
   }catch(e){ return null; }
   finally{ window.Date=Real; thuPick=keepThu; }
@@ -4901,7 +5222,7 @@ function renderHistory(m){
     e.sets.forEach(s=>{const w=parseFloat(s.w),r=parseFloat(s.r);
       if(e.key==="Dead Hang"){if(w&&(!prs[e.key]||w>prs[e.key].v))prs[e.key]={v:w};return;}
       if(e.key==="Weighted Pull-Up"){if(!isNaN(w)&&(!prs[e.key]||w>prs[e.key].v))prs[e.key]={v:w};return;}
-      if(e.key==="Wall Push-Up Progression"||PR_KEYS[e.key]==="hold"){if(r&&(!prs[e.key]||r>prs[e.key].v))prs[e.key]={v:r};return;}
+      if(PR_KEYS[e.key]==="reps"||PR_KEYS[e.key]==="hold"){if(r&&(!prs[e.key]||r>prs[e.key].v))prs[e.key]={v:r};return;}
       if(w&&r){const est=e1rm(w,r);if(!prs[e.key]||est>prs[e.key].v)prs[e.key]={v:est,raw:w+"×"+r};}});
   }));
   /* Only movements with a recorded best get a tile. The grid used to render every PR_KEYS entry,
@@ -4985,7 +5306,7 @@ function priorBestValue(logs,uptoIdx,key){
       e.sets.forEach(s=>{const w=parseFloat(s.w),r=parseFloat(s.r);
         if(key==="Dead Hang"){if(w&&(best==null||w>best))best=w;return;}
         if(key==="Weighted Pull-Up"){if(!isNaN(w)&&(best==null||w>best))best=w;return;}
-        if(key==="Wall Push-Up Progression"||PR_KEYS[key]==="hold"){if(r&&(best==null||r>best))best=r;return;}
+        if(PR_KEYS[key]==="reps"||PR_KEYS[key]==="hold"){if(r&&(best==null||r>best))best=r;return;}
         if(w&&r){const est=e1rm(w,r);if(best==null||est>best)best=est;}});
     });
   }
@@ -5003,7 +5324,7 @@ function exerciseSummaryLine(logs,idx,e){
     let val=null;
     if(e.key==="Dead Hang")val=w||null;
     else if(e.key==="Weighted Pull-Up")val=!isNaN(w)?w:null;
-    else if(e.key==="Wall Push-Up Progression"||PR_KEYS[e.key]==="hold")val=r||null;
+    else if(PR_KEYS[e.key]==="reps"||PR_KEYS[e.key]==="hold")val=r||null;
     else if(w&&r)val=e1rm(w,r);
     let pr=false;
     if(e.key in PR_KEYS&&val!=null&&(best==null||val>best)){pr=true;best=val;}
@@ -5315,13 +5636,14 @@ const daySel=document.getElementById("daySel");
 const BLOCK_LIFTS={legacy:["upper","lower","mixed"],
                    meso01:["fullBodyA","fullBodyB","fullBodyC"],
                    meso02:["meso02Mon","meso02Wed","meso02Fri"],
-                   meso03:["meso03Mon","meso03Wed","meso03Fri","meso03Sat"]};
-const BLOCK_OG={legacy:"ogLegacy",meso01:"ogMeso01",meso02:"ogMeso02",meso03:"ogMeso03"};
+                   meso03:["meso03Mon","meso03Wed","meso03Fri","meso03Sat"],
+                   meso04:["meso04Mon","meso04Wed","meso04Fri","meso04Sat"]};
+const BLOCK_OG={legacy:"ogLegacy",meso01:"ogMeso01",meso02:"ogMeso02",meso03:"ogMeso03",meso04:"ogMeso04"};
 /* A block with its own Tuesday (Meso 03's stations) — it takes the Tue slot, like a 4th
    BLOCK_LIFTS entry takes Sat. */
-const BLOCK_TUE={meso03:"meso03Tue"};
+const BLOCK_TUE={meso03:"meso03Tue",meso04:"meso04Tue"};
 /* ...and its own Thursday (Meso 03's Zone 2 + mobility) the Thu slot, the same way. */
-const BLOCK_THU={meso03:"meso03Thu"};
+const BLOCK_THU={meso03:"meso03Thu",meso04:"meso04Thu"};
 /* Fold Tue/Thu/Sat/Sun into the current block's group in weekday order and float it to the
    top, so the list opens on a complete Mon–Sun week. appendChild moves an existing node, so
    this both reorders the block's own options and pulls the shared ones across; the emptied
@@ -5330,7 +5652,7 @@ const BLOCK_THU={meso03:"meso03Thu"};
    A block with its own Saturday (a 4th BLOCK_LIFTS entry, Meso 03) takes the Sat slot, and one
    with its own Tuesday (BLOCK_TUE) or Thursday (BLOCK_THU) that slot; the shared "tue"/"thu"/"sat" move to the end of the
    group so they stay selectable for history.
-   Off-block (after 12/27, before 7/6) there is no current block, so the static layout stands
+   Off-block (after 2/28/2027, before 7/6) there is no current block, so the static layout stands
    and Tue/Thu/Sat/Sun stay in their own "Every week" group. */
 function orderDaySel(){
   const id=blockFor().id, lifts=BLOCK_LIFTS[id], og=document.getElementById(BLOCK_OG[id]||"");
@@ -5348,7 +5670,8 @@ document.getElementById("optSun").textContent=inMeso01Window()?"Sun · Gentle Yo
 daySel.value=["sun","upper","tue","lower","thu","mixed","sat"][now.getDay()];
 const mesoDefaultDay=inMeso01Window()?{1:"fullBodyA",3:"fullBodyB",5:"fullBodyC"}[now.getDay()]
                     :inMeso02Window()?{1:"meso02Mon",3:"meso02Wed",5:"meso02Fri"}[now.getDay()]
-                    :inMeso03Window()?{1:"meso03Mon",2:"meso03Tue",3:"meso03Wed",4:"meso03Thu",5:"meso03Fri",6:"meso03Sat"}[now.getDay()]:null;
+                    :inMeso03Window()?{1:"meso03Mon",2:"meso03Tue",3:"meso03Wed",4:"meso03Thu",5:"meso03Fri",6:"meso03Sat"}[now.getDay()]
+                    :inMeso04Window()?{1:"meso04Mon",2:"meso04Tue",3:"meso04Wed",4:"meso04Thu",5:"meso04Fri",6:"meso04Sat"}[now.getDay()]:null;
 if(mesoDefaultDay) daySel.value=mesoDefaultDay;
 /* Same-day draft (tab was killed mid-session, reopened the same day): adopt it silently — that's
    continuity, not a decision worth prompting over. Whichever day it was on, the page opens there.

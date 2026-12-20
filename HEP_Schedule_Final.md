@@ -12,18 +12,17 @@ reference as stretch reminders, never logged or counted. `index.html` matches th
 ---
 
 ## B1 Gym — pre-lift
-On lifting days: HEP → lift. Auto-completes when all eight items are logged.
+On lifting days: HEP → lift. Auto-completes when all of the day's items are logged: six, or seven on a Wednesday (Scap Pull-Ups). Pillowcase Isometric and Standing Wall Ball Circles were dropped for Meso 04 (2026-12-19) and moved to the Library as dormant.
 
 | # | Exercise | Dose | Log | Notes |
 |---|---|---|---|---|
 | 1 | Scapular Wall Slides | 2×10 | reps | Slow, elbows stay on the wall |
-| 2 | Pillowcase Isometric | 5 × 5 s holds | reps | |
-| 3 | Standing Wall Ball Circles | 1 min per arm | seconds, R and L | Arm straight, small circles, shoulders down. Mini Swiss ball, 2–3 lb. Moved from the Library 2026-11-09 |
-| 4 | Levator Scap Stretch | 2×30 s per side | seconds | Keep the stretching arm straight. ⚠️ If warming or tingling into fingertips, back off. Supine preferred over seated/standing |
-| 5 | Finger Spreads | 2×15 each hand | reps | Rubber band around the fingers. **New** |
-| 6 | Plate Pinch Hold | 2×20–30 s per side | seconds | 5 lb plate, thumb flat on one face, fingers flat on the other, arm straight, right first. **New** |
-| 7 | Ulnar Nerve Slider | 2×8 per arm, both arms | reps | Arm out, palm up: bend the elbow while tilting the head toward that arm, straighten it while tilting away. Smooth, never a stretch. **New** |
-| 8 | Radial Nerve Glide | 2×8 per arm | reps | Thumb tucked into a fist, elbow straight, push the hand back and away from the body, tilt the head to the opposite side. **New** |
+| 2 | Scap Pull-Ups (C handles) | 2×5 | reps | **Wednesdays only.** C handles · quick reps, no long hang · shoulder blades down and back, elbows straight. The pull-up warm-up; also checks the right shoulder moves well before loading. Rig handles: C = center angles, N = neutral posts (too wide), W = wide loops (not used). **New (Meso 04)** |
+| 3 | Levator Scap Stretch | 2×30 s per side | seconds | Keep the stretching arm straight. ⚠️ If warming or tingling into fingertips, back off. Supine preferred over seated/standing |
+| 4 | Finger Spreads | 2×15 each hand | reps | Rubber band around the fingers. **New** |
+| 5 | Plate Pinch Hold | 2×20–30 s per side | seconds | 5 lb plate, thumb flat on one face, fingers flat on the other, arm straight, right first. **New** |
+| 6 | Ulnar Nerve Slider | 2×8 per arm, both arms | reps | Arm out, palm up: bend the elbow while tilting the head toward that arm, straighten it while tilting away. Smooth, never a stretch. **New** |
+| 7 | Radial Nerve Glide | 2×8 per arm | reps | Thumb tucked into a fist, elbow straight, push the hand back and away from the body, tilt the head to the opposite side. **New** |
 
 **Stop the glides for the day if tingling increases or lingers.**
 
@@ -59,6 +58,8 @@ Collapsed by default. Read-only: no log inputs, not counted, keys unchanged. Dos
 | Diagonal / Fascial Line Stretching | daily | Trial both sides |
 | Wall Push-Ups | — | **Dormant.** Goal met; floor push-ups run in training. Not an exclusion |
 | Standing Bicep Stretch at Wall | — | **Dormant.** Deprioritized, no longer needed. Palm-UP was the corrected form. Not an exclusion |
+| Pillowcase Isometric | 5 × 5 s holds | **Dormant.** Dropped from B1 Gym for Meso 04 (2026-12-19) |
+| Standing Wall Ball Circles | 1 min per arm | **Dormant.** Dropped from B1 Gym for Meso 04 (2026-12-19). Mini Swiss ball, 2–3 lb |
 
 ---
 

@@ -134,7 +134,8 @@ var view="pxi";
 var BLOCK_LIFTS={legacy:["upper","lower","mixed"],
                  meso01:["fullBodyA","fullBodyB","fullBodyC"],
                  meso02:["meso02Mon","meso02Wed","meso02Fri"],
-                 meso03:["meso03Mon","meso03Wed","meso03Fri","meso03Sat"]};
+                 meso03:["meso03Mon","meso03Wed","meso03Fri","meso03Sat"],
+                 meso04:["meso04Mon","meso04Wed","meso04Fri","meso04Sat"]};
 var SESSIONS={};                                     /* day -> [exercise key, ...] */
 function getSession(w,day){
   return {blocks:[{ex:(SESSIONS[day]||[]).map(function(k){return {key:k,n:k};})}]};
@@ -213,6 +214,13 @@ function onDate(y,m,d,fn){
   Date.prototype=Real.prototype; Date.now=function(){return at;};
   try{ return fn(); } finally{ Date=Real; }
 }
+/* The same pin, held across a stretch of statements (the HEP list depends on the weekday). */
+var UNPINNED=Date;
+function pinDate(y,m,d){ var Real=UNPINNED, at=new Real(y,m-1,d,9,0,0).getTime();
+  Date=function(){ if(!arguments.length) return new Real(at);
+    return new (Function.prototype.bind.apply(Real,[null].concat([].slice.call(arguments))))(); };
+  Date.prototype=Real.prototype; Date.now=function(){return at;}; }
+function unpinDate(){ Date=UNPINNED; }
 /* Every exercise of a day as {key,n,rx,sets}, flattened. */
 function exList(day){ var out=[]; realSession(8,day).blocks.forEach(function(b){ b.ex.forEach(function(e){ out.push(e); }); }); return out; }
 function exOf(day,key){ return exList(day).filter(function(e){return e.key===key;})[0]||{}; }
@@ -254,9 +262,13 @@ eq(blockFor(D(2026,12,13)).week,8,"Dec 13 -> Meso 3 wk 8");
 eq(blockFor(D(2026,12,14)).id+" "+blockFor(D(2026,12,14)).week,"meso03 9","Dec 14 -> Meso 3 wk 9 (extended 2026-12-13)");
 eq(blockFor(D(2026,12,27)).id,"meso03","Dec 27 -> still Meso 3 (last day)");
 eq(blockFor(D(2026,12,27)).week,10,"Dec 27 -> Meso 3 wk 10");
-eq(blockFor(D(2026,12,28)).id,"open","Dec 28 -> off-block");
-eq(blockFor(D(2026,12,28)).week,1,"first off-block week is 1");
-eq(blockFor(D(2027,1,4)).week,2,"off-block keeps counting (never re-freezes)");
+eq(blockFor(D(2026,12,28)).id,"meso04","Dec 28 -> Meso 4 starts, no gap after Meso 3");
+eq(blockFor(D(2026,12,28)).week,1,"Dec 28 -> Meso 4 wk 1");
+eq(blockFor(D(2027,2,22)).week,9,"Feb 22 -> Meso 4 wk 9");
+eq(blockFor(D(2027,2,28)).id+" "+blockFor(D(2027,2,28)).week,"meso04 9","Feb 28 -> still Meso 4 wk 9 (last day)");
+eq(blockFor(D(2027,3,1)).id,"open","Mar 1 -> off-block");
+eq(blockFor(D(2027,3,1)).week,1,"first off-block week is 1");
+eq(blockFor(D(2027,3,8)).week,2,"off-block keeps counting (never re-freezes)");
 eq(blockTag(blockFor(D(2026,9,5))),"M1·W3·V","blockTag is the compact form, with the phase's initial for a meso block");
 eq(blockText(blockFor(D(2026,9,5))),"Meso 1 · Wk 3 · Volume Phase","blockText is the verbose form, with the phase spelled out");
 
@@ -269,14 +281,14 @@ eq(phaseForWeek(5),"Performance","week 5 -> Performance by default");
 eq(phaseForWeek(6),"Performance","week 6 -> Performance by default");
 eq(phaseForWeek(9),"Performance","a block that overruns clamps to its last phase rather than erroring");
 eq(phaseForWeek(0),"Baseline","week 0 clamps to the first phase");
-eq(phaseForWeek(5,"meso04"),"Performance","a block with no override uses the default plan");
+eq(phaseForWeek(5,"meso05"),"Performance","a block with no override uses the default plan");
 eq(phaseForWeek(5,"meso02"),"Volume","Meso 2 week 5 is a second Volume phase, not Performance");
 eq(phaseForWeek(6,"meso02"),"Volume","...and so is week 6");
 eq(phaseForWeek(2,"meso02"),"Baseline","...its weeks 1–2 are still Baseline");
 eq(blockText(blockFor(D(2026,10,5))),"Meso 2 · Wk 5 · Volume Phase","the label follows the per-block plan");
 eq(blockTag(blockFor(D(2026,10,12))),"M2·W6·V","...in the compact form too");
 eq(blockTag(blockFor(D(2026,7,6))),"B1·W1","non-meso blocks (Block 1) carry no phase suffix");
-eq(blockText(blockFor(D(2026,12,28))),"Off-block · Wk 1","off-block carries no phase suffix either");
+eq(blockText(blockFor(D(2027,3,1))),"Off-block · Wk 1","off-block carries no phase suffix either");
 
 section("Meso 3 — 10-week plan: Deload in week 8, one more Performance week, Deload again");
 ["Baseline","Baseline","Volume","Volume","Volume","Performance","Performance","Deload","Performance","Deload"].forEach(function(p,i){
@@ -539,7 +551,8 @@ onDate(2026,10,19,function(){
   ok(!/First working set/.test(hrText("meso03Sat",8)+hrText("meso03Wed",8)),d[3]+": no calibration line on Saturday or weekdays");
 });});
 eq(MESO03_LOADING_RULE,"Main lifts: every working set at the top of the rep range → add 5 lb next time (Rack Pull 10 lb); otherwise hold. Accessories: same test → add 5 lb (2.5 lb under 20 lb). Saturday: every set done and session RPE 7 or under → add 5 lb (Leg Press 10 lb). Any symptom on a lift, or the Deload week → hold. Set 1's hint does the math. Single-arm: right side sets the load; left matches.","progression rule text: rep range, not RPE, on the main lifts");
-ok(SRC.indexOf("<b>Loading:</b> ${MESO03_LOADING_RULE}")>=0,"...shown in the Scoring box on plan days, every week");
+ok(SRC.indexOf("<b>Loading:</b> ${loadingRuleFor(day)}")>=0,"...shown in the Scoring box on plan days, every week");
+eq(loadingRuleFor("meso03Mon"),MESO03_LOADING_RULE,"...Meso 3's rule on Meso 3's days");
 
 section("Meso 3 — week-3 tags gone; the recovery line stays");
 [[2026,10,19,"wk 1"],[2026,11,2,"wk 3"],[2026,11,9,"wk 4"],[2026,12,7,"wk 8"]].forEach(function(d){ onDate(d[0],d[1],d[2],function(){
@@ -857,7 +870,8 @@ ok(/Zone 2 stations/.test(hrText("meso03Tue",8)),"HR target box covers it");
   });
 });
 onDate(2026,9,22,function(){ eq(defaultDayFor(new Date()),undefined,"Meso 2 Tuesday opens on the shared tue"); });
-onDate(2026,12,29,function(){ eq(defaultDayFor(new Date()),null,"after Meso 3, Tuesday opens on the shared tue"); });
+onDate(2026,12,29,function(){ eq(defaultDayFor(new Date()),"meso04Tue","after Meso 3, Tuesday opens on Meso 4's stations"); });
+onDate(2027,3,2,function(){ eq(defaultDayFor(new Date()),null,"after Meso 4, Tuesday opens on the shared tue"); });
 onDate(2026,12,15,function(){ eq(defaultDayFor(new Date()),"meso03Tue","week 9 Tuesday still opens on the stations"); });
 onDate(2026,11,10,function(){ eq(defaultDayFor(new Date()),"meso03Tue","Meso 3 Tuesday opens on the stations"); });
 onDate(2026,11,12,function(){
@@ -966,7 +980,7 @@ DAY="meso03Mon"; sessionDraft={key:draftKey(),day:"meso03Mon",fields:{"w_1_0_0":
 persistDraft();
 eq(JSON.parse(LS["dtp-draft_2026-11-26_meso03Mon"]).thu,undefined,"...and other days' drafts don't carry them");
 /* Swap guard: anything in a mobility row (block 1+) blocks the swap; cardio minutes don't. */
-loadRegions(region("function thuMobilityLogged(){","/* Thursday's cardio (green/walk)"));
+loadRegions(region("function thuMobilityLogged(day,from){","/* Thursday's cardio (green/walk)"));
 DAY="meso03Thu";
 sessionDraft={day:"meso03Thu",fields:{"r_0_0_0":"15"}}; eq(thuMobilityLogged(),false,"cardio minutes alone don't lock the routine");
 sessionDraft={day:"meso03Thu",fields:{"r_2_0_1":"5"}}; eq(thuMobilityLogged(),true,"a mobility set does");
@@ -994,7 +1008,7 @@ function PE(key,rx,done,top,opts){
 var NOLAST=function(){return null;};
 function lastAt(map){ return function(k){ return map[k]?[{w:String(map[k][0]),r:String(map[k][1])}]:null; }; }
 var sym=function(resolved,kind){ return {set:2,kind:kind||"tingling",side:"Right",resolved:resolved,at:"2026-10-19T18:00:00Z"}; };
-ok(PLAN_DAYS.join()==="meso03Mon,meso03Wed,meso03Fri,meso03Sat","plan-scored days are exactly Meso 3's four lift templates");
+ok(PLAN_DAYS.join()==="meso03Mon,meso03Wed,meso03Fri,meso03Sat,meso04Mon,meso04Wed,meso04Fri,meso04Sat","plan-scored days are exactly Meso 3's and Meso 4's four lift templates");
 
 /* Tiers at the boundaries — one 100-set exercise, so done is the percentage. */
 var pct=function(d,prog){ return planMedalFor({done:d,total:100,prog:prog||0},false).t; };
@@ -2122,48 +2136,62 @@ var JULY_KEYS=["b1_levator","b1_scapwallslides","b1_pillowcase","b1_pronechest",
   "float_diagonal","float_nightsplint"];
 var ALL_KEYS=[]; HEP_BLOCKS.forEach(function(b){ b.ex.forEach(function(e){ ALL_KEYS.push(e.key); }); });
 JULY_KEYS.forEach(function(k){ ok(ALL_KEYS.indexOf(k)>=0,"July key survives: "+k); });
-eq(ALL_KEYS.length,JULY_KEYS.length+4,"...plus exactly four new items");
+eq(ALL_KEYS.length,JULY_KEYS.length+5,"...plus exactly five new items (Scap pull-ups, Meso 4)");
 eq(ALL_KEYS.filter(function(k,i){ return ALL_KEYS.indexOf(k)!==i; }).length,0,"no key appears twice");
 var B1=HEP_BLOCKS[0], LIB=HEP_BLOCKS[2];
 eq(B1.hepIdx,0,"B1 keeps hepIdx 0");
 eq(B1.ex.map(function(e){return e.key;}).join(","),
-   "b1_scapwallslides,b1_pillowcase,b1_wallball,b1_levator,b1_fingerspreads,b1_platepinch,b1_ulnarslider,b1_radialglide","B1 runs in the new order");
+   "b1_scapwallslides,b1_scappullup,b1_levator,b1_fingerspreads,b1_platepinch,b1_ulnarslider,b1_radialglide","B1 runs in the new order (Pillowcase and wall ball circles out, Scap pull-ups in)");
 eq(HEP_BLOCKS[1].ex.map(function(e){return e.key;}).join(","),"float_nightsplint","Float is night elbow position only");
-ok(LIB.ex.every(function(e){return e.key!=="b1_wallball";}),"wall ball circles moved out of the Library into B1");
+ok(["b1_pillowcase","b1_wallball"].every(function(k){ return LIB.ex.some(function(e){return e.key===k&&e.dormant&&/Meso 04/.test(e.reason);}); }),"Pillowcase and wall ball circles moved to the Library, dormant, with the reason");
+eq(JSON.stringify(B1.ex[1].days),"[3]","Scap pull-ups are on Wednesdays only");
+ok(/C handles/.test(B1.ex[1].n)&&/C handles · quick reps, no long hang/.test(B1.ex[1].rx)&&/N = neutral posts: too wide/.test(B1.ex[1].note),"...named for the C handles, with the handle map behind Cues");
 ok(LIB.library&&LIB.hepIdx==null,"Library is read-only and has no daily target");
 eq(LIB.ex.filter(function(e){return e.retire;}).map(function(e){return e.key;}).sort().join(","),
    "b1_elbowdist,b1_wristdev,float_arom","exactly the three July items are marked retire-pending");
 eq(hepTargetIdx().join(","),"0","only B1 counts toward the daily score");
-/* Auto-complete: Library logs never tick B1, and B1 needs all eight of its own items. */
+/* Auto-complete: Library logs never tick B1, and B1 needs all of today's own items — six, or seven
+   on a Wednesday. */
+pinDate(2026,12,19); /* a Saturday */
 var det={}; LIB.ex.forEach(function(e){ det[e.key]=[1]; });
 autoCheckHepBlocks(det); eq(loadHep()[0],false,"logging every Library item does not complete B1");
-B1.ex.slice(0,7).forEach(function(e){ det[e.key]=[1]; });
-autoCheckHepBlocks(det); eq(loadHep()[0],false,"seven of eight B1 items does not complete it");
+B1.ex.filter(function(e){return e.key!=="b1_scappullup"&&e.key!=="b1_radialglide";}).forEach(function(e){ det[e.key]=[1]; });
+autoCheckHepBlocks(det); eq(loadHep()[0],false,"five of six B1 items does not complete it");
 det.b1_radialglide=[8];
-autoCheckHepBlocks(det); eq(loadHep()[0],true,"the eighth completes B1");
+autoCheckHepBlocks(det); eq(loadHep()[0],true,"the sixth completes B1 on a Saturday — no Scap pull-ups needed");
+resetState(); pinDate(2026,12,23); /* a Wednesday */
+det={}; B1.ex.filter(function(e){return e.key!=="b1_scappullup";}).forEach(function(e){ det[e.key]=[1]; });
+autoCheckHepBlocks(det); eq(loadHep()[0],false,"on a Wednesday the other six don't complete it");
+det.b1_scappullup=[5];
+autoCheckHepBlocks(det); eq(loadHep()[0],true,"...Scap pull-ups do");
+unpinDate(); resetState();
 
 section("HEP — prescribed set boxes, logged as typed");
 /* The real renderHepTab(), with its title line and date label stubbed. */
 loadRegions("var todayLabel=function(){return \"Sun, Sep 20\";};\n"+region("/* ---- shared stopwatch","/* ================= LIVE HR"));
-var HEP_SETS={b1_scapwallslides:2,b1_pillowcase:1,b1_wallball:1,b1_levator:2,b1_fingerspreads:2,b1_platepinch:2,
+var HEP_SETS={b1_scapwallslides:2,b1_scappullup:2,b1_levator:2,b1_fingerspreads:2,b1_platepinch:2,
               b1_ulnarslider:2,b1_radialglide:2,float_nightsplint:1};
-var HEP_SIDES=["b1_wallball","b1_levator","b1_fingerspreads","b1_platepinch","b1_ulnarslider","b1_radialglide"];
+var HEP_SIDES=["b1_levator","b1_fingerspreads","b1_platepinch","b1_ulnarslider","b1_radialglide"];
 HEP_BLOCKS.slice(0,2).forEach(function(b){ b.ex.forEach(function(e){
   eq(e.sets,HEP_SETS[e.key],e.key+": "+HEP_SETS[e.key]+" prescribed sets");
   eq(!!e.sides,HEP_SIDES.indexOf(e.key)>=0,"...per side: "+(HEP_SIDES.indexOf(e.key)>=0));
 }); });
 function hepRender(){ DOM.title={id:"title",textContent:""}; var m={innerHTML:""}; renderHepTab(m); return m.innerHTML; }
 function hepBoxes(h,key){ return (h.match(new RegExp('id="hepIn_'+key+'_\\d+"','g'))||[]).length; }
-resetState();
+resetState(); pinDate(2026,12,23); /* a Wednesday: Scap pull-ups on the list */
 var H=hepRender();
 Object.keys(HEP_SETS).forEach(function(k){ var n=HEP_SETS[k]*(HEP_SIDES.indexOf(k)>=0?2:1); eq(hepBoxes(H,k),n,k+": renders exactly its prescribed boxes ("+n+")"); });
+ok(/<div class="hh-n" id="hepCount">0\/7<\/div>/.test(H),"Wednesday: 7 items");
+ok(/id="hxc_b1_scappullup"[^>]*><div>C handles<\/div><div>quick reps, no long hang<\/div><div>shoulder blades down and back, elbows straight<\/div>/.test(H),"...Scap pull-ups' cue behind Cues");
+pinDate(2026,12,19); /* a Saturday, for the rest of the section */
+H=hepRender();
+eq(hepBoxes(H,"b1_scappullup"),0,"Saturday: no Scap pull-ups");
+ok(!/hepIn_b1_pillowcase|hepIn_b1_wallball/.test(H),"...and no Pillowcase or wall ball boxes any day");
 /* Per-side: each set row holds its R box then its L box, side by side. */
 ok(/<span class="n">1<\/span><input inputmode="decimal" placeholder="R sec" id="hepIn_b1_levator_0"[^>]*><input inputmode="decimal" placeholder="L sec" id="hepIn_b1_levator_1"[^>]*><\/div>/.test(H),"per-side set 1: R and L boxes on one row, right first");
 ok(/<span class="n">2<\/span><input inputmode="decimal" placeholder="R reps" id="hepIn_b1_ulnarslider_2"/.test(H),"...set 2 starts with R again (box 3)");
-eq((H.match(/<span class="n">\d+<\/span>/g)||[]).length,2+1+1+2+2+2+2+2+1,"one numbered row per set, not per box");
-ok(/<span class="n">1<\/span><input inputmode="decimal" placeholder="R sec" id="hepIn_b1_wallball_0"[^>]*><input inputmode="decimal" placeholder="L sec" id="hepIn_b1_wallball_1"[^>]*><\/div><\/div>/.test(H),"wall ball circles: one row, R sec then L sec");
-ok(H.indexOf('<span class="hx-name">Standing wall ball circles</span><span class="hx-amt">1 min per arm</span>')>=0,"...its dose on the right");
-ok(/id="hxc_b1_wallball"><div>arm straight, small circles, shoulders down<\/div><div>Mini Swiss ball, 2–3 lb<\/div><\/div>/.test(H),"...and the rest of the rx plus the ball size behind Cues");
+eq((H.match(/<span class="n">\d+<\/span>/g)||[]).length,2+2+2+2+2+2+1,"one numbered row per set, not per box");
+ok(H.indexOf('<span class="hx-name">Levator scap stretch</span><span class="hx-amt">2 × 30 s per side</span>')>=0,"an item's dose on the right");
 ok(!/logHepEntry|>Log</.test(H),"no Log button");
 ok((H.match(/id="hepIn_[^"]*"/g)||[]).every(function(x){ return /_\d+"$/.test(x); }),"no free-entry input left — every input is a numbered set box");
 ok(/id="hepIn_b1_levator_0" value="" oninput="hepBoxInput\('b1_levator',4\)"/.test(H),"each box saves on input, no second tap");
@@ -2191,39 +2219,39 @@ eq(loadHep()[0],true,"filling one box on every B1 item completes B1");
 /* The layout around the boxes. */
 resetState(); saveHepDetail({}); hepOpen=new Set(); hepDoneOpen=false; hepCuesOpen=new Set(); hepPanel=null;
 var items=hepListItems();
-eq(items.length,8,"the list is B1's 8 items");
+eq(items.length,6,"the list is B1's 6 items (not a Wednesday)");
 var st=hepState(items,{});
 eq(st.done.length+" "+st.cur,"0 b1_scapwallslides","nothing logged: item 1 is current");
 H=hepRender();
-ok(/<div class="hh-n" id="hepCount">0\/8<\/div>/.test(H)&&/HEP · B1 Gym/.test(H)&&/· PRE-LIFT<\/div>/.test(H),"header: date · PRE-LIFT, HEP · B1 Gym, 0/8");
+ok(/<div class="hh-n" id="hepCount">0\/6<\/div>/.test(H)&&/HEP · B1 Gym/.test(H)&&/· PRE-LIFT<\/div>/.test(H),"header: date · PRE-LIFT, HEP · B1 Gym, 0/6");
 ok(H.indexOf('<div class="hep-safe">⚠ Stop the glides for the day if tingling increases or lingers.</div>')>=0,"the safety note, unchanged, on one line");
 ok(/id="hx_b1_scapwallslides"/.test(H)&&/class="hx hx-open" id="hx_b1_scapwallslides"/.test(H),"item 1 opens on its own");
-ok(/class="hx hx-up" id="hx_b1_pillowcase"/.test(H),"...the rest are one line each");
-ok(/<span class="hx-num">2<\/span><span class="hx-n">Pillowcase isometric<\/span><span class="hx-dose">5 × 5 s holds<\/span>/.test(H),"...number, name, dose");
-eq((H.match(/class="hep-hold/g)||[]).length,3,"a hold-timer button on the three timed items only");
+ok(/class="hx hx-up" id="hx_b1_levator"/.test(H),"...the rest are one line each");
+ok(/<span class="hx-num">2<\/span><span class="hx-n">Levator scap stretch<\/span><span class="hx-dose">2 × 30 s per side<\/span>/.test(H),"...number, name, dose");
+eq((H.match(/class="hep-hold/g)||[]).length,2,"a hold-timer button on the two timed items only");
 ok(/id="hxDone" onclick="hepToggleDone\(\)" hidden>/.test(H),"no ✓ line until something is done");
 ok(/onclick="hepTogglePanel\('float'\)">Float<\/button><button[^>]*onclick="hepTogglePanel\('library'\)">Library<\/button>/.test(H),"Float and Library side by side");
 ok(/id="hepPanelFloat" hidden>/.test(H)&&/id="hepPanelLibrary" hidden>/.test(H),"...their panels closed until tapped");
 ok(/onclick="setView\('session'\)">Go to session ›<\/button>$/.test(H),"Go to session at the bottom");
 /* Finished = every prescribed box filled. One value isn't enough to fold (that still ticks B1 as before). */
-saveHepDetail({b1_scapwallslides:[10,10],b1_pillowcase:[5],b1_wallball:[60]});
+saveHepDetail({b1_scapwallslides:[10,10],b1_levator:[30,30,30,30],b1_fingerspreads:[15]});
 st=hepState(items,loadHepDetail());
-eq(st.done.join()+" | "+st.cur,"b1_scapwallslides,b1_pillowcase | b1_wallball","wall ball with R only isn't finished; it's current");
+eq(st.done.join()+" | "+st.cur,"b1_scapwallslides,b1_levator | b1_fingerspreads","finger spreads with R only isn't finished; it's current");
 H=hepRender();
-ok(/class="hx hx-gone" id="hx_b1_scapwallslides"/.test(H)&&/class="hx hx-gone" id="hx_b1_pillowcase"/.test(H),"finished items fold away");
-ok(H.indexOf('<span class="ck">✓</span> Scapular wall slides · Pillowcase isometric</button>')>=0,"...into one ✓ line naming them");
-ok(/id="hepCount">2\/8</.test(H)&&/id="hepBar" style="width:25%"/.test(H),"2/8 and the bar at 25%");
+ok(/class="hx hx-gone" id="hx_b1_scapwallslides"/.test(H)&&/class="hx hx-gone" id="hx_b1_levator"/.test(H),"finished items fold away");
+ok(H.indexOf('<span class="ck">✓</span> Scapular wall slides · Levator scap stretch</button>')>=0,"...into one ✓ line naming them");
+ok(/id="hepCount">2\/6</.test(H)&&/id="hepBar" style="width:33%"/.test(H),"2/6 and the bar at 33%");
 hepDoneOpen=true; ok(/class="hx hx-open" id="hx_b1_scapwallslides"/.test(hepRender()),"tapping the ✓ line reopens them");
 hepDoneOpen=false; hepOpen.add("b1_radialglide"); ok(/class="hx hx-open" id="hx_b1_radialglide"/.test(hepRender()),"tapping an upcoming line opens it");
 hepOpen=new Set();
 eq(hepDose("2 × 8 per arm, both arms · arm out, palm up"),"2 × 8 per arm, both arms","dose: the rx up to the first ·");
-eq(hepPrescribed(HEP_BLOCKS[0].ex[3]),4,"levator: 2 sets × R/L = 4 boxes to finish");
-saveHepDetail({b1_scapwallslides:[10,10],b1_pillowcase:[5],b1_wallball:[60]});
-eq(hepSumLabel()+" "+hepSumCls(),"HEP 2/8 warn","the summary card's HEP button counts as this screen does");
+eq(hepPrescribed(HEP_BLOCKS[0].ex[2]),4,"levator: 2 sets × R/L = 4 boxes to finish");
+saveHepDetail({b1_scapwallslides:[10,10],b1_levator:[30,30,30,30],b1_fingerspreads:[15]});
+eq(hepSumLabel()+" "+hepSumCls(),"HEP 2/6 warn","the summary card's HEP button counts as this screen does");
 HEP_BLOCKS[0].ex.forEach(function(e){ hepType(e.key,0,"5"); hepBoxInput(e.key,e.sets*(e.sides?2:1)); });
-eq(loadHep()[0]+" "+hepSumLabel(),"true HEP 1/8","...while B1's daily tick keeps its own rule: one value per item ticks B1, but only Pillowcase (1 box) is finished");
+eq(loadHep()[0]+" "+hepSumLabel(),"true HEP 0/6","...while B1's daily tick keeps its own rule: one value per item ticks B1, but no item is finished on one box");
 ok(SRC.indexOf('btn("hep",hepSumLabel(),` id="sumHep" data-st="${hepSumCls()}"`)')>=0,"the card's button uses that label");
-resetState(); saveHepDetail({});
+unpinDate(); resetState(); saveHepDetail({});
 
 section("Export this cycle so far");
 /* The real export code; only shareJson (the share sheet / download) is swapped for a recorder. */
@@ -2263,7 +2291,10 @@ onDate(2026,10,18,function(){
   exportCycle(); eq(SHARED[0].data.logs.map(function(l){return l.n;}).join("|"),"meso2 last day","...and a later block's entries are left out");
 });
 onDate(2027,1,3,function(){
-  var c=currentCycle(); eq(c.id+" "+(c.start.getMonth()+1)+"/"+c.start.getDate(),"open 12/28","after Meso 3: Off-block, from Dec 28");
+  var c=currentCycle(); eq(c.id+" "+(c.start.getMonth()+1)+"/"+c.start.getDate(),"meso04 12/28","after Meso 3: Meso 4, from Dec 28");
+});
+onDate(2027,3,3,function(){
+  var c=currentCycle(); eq(c.id+" "+(c.start.getMonth()+1)+"/"+c.start.getDate(),"open 3/1","after Meso 4: Off-block, from Mar 1");
 });
 onDate(2026,7,1,function(){
   resetState(); SHARED=[]; TOASTS=[]; eq(currentCycle(),null,"before Block 1: no cycle");
@@ -2398,7 +2429,7 @@ onDate(2026,10,31,function(){
 });
 onDate(2026,10,19,function(){ pvReset(); stepWeek(-1); eq(viewWeeks,0,"Meso 3 week 1: can't step back before Oct 19"); });
 onDate(2026,12,27,function(){ pvReset(); stepWeek(1); eq(viewWeeks,0,"Meso 3's last day: can't step past Dec 27"); });
-onDate(2027,1,3,function(){ pvReset(); eq(JSON.stringify(previewRange()),'{"min":0,"max":0}',"Off-block: nowhere to step");
+onDate(2027,3,3,function(){ pvReset(); eq(JSON.stringify(previewRange()),'{"min":0,"max":0}',"Off-block: nowhere to step");
   stepWeek(1); stepWeek(-1); eq(viewWeeks,0,"...stepping does nothing"); });
 /* Wiring outside the loaded regions, guarded at the source. */
 ok(SRC.indexOf('if(viewWeeks){ backToThisWeek(); toast("Back to this week — WHOOP is tracking"); }')>=0,"WHOOP accruing during a preview drops back to this week");
@@ -2511,6 +2542,200 @@ ok(ARMED.indexOf("Delete “Mine”?")>=0,"...naming what is about to go");
 eq((ARMED.match(/ivt-p-load/g)||[]).length,3,"...and drops that row's Load, so the armed tap can't be a mis-hit");
 ivtCancelDelete();
 
+section("Meso 4 — calendar, phases, day picker");
+loadRegions(region("const EQ={","// Mesocycle 01 (rebuild block)"));
+eq(inMeso04Window.toString().indexOf("planDate()")>0,true,"Meso 4's window reads planDate(), so the week preview works");
+onDate(2026,12,27,function(){ eq(inMeso04Window(),false,"Dec 27: not yet Meso 4"); eq(defaultDayFor(new Date()),undefined,"...a Sunday, shared sun"); });
+onDate(2026,12,21,function(){ eq(defaultDayFor(new Date()),"meso03Mon","Dec 21 (Meso 3 week 10): still Meso 3's Monday"); eq(meso03Week(),10,"...week 10"); });
+onDate(2026,12,26,function(){ eq(defaultDayFor(new Date()),"meso03Sat","Dec 26: Meso 3's Saturday"); eq(meso03Deload(),true,"...in its Deload week"); });
+onDate(2026,12,28,function(){ eq(inMeso04Window(),true,"Dec 28: Meso 4"); eq(meso04Week(),1,"...week 1"); eq(defaultDayFor(new Date()),"meso04Mon","...opens on Meso 4's Monday"); });
+onDate(2026,12,29,function(){ eq(defaultDayFor(new Date()),"meso04Tue","Tue → meso04Tue"); });
+onDate(2026,12,31,function(){ eq(defaultDayFor(new Date()),"meso04Thu","Thu → meso04Thu"); });
+onDate(2027,1,2,function(){ eq(defaultDayFor(new Date()),"meso04Sat","Sat → meso04Sat"); });
+onDate(2027,2,28,function(){ eq(inMeso04Window(),true,"Feb 28: last day"); eq(meso04Week(),9,"...week 9"); });
+onDate(2027,3,1,function(){ eq(inMeso04Window(),false,"Mar 1: past Meso 4"); });
+eq([1,2,3,4,5,6,7,8,9].map(function(w){return phaseForWeek(w,"meso04")[0];}).join(""),"BBVVVPPPD","Baseline ×2, Volume ×3, Performance ×3, Deload");
+eq(blockTag(blockFor(D(2027,2,24))),"M4·W9·D","compact tag in the Deload week");
+eq(blockLine(blockFor(D(2027,1,13))),"M4 · Week 3 · Volume","header line");
+eq(BLOCK_ORD.meso04>BLOCK_ORD.meso03&&BLOCK_ORD.open>BLOCK_ORD.meso04,true,"weekly totals order Meso 4 after Meso 3, Off-block last");
+ok(SRC.indexOf('<optgroup id="ogMeso04" label="Mesocycle 04 · 12/28–2/28">')>=0,"day picker has a Meso 4 group");
+eq(JSON.stringify(BLOCK_LIFTS.meso04),'["meso04Mon","meso04Wed","meso04Fri","meso04Sat"]',"test copy of BLOCK_LIFTS includes Meso 4");
+ok(SRC.indexOf('meso04:["meso04Mon","meso04Wed","meso04Fri","meso04Sat"]};')>=0&&SRC.indexOf('const BLOCK_TUE={meso03:"meso03Tue",meso04:"meso04Tue"};')>=0&&SRC.indexOf('const BLOCK_THU={meso03:"meso03Thu",meso04:"meso04Thu"};')>=0,"...and so does the source, with Tue/Thu slots");
+["meso04Mon","meso04Tue","meso04Wed","meso04Thu","meso04Fri","meso04Sat"].forEach(function(d){ ok(!!EQ[d]&&onDate(2027,1,4,function(){return !!hrText(d,8);}),d+": equipment and HR text"); });
+
+section("Meso 4 — Monday / Wednesday / Friday templates");
+function m4(day,y,m,d){ return onDate(y,m,d,function(){ return realSession(8,day); }); }
+function m4ex(s,key){ var o=null; s.blocks.forEach(function(b){ b.ex.forEach(function(e){ if(!o&&e.key===key) o=e; }); }); return o||{}; }
+function m4blk(s,key){ return s.blocks.filter(function(b){ return b.ex.some(function(e){return e.key===key;}); })[0]||{}; }
+var MON1=m4("meso04Mon",2026,12,28), MON3=m4("meso04Mon",2027,1,11), MON6=m4("meso04Mon",2027,2,1), MON9=m4("meso04Mon",2027,2,22);
+eq(MON1.blocks.map(function(b){return b.letter+" "+b.t;}).join(" | "),"W Activation | A Rack Pull + DB Bench | B Split Squat + Pallof","Monday: warm-up, then A (rack ⇄ bench), B (split squat ⇄ Pallof)");
+eq(m4ex(MON1,"Band Pull-Aparts").rx.indexOf("2 × 15"),0,"...pull-aparts 2 × 15");
+eq(m4ex(MON1,"Rack Pull").rx.split(" · ").slice(0,2).join(" · "),"3 × 6–8 @ ~195 lb · 1–2 ramp sets, not logged","Rack Pull: Baseline 3 × 6–8 @ ~195");
+ok(/double overhand/.test(m4ex(MON1,"Rack Pull").rx),"...double overhand");
+eq(m4ex(MON3,"Rack Pull").rx.indexOf("3 × 5 @ 205 lb"),0,"...Volume 3 × 5 @ 205");
+eq(m4ex(MON6,"Rack Pull").rx.indexOf("3 × 5 @ 215 lb"),0,"...Performance 3 × 5 @ 215");
+eq(m4ex(MON9,"Rack Pull").sets+" "+m4ex(MON9,"Rack Pull").rx.indexOf("2 × 5 @ ~185 lb (~85% of week 8)"),"2 0","...Deload 2 × 5 at ~85% of week 8");
+eq(m4ex(MON1,"DB Bench Press (90°)").sets,1,"DB Bench, week 1: one logged set (the test)");
+ok(/ramp up from the 40s/.test(m4ex(MON1,"DB Bench Press (90°)").rx)&&/set of 8 at RPE 7/.test(m4ex(MON1,"DB Bench Press (90°)").rx),"...ramp from the 40s to a set of 8 @ RPE 7");
+eq(m4(("meso04Mon"),2027,1,4).blocks[1].ex[1].rx.indexOf("3 × 8 @ X"),0,"...week 2: 3 × 8 @ X");
+eq(m4ex(MON3,"DB Bench Press (90°)").rx.indexOf("3 × 8–10 @ X · +5 lb once every set hits 10"),0,"...Volume 3 × 8–10, +5 once every set hits 10");
+eq(m4ex(MON6,"DB Bench Press (90°)").rx.indexOf("3 × 6–8 @ end-of-Volume weight + 5 lb"),0,"...Performance 3 × 6–8 at end-of-Volume + 5");
+ok(/^2 × 4–6 @ week 8's weight · 2 reps short/.test(m4ex(MON9,"DB Bench Press (90°)").rx),"...Deload 2 sets at week 8's weight, 2 reps short");
+ok(/stop at 90° elbow flexion/.test(m4ex(MON3,"DB Bench Press (90°)").rx),"...stop at 90°");
+eq([MON1,MON3,MON6].map(function(s){return m4ex(s,"Bulgarian SS").rx.split(" · ")[0];}).join(" | "),"2 × 8/leg @ 40 lb | 3 × 8/leg @ 40 lb | 2 × 8/leg @ 45 lb","Bulgarian split squat by phase");
+eq([MON1,MON3,MON6].map(function(s){return m4ex(s,"Pallof").rx.split(" · ")[0];}).join(" | "),"2 × 10/side | 3 × 10/side | 3 × 10/side","Pallof by phase");
+ok(!m4ex(MON3,"Hip Thrust").key&&!m4ex(MON3,"Suitcase Carry").key,"hip thrust and suitcase carries are off Monday");
+eq(m4blk(MON3,"Rack Pull").bells,3,"Block A rings once per rack/bench pair");
+eq(m4ex(MON3,"DB Bench Press (90°)").prog,"acc","bench progresses in Volume");
+eq(m4ex(MON6,"DB Bench Press (90°)").prog,undefined,"...not in Performance");
+eq(m4ex(MON3,"Rack Pull").prog,undefined,"main lifts hold — no progression step");
+
+var WED1=m4("meso04Wed",2026,12,28+2), WED3=m4("meso04Wed",2027,1,13), WED6=m4("meso04Wed",2027,2,3), WED8=m4("meso04Wed",2027,2,17);
+eq(WED1.blocks.map(function(b){return b.letter+" "+b.t;}).join(" | "),"W Activation | A Pull-Up Test | B Squat | C Pressdown + Face Pull","Wednesday week 1: the pull-up test first, fresh, before any squats");
+eq(WED3.blocks.map(function(b){return b.letter+" "+b.t;}).join(" | "),"W Activation | A Squat + Pull-Up | B Pressdown + Face Pull","...from week 2: squat ⇄ pull-up, then pressdown ⇄ face pull");
+eq(WED8.blocks[1].t,"Pull-Up Retest","week 8: the retest first");
+eq(m4ex(WED1,"Scap Pull-Up").note,SCAP_PULLUP_CUE,"Scap Pull-Up's cue names the handles");
+eq(SCAP_PULLUP_CUE,"C handles · quick reps, no long hang · shoulder blades down and back, elbows straight","...in the plan's wording");
+eq(m4ex(WED1,"Scap Pull-Up").rx.indexOf("2 × 5"),0,"...2 × 5");
+eq(m4ex(WED1,"Pull-Up").note,"C handles (center angles) · hands ~14–18″ · forearms vertical at top, elbows to ribs · stop at first ugly rep or any tingling · step down, never drop","Pull-Up cue names the handles");
+eq(m4ex(WED1,"Pull-Up").sets+" "+m4ex(WED1,"Pull-Up").rx.indexOf("1 × max clean reps · test"),"1 0","week 1: one set, max clean reps");
+eq([WED1,WED3,WED6].map(function(s){return m4ex(s,"Safety Bar Squat").rx.split(" · ")[0];}).join(" | "),"3 × 6–8 @ ~160 lb | 3 × 5 @ 170 lb | 3 × 5 @ 175 lb","Back squat (old key) by phase");
+eq(m4ex(WED3,"Safety Bar Squat").n+" "+m4ex(WED3,"Safety Bar Squat").formKey,"Back Squat Back Squat (straight bar)","...shows as Back Squat with its own Form Reference");
+eq([WED1,WED3,WED6].map(function(s){return m4ex(s,"Rope Triceps Pressdown").rx.split(" · ")[0];}).join(" | "),"3 × 10/side @ 15 lb | 3 × 10–12/side | 3 × 8–10/side @ 17.5–20 lb","SA pressdown by phase");
+eq(m4ex(WED3,"Rope Triceps Pressdown").rx.indexOf("17.5 lb once all hit 12")>0,true,"...17.5 once all hit 12");
+eq([WED1,WED3,WED6].map(function(s){return m4ex(s,"Face Pull").rx.split(" · ")[0];}).join(" | "),"3 × 12 @ 20 lb | 3 × 12–15 @ 20 lb | 3 × 12 @ 22.5–25 lb","Face pull by phase");
+ok(!m4ex(WED3,"Cable Pullover").key,"cable pullover is dropped");
+/* The pull-up progression reads week 1's logged max. */
+function puLog(week,reps){ return {date:"2026-12-30T12:00:00.000Z",block:"meso04",blockLabel:"Meso 4",blockWeek:week,day:"meso04Wed",entries:[{key:"Pull-Up",sets:reps.map(function(r){return {w:"",r:String(r)};})}]}; }
+function puAt(y,m,d){ var s=m4("meso04Wed",y,m,d); return s.blocks[1].ex.filter(function(e){return /Pull-Up/.test(e.key);}).map(function(e){return e.key.replace("Band-Assisted ","band ")+" "+e.rx.split(" · ")[0];}).join(" + "); }
+resetState();
+ok(/^4 sets · no week 1 test logged yet · M ≥ 5: 4 × H/.test(m4ex(m4("meso04Wed",2027,1,6),"Pull-Up").rx),"no test logged: week 2 lists all three columns");
+LOGS=[puLog(1,[7])];
+eq(puAt(2027,1,6)+" | "+puAt(2027,1,13)+" | "+puAt(2027,1,20)+" | "+puAt(2027,1,27)+" | "+puAt(2027,2,3)+" | "+puAt(2027,2,10),
+   "Pull-Up 4 × 3 | Pull-Up 4 × 4 | Pull-Up 5 × 4 | Pull-Up 5 × 5 | Pull-Up 3 × 6 | Pull-Up 3 × 7","M = 7 (H = 3): weeks 2–7 from the table");
+eq(m4blk(m4("meso04Wed",2027,1,20),"Pull-Up").bells,5,"...the pair rings for the longer of the two (5 pull-up sets)");
+LOGS=[puLog(1,[2,3])];
+eq(puAt(2027,1,6)+" | "+puAt(2027,2,3),"band Pull-Up 4 × 5 band-assisted + Pull-Up 2 × 1 | Pull-Up 3 × 2","M = 3: band 4 × 5 + 2 singles, then 3 × (M − 1)");
+ok(/thinner band once 4 × 6 is clean/.test(m4ex(m4("meso04Wed",2027,1,13),"Band-Assisted Pull-Up").rx),"...thinner band once 4 × 6 is clean, from week 3");
+LOGS=[puLog(1,[0])];
+eq(puAt(2027,1,6)+" | "+puAt(2027,2,3),"band Pull-Up 4 × 5 band-assisted | band Pull-Up 4 × 6 band-assisted","M = 0: band-assisted 4 × 5, then 4 × 6");
+LOGS=[puLog(1,[7]),puLog(8,[9])];
+eq(puAt(2027,2,24),"Pull-Up 2 × 4","Deload: 2 × half the week 8 max (9 → 4)");
+LOGS=[{date:"2026-12-30T12:00:00.000Z",block:"meso03",blockWeek:1,day:"meso03Wed",entries:[{key:"Pull-Up",sets:[{w:"",r:"9"}]}]}];
+eq(pullupMaxIn(1),null,"another block's week 1 isn't the test");
+resetState();
+
+var FRI1=m4("meso04Fri",2027,1,1), FRI3=m4("meso04Fri",2027,1,15), FRI6=m4("meso04Fri",2027,2,5), FRI9=m4("meso04Fri",2027,2,26);
+eq(FRI3.blocks.map(function(b){return b.letter+" "+b.t;}).join(" | "),"W Activation | A RDL + Decline Press | B Row + Dead Bug","Friday: Y-raises, then RDL ⇄ decline press, row ⇄ dead bug");
+eq(m4ex(FRI1,"Prone Y-Raises").rx.indexOf("2 × 15 @ 2.5 lb"),0,"...Y-raises 2 × 15 @ 2.5");
+eq([FRI1,FRI3,FRI6].map(function(s){return m4ex(s,"Romanian Deadlift (DB)").rx.split(" · ")[0];}).join(" | "),"3 × 6–8 @ ~150 lb | 3 × 5 @ 160 lb | 3 × 5 @ 165 lb","RDL (existing key) by phase");
+ok(m4ex(FRI1,"Decline DB Press").sets===1&&/ramp up from ~30s/.test(m4ex(FRI1,"Decline DB Press").rx)&&/set of 10 at RPE 7/.test(m4ex(FRI1,"Decline DB Press").rx),"Decline press, week 1: the ramp test to a set of 10");
+ok(/one notch of decline \(~15°\), stop at 90°/.test(m4ex(FRI3,"Decline DB Press").rx),"...one notch of decline, stop at 90°");
+eq(m4ex(FRI3,"Decline DB Press").rx.indexOf("3 × 10–12 @ Y · +5 lb once every set hits 12"),0,"...Volume 3 × 10–12, +5 once every set hits 12");
+eq(m4ex(FRI6,"Decline DB Press").rx.indexOf("3 × 8–10 @ end-of-Volume weight + 5 lb"),0,"...Performance 3 × 8–10");
+eq([FRI1,FRI3,FRI6,FRI9].map(function(s){return m4ex(s,"Neutral-Grip Row").rx.split(" · ")[0];}).join(" | "),"3 × 8–10/side @ 60 lb | 3 × 10–12/side @ 60 lb | 3 × 8/side @ 65 lb | 2 × 6/side @ 65 lb","SA row by phase, Deload 2 reps short");
+eq([FRI1,FRI3,FRI6].map(function(s){return m4ex(s,"Bird Dog").n+" "+m4ex(s,"Bird Dog").rx.split(" · ")[0];}).join(" | "),"Dead Bug 3 × 8/side | Dead Bug 3 × 10/side | Dead Bug 3 × 10/side","Dead bug on its existing key, by phase");
+ok(!m4ex(FRI3,"Step-Up").key&&!m4ex(FRI3,"Suitcase Carry").key,"step-ups and suitcase carries are off Friday");
+/* New keys get their own; carried lifts keep theirs. */
+var M4KEYS={}; [MON3,WED3,FRI3].forEach(function(s){ s.blocks.forEach(function(b){ b.ex.forEach(function(e){ if(e.key) M4KEYS[e.key]=1; }); }); });
+eq(Object.keys(M4KEYS).sort().join(","),"Band Pull-Aparts,Bird Dog,Bulgarian SS,DB Bench Press (90°),Decline DB Press,Face Pull,Neutral-Grip Row,Pallof,Prone Y-Raises,Pull-Up,Rack Pull,Romanian Deadlift (DB),Rope Triceps Pressdown,Safety Bar Squat,Scap Pull-Up,Scapular Wall Slide","every Meso 4 lift-day key");
+eq(PR_KEYS["Decline DB Press"]+" "+PR_KEYS["DB Bench Press (90°)"]+" "+PR_KEYS["Pull-Up"],"lb lb reps","PR-tracked: decline and bench by e1RM, pull-ups by best reps");
+eq(m4ex(MON3,"DB Bench Press (90°)").n+" · "+m4ex(MON3,"DB Bench Press (90°)").formKey,"DB Bench Press · Chest Press","the bench starts fresh on its own key, shown as DB Bench Press, with the Chest Press form reference");
+ok(!m4ex(MON3,"DB Bench Press").key&&PR_KEYS["DB Bench Press"]==="lb","...the BFT class history's DB Bench Press key is untouched and unused by Meso 4");
+ok(!("Scap Pull-Up" in PR_KEYS)&&!("Band-Assisted Pull-Up" in PR_KEYS),"...scap and band-assisted pull-ups aren't");
+eq(prGrid([{date:"2027-01-06",entries:[{key:"Pull-Up",sets:[{w:"",r:"6"},{w:"",r:"7"}]}]}]).indexOf("7 reps")>0,true,"the Pull-Up tile shows best reps");
+ok(FORM_GLOSSARY["Pull-Up"]&&FORM_GLOSSARY["Scap Pull-Up"]&&FORM_GLOSSARY["Band-Assisted Pull-Up"]===FORM_GLOSSARY["Pull-Up"],"Form Reference: Pull-Up, Scap Pull-Up (band-assisted shares Pull-Up's)");
+ok(["Pull-Up","Scap Pull-Up"].every(function(k){ var t=JSON.stringify(FORM_GLOSSARY[k]); return /C<\/b> = center angles|<b>C<\/b> handles \(center angles\)/.test(t)&&/N<\/b> = neutral posts \(too wide\)|N \(neutral posts\) is too wide/.test(t)&&/W<\/b> = wide loops|W \(wide loops\)/.test(t); }),"...both carry the handle map (C, N too wide, W not used)");
+/* Time estimates stay near the plan's ~30–40 min after the HEP. */
+onDate(2027,1,11,function(){ ["meso04Mon","meso04Wed","meso04Fri"].forEach(function(d){ var m=estSessionMins(realSession(8,d)); ok(m>=35&&m<=EST_FLAG_MIN,d+" Volume estimate "+m+" min (15 of it HEP), under the 65 flag"); }); });
+/* Loading rule: bench steps up in Volume, holds in the Deload. */
+resetState(); DAY="meso04Mon";
+LOGS=[{date:"2027-01-11T12:00:00.000Z",day:"meso04Mon",rpe:7,entries:[{key:"DB Bench Press (90°)",rx:"3 × 8–10 @ X",sets:[{w:"45",r:"10"},{w:"45",r:"10"},{w:"45",r:"10"}]}]}];
+onDate(2027,1,18,function(){ var st=loadStep("meso04Mon",m4ex(realSession(8,"meso04Mon"),"DB Bench Press (90°)"),LOGS); eq(st&&st.w,50,"Volume: every set hit 10 → bench +5"); });
+onDate(2027,2,22,function(){ var st=loadStep("meso04Mon",{key:"DB Bench Press (90°)",prog:"acc",rx:"2 × 4–6"},LOGS); eq(st&&st.why,"hold: Deload week","Meso 4's Deload holds on its own calendar"); });
+onDate(2027,1,18,function(){ eq(planCapped("meso04Mon"),false,"a Meso 4 Volume lift day isn't capped"); });
+onDate(2027,2,24,function(){ eq(planCapped("meso04Wed"),true,"Meso 4 Deload: capped (Gold at 100%)"); });
+ok(SRC.indexOf("const loadingRuleFor=day=>/^meso04/.test(day||\"\")?MESO04_LOADING_RULE:MESO03_LOADING_RULE;")>=0,"Meso 4's own loading rule in its Scoring box");
+resetState();
+
+section("Meso 4 — Saturday hard conditioning on the stations runner");
+var SAT1=m4("meso04Sat",2027,1,2), SAT3=m4("meso04Sat",2027,1,16), SAT9=m4("meso04Sat",2027,2,27);
+eq(SAT1.type,"lift","Saturday is a lift-type day (summary card, plan medal)");
+ok(LIFT_DAYS.indexOf("meso04Sat")>=0&&PLAN_DAYS.indexOf("meso04Sat")>=0,"...in LIFT_DAYS and PLAN_DAYS, so it medals on the plan and counts in weekly totals");
+DAY="meso04Sat"; eq(curModel(),"summit","Summit curve"); DAY="meso04Mon"; eq(curModel(),"strength","...lift days keep the strength curve"); resetState();
+var sc1=stationScript(SAT1.blocks);
+eq(sc1.stations.map(function(x){return x.n;}).join(" | "),"Assault bike (legs drive, hands light) | Sled push, arms straight | Incline treadmill power walk or jog, 10–12% | Light DB step-ups (~15s), alternating legs | Skater bounds (bodyweight)","weeks 1–2: the five cardio stations");
+eq(sc1.stations.every(function(x){return x.work===40&&x.rest===20&&x.rounds===5;}),true,"...40 s on / 20 s off, 5 rounds");
+eq(sc1.segs[0].kind+" "+sc1.segs[0].secs+" | "+sc1.segs[sc1.segs.length-1].kind+" "+sc1.segs[sc1.segs.length-1].secs,"warm 300 | cool 180","...5 min easy bike first, 3 min cooldown last, all in one play");
+eq(sc1.total,300+5*(5*40+4*20)+4*60+180,"...35:20 in all");
+eq(m4("meso04Sat",2027,1,9).blocks.length,SAT1.blocks.length,"week 2: same stations");
+eq(SAT3.blocks[1].t+" · "+SAT3.blocks[1].ex.map(function(e){return e.key+" "+e.rx.split(" · ")[0];}).join(" ⇄ "),"Strength · Hip Thrust + Leg Press · Hip Thrust 3 × 8–10 ⇄ Leg Press 3 × 10 @ 220–230 lb","week 3: strength first — hip thrust ⇄ leg press");
+var sc3=stationScript(SAT3.blocks);
+eq(sc3.warmBi+" "+sc3.segs[0].kind,"-1 work","...the warm-up runs on its own ▶ before the strength piece, so the run starts at station 1");
+eq(stRunTop(SAT3),2,"...and the run's card sits above station 1");
+eq(sc3.stations.map(function(x){return x.rounds;}).join(),"3,3,3,3,3","...3 rounds a station");
+eq(sc3.total,5*(3*40+2*20)+4*60+180,"...then stations and the cooldown: 20:20");
+var SATN={}; [3,4,5,6,7,8].forEach(function(w){ var d=new Date(2026,11,28+7*(w-1)+5); SATN[w]=stationScript(m4("meso04Sat",d.getFullYear(),d.getMonth()+1,d.getDate()).blocks).stations.map(function(x){return x.n.split(" (")[0].split(",")[0];}).join(" · "); });
+eq(SATN[4],"Upright bike · Box step-ups · Incline treadmill power walk or jog · Light KB deadlift · Lateral shuffle","week 4's list");
+eq(SATN[6],"Upright bike · Box step-ups · Incline treadmill power walk or jog · Sled push · Carioca","week 6's list");
+eq(SATN[8],"Assault bike · Sled push · Incline treadmill power walk or jog · Box step-ups · Lateral shuffle","week 8's list");
+eq(SAT9.blocks.some(function(b){return /Strength/.test(b.t);})+" "+stationScript(SAT9.blocks).stations.length+" "+stationScript(SAT9.blocks).stations[0].rounds,"false 5 3","Deload: 5 stations × 3 rounds, no strength piece");
+ok(/RPE 6/.test(SAT9.info),"...at RPE 6");
+ok(/Z4 \(159–171 bpm\)/.test(SAT1.info)&&/Z5 \(172\+\) is bike only, and brief/.test(SAT1.info),"HR target on show: mostly Z4, Z5 bike only and brief");
+ok(SRC.indexOf('if(s.info) h+=`<div class="meta"><b>HR target:</b> ${s.info}</div>`;')>=0,"...shown on the page, not only behind How it runs");
+ok(!/rower|SkiErg|ski erg/i.test(JSON.stringify([SAT1,SAT3,SAT9])),"no rower or SkiErg on the hard day");
+onDate(2027,1,16,function(){ eq(planCapped("meso04Sat"),true,"Saturday: Gold at 100%, no progression needed"); });
+var satE=SAT1.blocks.filter(function(b){return b.stn;}).map(function(b,i){ return {key:"Conditioning Station",sets:[{w:"",r:i<4?"5":""}]}; });
+eq(finishMedal("meso04Sat","lift",satE,300,null,function(){return null;}).medal,"BRONZE","4 of 5 stations done: Bronze (80%)");
+satE[4].sets[0].r="5"; eq(finishMedal("meso04Sat","lift",satE,300,null,function(){return null;}).medal,"GOLD","all 5: Gold");
+onDate(2027,1,16,function(){ var m=estSessionMins(SAT3); ok(m>=45&&m<=55,"week 3 estimate "+m+" min (15 HEP + 5 warm-up + strength + 20:20 run)"); });
+ok(ST_DAYS.indexOf("meso04Sat")>=0,"its run rides in the day's draft");
+
+section("Meso 4 — Tuesday and Thursday");
+var TUE=function(y,m,d){ return stationScript(m4("meso04Tue",y,m,d).blocks); };
+eq(TUE(2026,12,29).stations.map(function(x){return x.n;}).join(" | "),MESO03_TUE_STATIONS[2].map(function(x){return x[0];}).join(" | "),"Tuesday week 1 runs Meso 3's week-2 card");
+eq([1,2,3,4,5,6,7,8,9].map(function(w){ return onDate(2026,12,29+7*(w-1),function(){ return meso04TueCard(); }); }).join(),"2,3,4,5,6,7,2,3,8","Meso 3's cards in order (weeks 2–7), round again, Deload takes the 3-station card");
+eq(TUE(2026,12,29).total,1690,"Tuesday's run is Meso 3's 28:10");
+eq(TUE(2027,2,23).stations.length,3,"Deload Tuesday: 3 stations");
+eq(m4("meso04Tue",2026,12,29).type+" "+m4("meso04Tue",2026,12,29).info,"stations "+MESO04_TUE_INFO,"stations day with Meso 4's info line");
+ok(/132–144 bpm/.test(MESO04_TUE_INFO)&&/Red recovery → walk 25–35 min/.test(MESO04_TUE_INFO),"...WHOOP Z2 numbers and the red-day walk");
+onDate(2027,2,23,function(){ eq(finishMedal("meso04Tue","stations",[],null,[0,2,13,0,0,0],function(){return null;}).medal,"GOLD","Deload Tuesday medals on the Deload tiers (15 min = Gold)"); });
+onDate(2027,1,12,function(){ eq(finishMedal("meso04Tue","stations",[],null,[0,2,13,0,0,0],function(){return null;}).medal,"BRONZE","...a normal week on the full tiers (15 min = Bronze)"); });
+onDate(2026,12,22,function(){ eq(finishMedal("meso03Tue","stations",[],null,[0,2,13,0,0,0],function(){return null;}).medal,"GOLD","Meso 3's week-10 Tuesday keeps its own Deload tiers"); });
+ok(ST_DAYS.indexOf("meso04Tue")>=0&&TUE_STN_DAYS.indexOf("meso04Tue")>=0,"Tuesday's run rides in the draft; live medal on the Tuesday tiers");
+
+thuPick={cardio:"green",routine:null};
+var THU1=m4("meso04Thu",2026,12,31);
+eq(THU1.type+" "+THU1.cardioN+" "+THU1.routine,"mobility 3 A","Thursday week 1: 3 stations, then mobility routine A");
+eq(stationScript(THU1.blocks).stations.map(function(x){return x.n;}).join(" | "),MESO03_TUE_STATIONS[2].slice(0,3).map(function(x){return x[0];}).join(" | "),"...the first 3 of that week's Tuesday stations");
+eq(stationScript(THU1.blocks).total,810,"...20/10 × 8 each, ~14 min (13:30)");
+eq(stationScript(THU1.blocks).warmBi+" "+stationScript(THU1.blocks).coolBi,"-1 -1","...no warm-up or cooldown phase in the run");
+eq(THU1.blocks.slice(3).map(function(b){return b.ex[0].key;}).join(","),MESO03_THU_ROUTINES.A.ex.map(function(x){return x[0];}).join(","),"...then routine A's movements");
+eq([1,2,3,4,5,6,7,8,9].map(function(w){ return onDate(2026,12,31+7*(w-1),function(){ return meso04ThuAuto(); }); }).join(""),"ABCABCABC","rotation A 1/4/7 · B 2/5/8 · C 3/6/9");
+thuPick={cardio:"walk",routine:null};
+var THUW=m4("meso04Thu",2026,12,31);
+eq(THUW.cardioN+" "+THUW.blocks[0].ex[0].key+" "+THUW.blocks[0].mins,"1 Thursday Walk 15","red: one 15-min walk row, then mobility");
+eq(stationScript(THUW.blocks).stations.length,0,"...no stations to run");
+thuPick={cardio:"green",routine:"C"};
+eq(m4("meso04Thu",2026,12,31).routine,"C","a swapped routine applies");
+thuPick={cardio:"green",routine:null};
+sessionDraft={day:"meso04Thu",fields:{"r_0_0_0":"8"}}; extraSets={}; painEvents={}; exNotes={};
+eq(thuMobilityLogged("meso04Thu",3),false,"station rounds don't lock the routine swap");
+eq(thuMobilityLogged("meso04Thu",0),true,"...but they do lock the stations ⇄ walk swap");
+sessionDraft={day:"meso04Thu",fields:{"r_4_0_1":"5"}}; eq(thuMobilityLogged("meso04Thu",3),true,"a mobility set locks the routine swap");
+sessionDraft=null;
+ok(SRC.indexOf('if(day==="meso04Thu"&&(stRun||stPending||thuMobilityLogged(day,0)))')>=0,"the cardio swap is refused once anything is logged or a run started");
+var thuE=THU1.blocks.filter(function(b){return b.ex[0].sets>0;}).map(function(b){ return {key:b.ex[0].key,sets:Array.apply(null,{length:b.ex[0].sets}).map(function(){return {w:"",r:"5"};})}; });
+var tp=thuPlan(thuE); eq(tp.done+"/"+tp.total+" "+tp.prog,thuE.reduce(function(a,e){return a+e.sets.length;},0)+"/"+thuE.reduce(function(a,e){return a+e.sets.length;},0)+" null","Thursday plan counts stations + mobility, no progressions");
+eq(finishMedal("meso04Thu","mobility",thuE,null,null,function(){return null;}).medal,"GOLD","...Gold at 100% (capped)");
+ok(PLAN_CHIP_DAYS.indexOf("meso04Thu")>=0&&THU_DAYS.indexOf("meso04Thu")>=0&&PLAN_DAYS.indexOf("meso04Thu")<0,"live plan chip and draft picks on Thursday, but not a PLAN_DAY (no weight hints)");
+thuPick={cardio:"green",routine:null}; resetState();
+
+section("Meso 4 — the stations runner is unchanged for Meso 3's Tuesday");
+var M3T=onDate(2026,11,17,function(){ return stationScript(realSession(8,"meso03Tue").blocks); });
+eq(M3T.total+" "+M3T.warmBi+" "+M3T.coolBi+" "+M3T.stations.map(function(x){return x.work+"/"+x.rest+"×"+x.rounds;}).join(),"1690 0 -1 20/10×8,20/10×8,20/10×8,20/10×8,20/10×8","Meso 3 Tuesday: 28:10, warm-up first, 20/10 × 8, no cooldown");
+eq(blockTiming(SAT3.blocks[2]),"3 × 40/20 s","History shows a Saturday station's own timing");
+eq(blockTiming({ex:[{key:"Conditioning Station"}]}),"8 × 20/10 s","...and a Tuesday station's as before");
 /* ---------------------------------------------------------------- result */
 print("\n"+(FAILED?"FAILED — "+FAILED+" of "+CHECKS+" checks":"OK — all "+CHECKS+" checks passed"));
 print(FAILED?"RESULT:FAIL":"RESULT:OK");
