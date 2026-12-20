@@ -210,6 +210,13 @@ main{padding:12px 14px}
 .dock{position:fixed; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)); left:0; right:0; z-index:30; background:var(--surface); border-top:2px solid var(--line); padding:10px 14px 16px}
 body.nav-hidden .dock{bottom:0; padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .dock-idle{color:var(--muted); font-size:13px; padding:8px 0; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; text-align:center}
+.dock-i{flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:1px solid var(--input); background:var(--card); color:var(--muted); font-size:20px; line-height:1; padding:0}
+.dock-i.on{color:var(--text); border-color:var(--muted)}
+/* Tip hidden: no bar, just the ⓘ (and the interval timer's button, if one is running) at the right. */
+.dock:has(> .dock-idle.tip){left:auto; right:12px; width:auto; transform:none; padding:0 0 8px; background:transparent; border-top:0}
+.dock-idle.tip{padding:0; justify-content:flex-end}
+/* A set box has focus: room below the last rows so they can scroll up clear of the keypad. */
+body.kb-open main{padding-bottom:60vh}
 .dock-run{display:flex; align-items:center; gap:14px}
 .ivt-launch{padding:7px 10px; border-radius:8px; border:1px solid var(--input); background:var(--surface); color:var(--text); font-size:12px; font-weight:700; white-space:nowrap; font-family:var(--mono); flex-shrink:0}
 .ivt-launch.live{border-color:var(--green); color:var(--green)}
@@ -628,7 +635,7 @@ body.st-live .block.st-done .bh-t .t::after{content:" · done ✓"; color:var(--
 <div id="focus" hidden></div>
 <div id="impConfirm" hidden role="dialog" aria-modal="true" onclick="if(event.target===this)cancelImport()"></div>
 <div id="flash"></div>
-<div class="dock" id="dock"><div class="dock-idle">Reach your equipment → press ▶ on that block. Bell = start your set. Rest until the next bell.</div></div>
+<div class="dock" id="dock"></div>
 <nav class="tabbar" id="tabbar">
   <button class="tab active" id="tabS" onclick="setView('session')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg><span>Session</span></button>
   <button class="tab" id="tabP" onclick="setView('pxi')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><span>RKD</span></button>
@@ -3381,7 +3388,7 @@ function playBlock(bi){
   if(focusIdx!=null) renderFocus();
 }
 function stopBlock(){ if(!run)return; clearInterval(run.int); markLive(run.bi,false); run=null; syncNav();
-  if(view==="session") document.getElementById("dock").innerHTML=`<div class="dock-idle">Reach your equipment → press ▶ on that block. Bell = start your set. Rest until the next bell.${ivtDockBtnHtml()}</div>`;
+  if(view==="session") document.getElementById("dock").innerHTML=dockIdleHtml();
   if(focusIdx!=null) renderFocus();}
 function tickBlock(){
   const left=Math.ceil((run.end-Date.now())/1000);
@@ -3910,7 +3917,9 @@ function focusDone(same){
   if(same){ fw.value=fw.placeholder; fr.value=fr.placeholder; }
   if(!fr.value&&!fw.value){ toast("Enter reps (and weight) first"); return; }
   const w=focusInput("w",st), r=focusInput("r",st); if(!w||!r) return;
+  const prevW=w.value;
   w.value=fw.value; r.value=fr.value;
+  if(st.i===0) carryWeight(st.bi,st.ei,prevW,w.value); /* set 1 carries, as on the page */
   onSetInput();
   focusIdx=focusAdvance(steps,focusIdx+1); renderFocus();
 }
@@ -4292,7 +4301,26 @@ function renderDock(){
     return;
   }
   /* session: leave untouched while a block timer is live — it self-heals via the next tickBlock(); otherwise restore the idle prompt */
-  if(!run) dock.innerHTML=`<div class="dock-idle">Reach your equipment → press ▶ on that block. Bell = start your set. Rest until the next bell.${ivtDockBtnHtml()}</div>`;
+  if(!run) dock.innerHTML=dockIdleHtml();
+}
+/* The idle "how the bells work" line (handoff #2, 2026-12-19). It shows in full on the first page
+   load that draws it, then for good only behind a small ⓘ (bottom right, no bar), so the dock
+   stops costing a strip of screen every set. Seen-state is dtp-tips, with the usual in-memory
+   fallback. A tap on ⓘ opens or closes it; the first-time view closes the same way. */
+const TIPS_KEY="dtp-tips";
+let tipsMem="{}"; /* storageOK===false fallback */
+function tipsCfg(){ try{ return JSON.parse((storageOK?localStorage.getItem(TIPS_KEY):tipsMem)||"{}")||{}; }catch(e){ return {}; } }
+function saveTips(c){ const v=JSON.stringify(c); if(storageOK) localStorage.setItem(TIPS_KEY,v); else tipsMem=v; }
+const DOCK_TIP="Reach your equipment → press ▶ on that block. Bell = start your set. Rest until the next bell.";
+let dockTipFirst=null, dockTipOpen=false; /* dockTipFirst: null until this load decides; true = first time, shown in full */
+function dockIdleHtml(){
+  if(dockTipFirst==null){ const c=tipsCfg(); dockTipFirst=!c.dockSeen; if(dockTipFirst){ c.dockSeen=true; saveTips(c); } }
+  const full=dockTipFirst||dockTipOpen;
+  return `<div class="dock-idle${full?"":" tip"}">${full?`<span>${DOCK_TIP}</span>`:""}<button class="dock-i${full?" on":""}" onclick="toggleDockTip()" aria-label="${full?"Hide":"Show"} how the bells work">ⓘ</button>${ivtDockBtnHtml()}</div>`;
+}
+function toggleDockTip(){
+  if(dockTipFirst){ dockTipFirst=false; dockTipOpen=false; } else dockTipOpen=!dockTipOpen;
+  const idle=document.querySelector("#dock > .dock-idle"); if(idle) document.getElementById("dock").innerHTML=dockIdleHtml();
 }
 /* Day-header info boxes. Collapsed to just their label by default — they're reference you read
    once and then scroll past every session to reach the actual work. Open state is held here
@@ -4584,9 +4612,9 @@ function blockHtml(s,bi){
       for(let i=0;i<total;i++){
         const pw=weightHint(curDay(),last,i,"",step), pr=repsHint(curDay(),last,i);
         h+=`<div class="set${i>=ex.sets?" extra":""}" data-set="${i+1}"><span class="n">${i+1}</span>
-          <input inputmode="decimal" placeholder="${pw||'wt'}" id="w_${bi}_${ei}_${i}" oninput="onSetInput()">
+          <input inputmode="decimal" placeholder="${pw||'wt'}" id="w_${bi}_${ei}_${i}" ${i===0?`onfocus="this.dataset.prev=this.value" oninput="onW1Input(this,${bi},${ei})"`:`oninput="onSetInput()"`}>
           <span class="x">×</span>
-          <input inputmode="numeric" placeholder="${pr||ex.rUnit||'reps'}" id="r_${bi}_${ei}_${i}" oninput="onSetInput()"></div>`;
+          <input inputmode="numeric" pattern="[0-9]*" placeholder="${pr||ex.rUnit||'reps'}" id="r_${bi}_${ei}_${i}" oninput="onSetInput()"></div>`;
         if(i===0&&step&&step.why) h+=`<div class="why">${step.why}</div>`;
         /* Set 1's plate line sits in line 2 (exLine2Html); later sets get their own when they differ. */
         if(ex.plates&&i) h+=`<div class="plates" id="pl_${bi}_${ei}_${i}"></div>`; /* filled by refreshWeightHints() */
@@ -4682,6 +4710,27 @@ function addSet(bi,ei){
   setArmDel=null; /* adding shifts which set the armed row was pointing at */
   extraSets[setKey(bi,ei)]=extraFor(bi,ei)+1;
   scheduleDraftSave(); render();
+  /* The new set starts at set 1's weight too, like every later set. */
+  const s1=document.getElementById("w_"+bi+"_"+ei+"_0");
+  if(s1&&s1.value!==""&&carryWeight(bi,ei,null,s1.value)) onSetInput();
+}
+/* Set 1's weight carries to the exercise's later sets (handoff #2, 2026-12-19): working sets are
+   one weight, so the keypad shouldn't have to open for every set's load. A later box is filled
+   when it's empty, or still holds what set 1 said before this edit (prev) — so the carried
+   numbers follow set 1 as it's typed, but a set you changed by hand is never touched. They're
+   real values, editable like any other; a set still counts as done only once its reps are in.
+   Returns whether anything changed. */
+function carryWeight(bi,ei,prev,val){
+  let changed=false;
+  for(let i=1;;i++){
+    const el=document.getElementById("w_"+bi+"_"+ei+"_"+i); if(!el) break;
+    if((el.value===""||(prev!=null&&prev!==""&&el.value===prev))&&el.value!==val){ el.value=val; changed=true; }
+  }
+  return changed;
+}
+function onW1Input(el,bi,ei){
+  carryWeight(bi,ei,el.dataset.prev!=null?el.dataset.prev:"",el.value);
+  el.dataset.prev=el.value; onSetInput();
 }
 /* `programmed` comes from the caller rather than being re-derived: blockHtml already had
    ex.sets in hand, and getSession() is not cheap to call for one number. */
@@ -4746,9 +4795,16 @@ function sessionEntries(s){
          many were extra and what was programmed, so "did a 4th set" survives as data instead of
          living in the notes. */
       const extra=extraFor(bi,ei);
+      /* Set 1's weight carries to the later sets (carryWeight). A later set that only holds that
+         carried weight, with no reps, wasn't lifted — it saves empty, so History and Copy summary
+         don't show "185×" sets that never happened. (Not Dead Hang, whose seconds live in the
+         weight box.) */
+      const w1=(document.getElementById(`w_${bi}_${ei}_0`)||{value:""}).value;
       for(let i=0;i<ex.sets+extra;i++){
         const wEl=document.getElementById(`w_${bi}_${ei}_${i}`), rEl=document.getElementById(`r_${bi}_${ei}_${i}`);
-        sets.push({w:wEl?wEl.value:"",r:rEl?rEl.value:""});}
+        const wv=wEl?wEl.value:"", rv=rEl?rEl.value:"";
+        const carried=i>0&&rv.trim()===""&&wv!==""&&wv===w1&&PR_KEYS[ex.key]!=="sec";
+        sets.push({w:carried?"":wv,r:rv});}
       const rec={key:ex.key,name:ex.n,rx:ex.rx||"",sets};
       if(extra>0){ rec.extra=extra; rec.programmed=ex.sets; }
       const sym=painFor(bi,ei); if(sym.length) rec.symptoms=sym.map(e=>Object.assign({},e));
@@ -5621,7 +5677,23 @@ function confirmPastedWorkout(){
 
 /* ================= INIT ================= */
 /* Fold a finished block once focus has left it — never while you're still typing in it. */
-document.getElementById("main").addEventListener("focusout",()=>setTimeout(()=>{ syncBlockCollapse(); hepSync(); },0));
+document.getElementById("main").addEventListener("focusout",()=>setTimeout(()=>{ syncBlockCollapse(); hepSync();
+  if(!/^[wr]_\d+_\d+_\d+$/.test((document.activeElement||{}).id||"")) document.body.classList.remove("kb-open"); },0));
+/* A set box gets focus: bring its row to the top of the screen, under the header (and a live
+   stations card), so the row and the lines under it stay above the keypad (handoff #2). After a
+   beat, so it lands after iOS's own scroll for the keyboard. */
+function scrollSetRowToTop(row){
+  const head=document.querySelector(".apphead"), st=document.getElementById("stCard");
+  let off=(head?head.offsetHeight:0)+8;
+  if(st&&document.body.classList.contains("st-live")) off+=st.offsetHeight+8;
+  window.scrollTo(0,Math.max(0,row.getBoundingClientRect().top+window.scrollY-off)); /* instant: predictable while the keypad animates in */
+}
+document.getElementById("main").addEventListener("focusin",e=>{
+  const t=e.target; if(!t||!/^[wr]_\d+_\d+_\d+$/.test(t.id||"")) return;
+  const row=t.closest(".set"); if(!row) return;
+  document.body.classList.add("kb-open");
+  setTimeout(()=>{ if(document.activeElement===t) scrollSetRowToTop(row); },300);
+});
 const ws=document.getElementById("weekSel");
 /* Labelled "Block 1 · Wk N" — these are the OLD 8-week program's weeks, not the current
    block's. Reuses LEGACY_START so the date isn't defined in two places. The clamp to 8 is

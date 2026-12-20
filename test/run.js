@@ -2736,6 +2736,60 @@ var M3T=onDate(2026,11,17,function(){ return stationScript(realSession(8,"meso03
 eq(M3T.total+" "+M3T.warmBi+" "+M3T.coolBi+" "+M3T.stations.map(function(x){return x.work+"/"+x.rest+"×"+x.rounds;}).join(),"1690 0 -1 20/10×8,20/10×8,20/10×8,20/10×8,20/10×8","Meso 3 Tuesday: 28:10, warm-up first, 20/10 × 8, no cooldown");
 eq(blockTiming(SAT3.blocks[2]),"3 × 40/20 s","History shows a Saturday station's own timing");
 eq(blockTiming({ex:[{key:"Conditioning Station"}]}),"8 × 20/10 s","...and a Tuesday station's as before");
+section("Screen space — set 1's weight carries forward");
+resetState();
+function wbox(id,v){ DOM[id]={id:id,value:v,dataset:{}}; return DOM[id]; }
+var W1=wbox("w_2_0_0",""); wbox("w_2_0_1",""); wbox("w_2_0_2",""); wbox("w_2_0_3","");
+W1.dataset.prev=""; W1.value="1"; onW1Input(W1,2,0);
+W1.value="18"; onW1Input(W1,2,0); W1.value="185"; onW1Input(W1,2,0);
+eq([1,2,3].map(function(i){return DOM["w_2_0_"+i].value;}).join(),"185,185,185","typing set 1 fills every later set, following it keystroke by keystroke");
+DOM["w_2_0_2"].value="175";
+W1.value="190"; onW1Input(W1,2,0);
+eq([1,2,3].map(function(i){return DOM["w_2_0_"+i].value;}).join(),"190,175,190","a later set changed by hand is left alone; the carried ones follow set 1");
+/* A restored draft: no prev until the box is focused, which records it (onfocus). */
+var W1b=wbox("w_3_0_0","185"); wbox("w_3_0_1","185"); wbox("w_3_0_2","");
+W1b.dataset.prev="185"; W1b.value="195"; onW1Input(W1b,3,0);
+eq(DOM["w_3_0_1"].value+" "+DOM["w_3_0_2"].value,"195 195","after a reload, editing set 1 still moves the carried sets");
+W1b.dataset.prev="195"; W1b.value=""; onW1Input(W1b,3,0);
+eq(DOM["w_3_0_1"].value+"|"+DOM["w_3_0_2"].value,"|","clearing set 1 clears what it carried");
+eq(carryWeight(9,9,null,"100"),false,"no later sets: nothing to carry");
+ok(SRC.indexOf('onfocus="this.dataset.prev=this.value" oninput="onW1Input(this,${bi},${ei})"')>=0,"set 1's weight box is wired to carry; later boxes aren't");
+ok(SRC.indexOf('if(st.i===0) carryWeight(st.bi,st.ei,prevW,w.value);')>=0,"set mode's Done on set 1 carries too");
+ok(SRC.indexOf('if(s1&&s1.value!==""&&carryWeight(bi,ei,null,s1.value)) onSetInput();')>=0,"...and so does + Set");
+/* Finish: a carried weight on a set with no reps wasn't lifted, so it saves empty. */
+resetState();
+fillForm({"w_0_0_0":"185","r_0_0_0":"5","w_0_0_1":"185","r_0_0_1":"5","w_0_0_2":"185","r_0_0_2":"","w_0_0_3":"175","r_0_0_3":""});
+var CE=collectEntries({blocks:[{ex:[{key:"Rack Pull",n:"Rack Pull",sets:4}]}]})[0];
+eq(JSON.stringify(CE.sets.map(function(x){return x.w+"x"+x.r;})),'["185x5","185x5","x","175x"]',"a carried, unlifted set saves empty; a hand-typed weight is kept");
+fillForm({"w_0_0_0":"30","r_0_0_0":"","w_0_0_1":"30","r_0_0_1":""});
+eq(collectEntries({blocks:[{ex:[{key:"Dead Hang",n:"Dead Hang",sets:2}]}]})[0].sets[1].w,"30","...but not Dead Hang, whose seconds live in the weight box");
+resetState();
+
+section("Screen space — number pads and the focused row");
+ok(/<input inputmode="decimal" placeholder="\$\{pw\|\|'wt'\}" id="w_/.test(SRC),"weight boxes: decimal pad");
+ok(SRC.indexOf('<input inputmode="numeric" pattern="[0-9]*" placeholder="${pr||ex.rUnit||\'reps\'}" id="r_')>=0,"reps boxes: numeric pad (pattern too, for older iOS)");
+ok(SRC.indexOf('<input id="fW" inputmode="decimal"')>=0&&SRC.indexOf('<input id="fR" inputmode="numeric"')>=0,"...set mode's boxes too");
+ok(SRC.indexOf('document.getElementById("main").addEventListener("focusin",e=>{')>=0&&SRC.indexOf("setTimeout(()=>{ if(document.activeElement===t) scrollSetRowToTop(row); },300);")>=0,"a focused set box scrolls its row to the top, after iOS's own keyboard scroll");
+ok(SRC.indexOf("body.kb-open main{padding-bottom:60vh}")>=0,"...with room below so the last rows can get there");
+
+section("Screen space — the dock's how-it-works line");
+loadRegions(region("const TIPS_KEY=","/* Day-header info boxes."));
+if(typeof ivtDockBtnHtml!=="function") ivtDockBtnHtml=function(){ return ""; };
+resetState(); dockTipFirst=null; dockTipOpen=false;
+var DK1=dockIdleHtml();
+ok(DK1.indexOf("Reach your equipment")>=0&&DK1.indexOf('class="dock-idle"')>=0,"first time: the line shows in full");
+eq(tipsCfg().dockSeen,true,"...and is remembered as seen");
+ok(dockIdleHtml().indexOf("Reach your equipment")>=0,"...it stays up for the rest of that visit");
+dockTipFirst=null; /* a later visit */
+var DK2=dockIdleHtml();
+ok(DK2.indexOf("Reach your equipment")<0&&DK2.indexOf('class="dock-idle tip"')>=0&&DK2.indexOf(">ⓘ</button>")>0,"later visits: only the ⓘ");
+DOM.dock={id:"dock",innerHTML:""}; document.querySelector=function(){ return {}; };
+toggleDockTip(); ok(DOM.dock.innerHTML.indexOf("Reach your equipment")>=0,"tapping ⓘ shows it");
+toggleDockTip(); ok(DOM.dock.innerHTML.indexOf("Reach your equipment")<0,"...and again hides it");
+ok(SRC.indexOf('<div class="dock" id="dock"></div>')>=0&&(SRC.match(/Reach your equipment/g)||[]).length===1,"the line lives in one place, not hard-coded in three");
+ok(SRC.indexOf(".dock:has(> .dock-idle.tip){left:auto; right:12px;")>=0,"hidden, the dock is no bar — just the ⓘ at the right");
+delete document.querySelector; resetState();
+
 /* ---------------------------------------------------------------- result */
 print("\n"+(FAILED?"FAILED — "+FAILED+" of "+CHECKS+" checks":"OK — all "+CHECKS+" checks passed"));
 print(FAILED?"RESULT:FAIL":"RESULT:OK");
