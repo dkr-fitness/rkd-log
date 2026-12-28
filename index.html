@@ -679,10 +679,10 @@ const EQ={
  meso03Sat:"Leg press machine · DB (single-leg RDL) · open floor (backward lunges) · cable + rope (face pull) · sled or treadmill · bike or treadmill (optional cooldown)",
  meso04Mon:"Light band (pull-aparts) · rack pull station with DBs and a flat bench beside it · DBs (Bulgarian split squat) · cable or band (Pallof)",
  meso04Wed:"Rack near the rig's C handles · wall (scap slides) · band for assisted pull-ups · cable station with two pulleys — high for the pressdown, eye level for the face pull",
- meso04Fri:"Light DBs (Y-raise) · barbell (RDL) with DBs and a bench set one notch of decline (~15°) beside it · cable or DB (neutral-grip row) · mat (dead bug)",
+ meso04Fri:"Light DBs (Y-raise) · barbell (RDL) with DBs and a bench set one notch of decline (~15°) beside it · cable or DB (neutral-grip row) · mat (dead bug) · weeks 3–8: the rig's C handles (pull-up practice), band if your week 1 max was under 5",
  meso04Tue:"Bike, stair climber, treadmill or incline walk (by week) · open floor · light KB or DB on carry and deadlift weeks · band (Pallof walkout, some weeks)",
  meso04Thu:"The week's first three Tuesday stations (green/yellow) or a treadmill (red) · open floor or mat · rack post (deep squat, C: lat stretch) · band or strap (B: hamstring floss) · foam roller and a doorway (C)",
- meso04Sat:"Assault or upright bike · sled or treadmill · incline treadmill · light DBs, box, KB (by week) · from week 3: bench + bar (hip thrust) and leg press machine"};
+ meso04Sat:"Assault or upright bike · sled or treadmill · incline treadmill · light DBs, box, KB (by week) · weeks 3–7: 45° back extension bench (10 / 25 lb plate from week 5; cable for pull-throughs if it's taken) and leg press machine"};
 // Mesocycle 01 (rebuild block) — a fixed 3-week structure
 // running 8/17–9/6. Its own week phase is computed from
 // the real calendar date, deliberately independent of weekSel (which is the OLD 8-week
@@ -899,8 +899,9 @@ const MESO04_THU_CARDIO={
 /* Meso 03's mobility routines, rotated by Meso 04's week: A 1/4/7 · B 2/5/8 · C 3/6/9. */
 const meso04ThuAuto=()=>"ABC"[(((meso04Week()-1)%3)+3)%3];
 /* Saturday: hard conditioning, 40 s on / 20 s off, 1 min to switch. Weeks 1–2 run the same five
-   stations, 5 rounds each; weeks 3–8 add the strength piece first and run 3 rounds of a weekly
-   list; the Deload week reuses week 8's list at RPE 6, no strength piece. */
+   stations, 5 rounds each; weeks 3–7 add the strength piece first and run 3 rounds of a weekly
+   list; week 8 is the retest — week 1's five stations, 5 rounds, no strength piece; the Deload
+   week runs week 1's five stations too, 3 rounds at RPE 6, no strength piece. */
 const MESO04_SAT_INFO="Mostly WHOOP Z4 (159–171 bpm) · Z3 (145–158) is fine on leg stations and early rounds · Z5 (172+) is bike only, and brief · RPE about 8. WHOOP is the source of truth, BFT classes included. Any Saturday can swap in a BFT class.";
 const M4S={bike:"Assault bike (legs drive, hands light)",sled:"Sled push, arms straight",tread:"Incline treadmill power walk or jog, 10–12%",
   upbike:"Upright bike (hands light)",box:"Box step-ups",kbdl:"Light KB deadlift (arms straight)"};
@@ -911,15 +912,23 @@ const MESO04_SAT_STATIONS={
  4:[M4S.upbike,M4S.box,M4S.tread,M4S.kbdl,"Lateral shuffle"],
  5:[M4S.bike,M4S.sled,"Treadmill jog (1–2%)","Reverse lunge","Low squat jumps"],
  6:[M4S.upbike,M4S.box,M4S.tread,M4S.sled,"Carioca"],
- 7:[M4S.bike,"Walking lunge",M4S.tread,M4S.kbdl,"Skater bounds"],
- 8:[M4S.bike,M4S.sled,M4S.tread,M4S.box,"Lateral shuffle"]};
-const meso04SatStations=()=>{ const w=meso04Week(); return MESO04_SAT_STATIONS[w<=2?1:w>=9?8:w]; };
-/* Pull-up max for a week of Meso 04: the most reps in any one Pull-Up set logged that week (the
-   week 1 test, the week 8 retest). null = nothing logged; 0 counts — a logged "0" is a result. */
+ 7:[M4S.bike,"Walking lunge",M4S.tread,M4S.kbdl,"Skater bounds"]};
+/* Weeks 1–2, the week 8 retest and the Deload all run week 1's list. */
+const meso04SatStations=()=>{ const w=meso04Week(); return MESO04_SAT_STATIONS[w<=2||w>=8?1:w]; };
+/* Saturday's strength piece, weeks 3–7: 45° back extension (glute bias) ⇄ leg press. */
+const BACKEXT_CUE="Glute bias · toes out · hips just over the pad · slight upper-back round · squeeze glutes at top, no low-back arch · weight hugged to chest, arms crossed";
+const meso04BackExtRx=wk=>wk<=4?"3 × 12 · bodyweight":wk===5?"3 × 10 · hold 10 lb at chest":"3 × 10 · hold 25 lb at chest";
+/* Friday's pull-up practice, weeks 3–8: 2 × half the week 1 max, or band-assisted 2 × 5 under 5. */
+const FRI_PULLUP_CUE="C handles · easy, well short of failure · skip if Wednesday's pull-ups bothered the elbow · first block to drop on a late morning";
+/* The R vs L check on the goal lifts' last set. */
+const RL_CHECK_CUE="Last set: note R vs L reps if they differ (e.g. R8 L9)";
+/* Pull-up max for a week of Meso 04: the most reps in any one Pull-Up set logged that week on
+   Wednesday (the week 1 test, the week 8 retest). null = nothing logged; 0 counts — a logged "0" is a result. */
 function pullupMaxIn(week){
   let best=null;
   (typeof loadLogs==="function"?loadLogs():[]).forEach(l=>{
     const b=blockOf(l); if(b.id!=="meso04"||b.week!==week) return;
+    if(l.day&&l.day!=="meso04Wed") return; /* Friday's practice sets share the key; the test is Wednesday's */
     (l.entries||[]).forEach(e=>{ if(e.key!=="Pull-Up") return;
       e.sets.forEach(s=>{ const t=String(s.r==null?"":s.r).trim(), r=parseFloat(t); if(t!==""&&r>=0&&(best==null||r>best)) best=r; }); });
   });
@@ -1801,6 +1810,21 @@ FORM_GLOSSARY["Scap Pull-Up"]={
   injuryNotes:[
    "Any tingling: stop, and treat the pull-ups that follow the same way.",
    "<i>From RKD_Mesocycle_04.md; not clinician-reviewed.</i>"]};
+/* Meso 04's Saturday glute move, weeks 3–7. The user's own cue, not clinician-reviewed. */
+FORM_GLOSSARY["45° Back Extension"]={
+  name:"45° Back Extension (glute bias)",
+  setup:[
+   "Toes out, hips just over the pad.",
+   "Weight hugged to the chest, arms crossed (bodyweight in weeks 3–4, 10 lb in week 5, 25 lb in weeks 6–7)."],
+  execution:[
+   "Slight upper-back round. Squeeze the glutes at the top.",
+   "No low-back arch at the top: the glutes finish the rep, not the lower back."],
+  checkpoints:[
+   "✅ Glutes doing the work; ✅ hips stay just over the pad",
+   "❌ Arching the low back to get higher"],
+  injuryNotes:[
+   "Alt if the bench is taken: cable pull-through 3 × 12.",
+   "<i>From RKD_Mesocycle_04.md; not clinician-reviewed.</i>"]};
 function formRefSection(title,items,ordered){
   if(!items||!items.length) return "";
   const tag=ordered?"ol":"ul";
@@ -2171,18 +2195,19 @@ function getSession(w,day){
     if(day==="meso04Mon"){
       const rp=main({Baseline:[3,"6–8","~195 lb"],Volume:[3,"5","205 lb"],Performance:[3,"5","215 lb"],Deload:[2,"5","~185 lb (~85% of week 8)"]},"double overhand"+PAIR("rack pull","bench"));
       const bp=wk===1?{sets:1,rx:"1 × 8 @ RPE 7 · test: ramp up from the 40s (not logged) to a set of 8 at RPE 7 — that weight is X, your working weight from week 2 · flat bench, stop at 90° elbow flexion · log one DB's weight"}
-        :acc({Baseline:[3,"3 × 8 @ X (week 1's set of 8)"],Volume:[3,"3 × 8–10 @ X · +5 lb once every set hits 10"],
+        :acc({Baseline:[3,"3 × 8 @ X (week 1's set of 8)"],Volume:[4,"4 × 8–10 @ X · +5 lb once every set hits 10"],
               Performance:[3,"3 × 6–8 @ end-of-Volume weight + 5 lb"],Deload:[2,"2 × 4–6 @ week 8's weight · 2 reps short of usual"]},
              "flat bench, stop at 90° elbow flexion · log one DB's weight"+PAIR("rack pull","bench"));
       const bss=acc({Baseline:[2,"2 × 8/leg @ 40 lb"],Volume:[3,"3 × 8/leg @ 40 lb"],Performance:[2,"2 × 8/leg @ 45 lb"],Deload:[2,"2 × 8/leg @ 40 lb"]},"right → left → rest"+SS("Split squat","Pallof")),
             pf=acc({Baseline:[2,"2 × 10/side"],Volume:[3,"3 × 10/side"],Performance:[3,"3 × 10/side"],Deload:[2,"2 × 10/side"]},"neutral grip, static hold · right → left"+SS("Split squat","Pallof"));
-      return {name:"MONDAY — Hinge + Press", type:"lift", blocks:[
+      return {name:"MONDAY — Hinge + Press", type:"lift",
+       top:wk===8?["<b>Checkpoint:</b> note WHOOP Age, VO₂ max, resting HR, and right/left upper-arm measurements in today's note."]:undefined, blocks:[
        {letter:"W",t:"Activation",mins:4,bells:2,ex:[
          {key:"Band Pull-Aparts",n:"Band Pull-Aparts",rx:"2 × 15 · light, first in session",sets:2}]},
        // Rack set → rest → bench set → rest: one bell per pair.
        m3blk("A","Rack Pull + DB Bench",240,Math.max(rp.sets,bp.sets),[
          {key:"Rack Pull",n:"Rack Pull",rx:rp.rx,sets:rp.sets,plates:true,ramps:RAMPS},
-         {key:"DB Bench Press (90°)",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"DB Bench Press",rx:bp.rx,sets:bp.sets}]),
+         {key:"DB Bench Press (90°)",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"DB Bench Press",rx:bp.rx,sets:bp.sets,note:RL_CHECK_CUE}]),
        m3blk("B","Split Squat + Pallof",225,Math.max(bss.sets,pf.sets),[
          {key:"Bulgarian SS",n:"Bulgarian Split Squat",rx:bss.rx,sets:bss.sets},
          {key:"Pallof",n:"Pallof Press",rx:pf.rx,sets:pf.sets}])]};
@@ -2214,20 +2239,30 @@ function getSession(w,day){
       const rdl=main({Baseline:[3,"6–8","~150 lb"],Volume:[3,"5","160 lb"],Performance:[3,"5","165 lb"],Deload:[2,"5","~140 lb (~85% of week 8)"]},"barbell"+PAIR("RDL","decline press"));
       const DEC="one notch of decline (~15°), stop at 90° elbow flexion · log one DB's weight";
       const dp=wk===1?{sets:1,rx:"1 × 10 @ RPE 7 · test: ramp up from ~30s (not logged) to a set of 10 at RPE 7 — that weight is Y, your working weight from week 2 · "+DEC}
-        :acc({Baseline:[3,"3 × 10 @ Y (week 1's set of 10)"],Volume:[3,"3 × 10–12 @ Y · +5 lb once every set hits 12"],
+        :acc({Baseline:[3,"3 × 10 @ Y (week 1's set of 10)"],Volume:[4,"4 × 10–12 @ Y · +5 lb once every set hits 12"],
               Performance:[3,"3 × 8–10 @ end-of-Volume weight + 5 lb"],Deload:[2,"2 × 6–8 @ week 8's weight · 2 reps short of usual"]},DEC+PAIR("RDL","decline press"));
       const ngr=acc({Baseline:[3,"3 × 8–10/side @ 60 lb"],Volume:[3,"3 × 10–12/side @ 60 lb · 65 lb once all hit 12"],Performance:[3,"3 × 8/side @ 65 lb"],Deload:[2,"2 × 6/side @ 65 lb · 2 reps short of usual"]},
               "single-arm, right → left · sit tall ~90°, no rocking · stop at first sign of pain"+SS("Row","Dead bug")),
             db=acc({Baseline:[3,"3 × 8/side"],Volume:[3,"3 × 10/side"],Performance:[3,"3 × 10/side"],Deload:[2,"2 × 8/side"]},"ribs down, slow"+SS("Row","Dead bug"));
-      return {name:"FRIDAY — Hinge + Lower Chest", type:"lift", blocks:[
+      const blocks=[
        {letter:"W",t:"Activation",mins:4,bells:2,ex:[
          {key:"Prone Y-Raises",n:"Prone Y-Raises",rx:"2 × 15 @ 2.5 lb · light, first in session",sets:2}]},
        m3blk("A","RDL + Decline Press",240,Math.max(rdl.sets,dp.sets),[
          {key:"Romanian Deadlift (DB)",n:"Romanian Deadlift (barbell)",rx:rdl.rx,sets:rdl.sets,plates:true,ramps:RAMPS},
-         {key:"Decline DB Press",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"Slight Decline DB Press",rx:dp.rx,sets:dp.sets}]),
+         {key:"Decline DB Press",prog:P==="Volume"?"acc":undefined,formKey:"Chest Press",n:"Slight Decline DB Press",rx:dp.rx,sets:dp.sets,note:RL_CHECK_CUE}]),
        m3blk("B","Row + Dead Bug",225,Math.max(ngr.sets,db.sets),[
-         {key:"Neutral-Grip Row",prog:P==="Volume"?"acc":undefined,n:"SA Neutral-Grip Row",rx:ngr.rx,sets:ngr.sets},
-         {key:"Bird Dog",n:"Dead Bug",rx:db.rx,sets:db.sets}])]};
+         {key:"Neutral-Grip Row",prog:P==="Volume"?"acc":undefined,n:"SA Neutral-Grip Row",rx:ngr.rx,sets:ngr.sets,note:RL_CHECK_CUE},
+         {key:"Bird Dog",n:"Dead Bug",rx:db.rx,sets:db.sets}])];
+      /* Weeks 3–8: optional pull-up practice on Wednesday's key. Optional = left out of the plan
+         total unless done (planScore), so skipping it never costs the medal. */
+      if(wk>=3&&wk<=8){
+        const M=pullupMaxIn(1), band=M!=null&&M<5;
+        const rx=band?"2 × 5 band-assisted · week 1 max "+M+" (under 5)"
+          :"2 × "+(M!=null?Math.floor(M/2)+" · half your week 1 max ("+M+")":"half your week 1 max (band-assisted 2 × 5 if it was under 5) · no week 1 test logged yet");
+        blocks.push(m3blk("C","Pull-Up Practice (optional)",120,2,[
+          {key:band?"Band-Assisted Pull-Up":"Pull-Up",n:band?"Band-Assisted Pull-Up (C handles)":"Pull-Up (C handles)",rx:rx+" · optional",sets:2,optional:true,note:FRI_PULLUP_CUE}]));
+      }
+      return {name:"FRIDAY — Hinge + Lower Chest", type:"lift", blocks};
     }
     if(day==="meso04Tue"){
       return {name:"ZONE 2 STATIONS — Optional", type:"stations", info:MESO04_TUE_INFO, blocks:[
@@ -2246,15 +2281,21 @@ function getSession(w,day){
           {key:x[0],n:x[0],rx:x[2],sets:x[1],rUnit:x[3]||undefined,note:x[4]}]})))};
     }
     if(day==="meso04Sat"){
-      const strength=wk>=3&&!DL4, rounds=wk<=2?5:3, o={work:40,rest:20,rounds};
+      const retest=wk===8, strength=wk>=3&&!retest&&!DL4, rounds=wk<=2||retest?5:3, o={work:40,rest:20,rounds};
       const blocks=[{letter:"W",t:"Warm-up",mins:5,bells:1,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building up",sets:0}]}];
-      // Strength first (~10–12 min): hip thrust ⇄ leg press, one bell per pair.
-      if(strength) blocks.push(m3blk("A","Strength · Hip Thrust + Leg Press",210,3,[
-        {key:"Hip Thrust",n:"Hip Thrust",rx:"3 × 8–10 · start 80–100 lb · full hip extension, pause at top"+SS("Hip thrust","Leg press"),sets:3,plates:true},
-        {key:"Leg Press",n:"Leg Press",rx:"3 × 10 @ 220–230 lb · full depth · tailbone stays on pad"+SS("Hip thrust","Leg press"),sets:3,plates:true,ramps:[.5]}]));
-      meso04SatStations().forEach((n,i)=>blocks.push(station(String.fromCharCode(66+i-(strength?0:1)),"Station "+(i+1),n,o,M4S_NOTES[n])));
+      // Strength first (~10–12 min): 45° back extension ⇄ leg press, one bell per pair.
+      if(strength) blocks.push(m3blk("A","Strength · Back Extension + Leg Press",210,3,[
+        {key:"45° Back Extension",n:"45° Back Extension",rx:meso04BackExtRx(wk)+SS("Back extension","Leg press"),sets:3,note:BACKEXT_CUE},
+        {key:"Leg Press",n:"Leg Press",rx:"3 × 10 @ 220–230 lb · full depth · tailbone stays on pad"+SS("Back extension","Leg press"),sets:3,plates:true,ramps:[.5]}]));
+      const SETTINGS="log machine settings (bike cal/watts, treadmill speed + incline, sled load) for the week 8 retest";
+      meso04SatStations().forEach((n,i)=>blocks.push(station(String.fromCharCode(66+i-(strength?0:1)),"Station "+(i+1),n,o,
+        [M4S_NOTES[n],wk===1?"Week 1: "+SETTINGS+".":retest?"Same machine settings as week 1.":""].filter(Boolean).join(" ")||undefined)));
       blocks.push({letter:"Z",t:"Cooldown",mins:3,bells:1,stCool:true,ex:[{n:"Easy bike or walk",rx:"3:00 · easy, let HR come down",sets:0}]});
-      return {name:"SATURDAY · HARD — Conditioning", type:"lift", info:MESO04_SAT_INFO+(DL4?" Deload week: RPE 6, no strength piece.":""), blocks};
+      const top=[];
+      if(wk===1) top.push("<b>Week 1:</b> "+SETTINGS+".");
+      if(wk===4) top.push("<b>BFT class day:</b> go to a class, wear WHOOP. The session below is the fallback.");
+      if(retest) top.push("<b>Retest:</b> week 1's five stations, 5 rounds each, 40/20, no strength block · same machine settings as week 1.");
+      return {name:"SATURDAY · HARD — Conditioning", type:"lift", top:top.length?top:undefined, info:MESO04_SAT_INFO+(DL4?" Deload week: RPE 6, no strength piece.":""), blocks};
     }
   }
   if(day==="upper"){
@@ -2553,6 +2594,9 @@ function planScore(entries,lastOf){
   let done=0,total=0,prog=0;
   entries.forEach(e=>{
     const rx=e.programmed||e.sets.length, sym=e.symptoms||[];
+    /* Optional work (Meso 04's Friday pull-ups) counts only the sets done, on both sides, so
+       skipping it never costs the medal and no progression is read off it. */
+    if(e.optional){ const d=Math.min(rx,e.sets.filter(s=>parseFloat(s.r)>0).length); done+=d; total+=d; return; }
     total+=rx;
     done+=sym.some(x=>x.resolved!==true)?rx:Math.min(rx,e.sets.filter(s=>parseFloat(s.r)>0).length);
     if(sym.length) return;
@@ -2668,6 +2712,7 @@ function lastNoteFor(key){
   if(!key||NO_LAST_TIME.includes(key)) return "";
   const logs=loadLogs();
   for(let i=logs.length-1;i>=0;i--){
+    if(skipForLast(logs[i],key)) continue;
     const e=(logs[i].entries||[]).find(x=>x.key===key);
     if(e&&(e.sets.some(s=>s.w||s.r)||(e.symptoms||[]).length||e.note)) return e.note||"";
   }
@@ -4273,10 +4318,14 @@ function setView(v){
 function lastFor(key,logs){
   if(NO_LAST_TIME.includes(key)) return null;
   logs=logs||loadLogs();
-  for(let i=logs.length-1;i>=0;i--){const e=(logs[i].entries||[]).find(x=>x.key===key);
+  for(let i=logs.length-1;i>=0;i--){ if(skipForLast(logs[i],key)) continue; const e=(logs[i].entries||[]).find(x=>x.key===key);
     if(e&&e.sets.some(s=>s.w||s.r))return e.sets;}
   return null;
 }
+/* Meso 04: Friday's optional pull-up practice shares Wednesday's keys. On Wednesday, Last time
+   (and so the progression check and the hints) reads Wednesday logs only. Symptoms aren't
+   filtered — a Friday elbow flag should still show on Wednesday. */
+function skipForLast(log,key){ return (key==="Pull-Up"||key==="Band-Assisted Pull-Up")&&curDay()==="meso04Wed"&&log.day!=="meso04Wed"; }
 function rpeNoteSaveHtml(){
   if(viewWeeks) return ""; /* RPE, strain, notes and Finish belong to today's session */
   let h=`<div class="notecard"><label>Session RPE</label><div class="rpe-row">`;
@@ -4467,6 +4516,8 @@ function render(){
   }
 
   /* ---- Lifting days ---- */
+  /* Meso 04's dated lines (checkpoint, BFT class day, Saturday retest): first on the page. */
+  (s.top||[]).forEach(t=>{ h+=`<div class="meta warn">${t}</div>`; });
   if(s.retest) h+=`<div class="meta warn"><b>Deload retest:</b> ${s.retest.replace(/^Retest: /,"")}</div>`;
   h+=summaryCardHtml(s,day,w);
   /* Meso 04's Saturday: its HR target stays on show, not behind How it runs. */
@@ -4807,6 +4858,7 @@ function sessionEntries(s){
         sets.push({w:carried?"":wv,r:rv});}
       const rec={key:ex.key,name:ex.n,rx:ex.rx||"",sets};
       if(extra>0){ rec.extra=extra; rec.programmed=ex.sets; }
+      if(ex.optional) rec.optional=true;
       const sym=painFor(bi,ei); if(sym.length) rec.symptoms=sym.map(e=>Object.assign({},e));
       const xn=exNoteFor(bi,ei).trim(); if(xn) rec.note=xn;
       entries.push(rec);}}));

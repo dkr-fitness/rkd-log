@@ -28,7 +28,7 @@ Built Dec 18, 2026. Companion to the project doc `claude/meso-04-planning-notes.
 | Wed | Back squat + pull-ups |
 | Thu | Easy: short stations round + mobility (WHOOP-gated) |
 | Fri | RDL + decline DB press (lower chest) · row |
-| Sat | Hard conditioning, Summit-style. Strength piece added from week 3. Any Saturday can swap in a BFT class. |
+| Sat | Hard conditioning, Summit-style. Strength piece weeks 3–7, retest in week 8. Any Saturday can swap in a BFT class (week 4 is a planned class day). |
 | Sun | CS4 coaching prep + HEP |
 
 ## Monday — Hinge + Press
@@ -41,11 +41,15 @@ Warm-up (HEP): band pull-aparts 2 × 15
 | Exercise | Baseline (wk 1–2) | Volume (wk 3–5) | Performance (wk 6–8) |
 |---|---|---|---|
 | Rack pull (double overhand) | 3 × 6–8 @ ~195 | 3 × 5 @ 205 | 3 × 5 @ 215 |
-| DB bench press (flat, stop at 90°) | Wk 1: ramp from 40s to a set of 8 @ RPE 7 → that's **X**. Wk 2: 3 × 8 @ X | 3 × 8–10 @ X; +5 lb once every set hits 10 | 3 × 6–8 @ end-of-Volume weight + 5 |
+| DB bench press (flat, stop at 90°) | Wk 1: ramp from 40s to a set of 8 @ RPE 7 → that's **X**. Wk 2: 3 × 8 @ X | **4** × 8–10 @ X; +5 lb once every set hits 10 | 3 × 6–8 @ end-of-Volume weight + 5 |
 | Bulgarian split squat | 2 × 8/leg @ 40 | 3 × 8/leg @ 40 | 2 × 8/leg @ 45 |
 | Pallof press | 2 × 10/side | 3 × 10/side | 3 × 10/side |
 
-Hip thrust and suitcase carries are off Monday. Hip thrust moves to Saturday from week 3.
+Hip thrust and suitcase carries are off Monday. (Hip thrust was planned for Saturday from week 3; the 45° back extension replaced it, Dec 27.)
+
+DB bench press, last set: note R vs L reps if they differ (e.g. R8 L9).
+
+**Checkpoint, Mon Feb 15 (week 8):** note WHOOP Age, VO₂ max, resting HR, and right/left upper-arm measurements in the session note.
 
 ## Wednesday — Squat + Pull-up
 
@@ -92,15 +96,20 @@ Warm-up (HEP): prone Y-raises 2 × 15 @ 2.5
 
 **A: RDL ⇄ Slight decline DB press** (one notch of decline, about 15°, stop at 90°)
 **B: Single-arm neutral-grip row ⇄ Dead bug**
+**C (weeks 3–8, optional): Pull-up practice**
 
 | Exercise | Baseline (wk 1–2) | Volume (wk 3–5) | Performance (wk 6–8) |
 |---|---|---|---|
 | RDL (barbell) | 3 × 6–8 @ ~150 | 3 × 5 @ 160 | 3 × 5 @ 165 |
-| Decline DB press | Wk 1: ramp from ~30s to a set of 10 @ RPE 7 → that's **Y**. Wk 2: 3 × 10 @ Y | 3 × 10–12 @ Y; +5 once every set hits 12 | 3 × 8–10 @ end-of-Volume weight + 5 |
+| Decline DB press | Wk 1: ramp from ~30s to a set of 10 @ RPE 7 → that's **Y**. Wk 2: 3 × 10 @ Y | **4** × 10–12 @ Y; +5 once every set hits 12 | 3 × 8–10 @ end-of-Volume weight + 5 |
 | SA neutral-grip row | 3 × 8–10/side @ 60 | 3 × 10–12/side @ 60; 65 once all hit 12 | 3 × 8/side @ 65 |
 | Dead bug | 3 × 8/side | 3 × 10/side | 3 × 10/side |
 
 Step-ups and suitcase carries are off Friday.
+
+Decline DB press and SA neutral-grip row, last set: note R vs L reps if they differ (e.g. R8 L9).
+
+**Block C, pull-up practice (weeks 3–8, not in the Deload):** Pull-up (same key as Wednesday), 2 × half the week 1 max, rounded down. If that max was under 5: band-assisted 2 × 5. Cue: C handles · easy, well short of failure · skip if Wednesday's pull-ups bothered the elbow · first block to drop on a late morning. Optional: skipping it doesn't cost the medal.
 
 ## Saturday — Hard Conditioning (Summit-style)
 
@@ -108,7 +117,7 @@ Target: **mostly WHOOP Z4 (159–171 bpm)**. Z3 (145–158) is fine on leg stati
 
 Every Saturday: 5 min easy bike warm-up first, 3 min cooldown at the end.
 
-**Weeks 1–2 (Baseline): cardio only, the same five stations both weeks.** 5 rounds per station, then move on: about 29 min. In week 2, compare average HR and how fast it drops between rounds.
+**Weeks 1–2 (Baseline): cardio only, the same five stations both weeks.** 5 rounds per station, then move on: about 29 min. In week 2, compare average HR and how fast it drops between rounds. **Week 1:** log machine settings (bike cal/watts, treadmill speed + incline, sled load) for the week 8 retest.
 
 1. Assault bike (legs drive, hands light): the one spot HR can climb into Z5
 2. Sled push, arms straight (or treadmill push: motor on, 0.8 mph)
@@ -116,8 +125,8 @@ Every Saturday: 5 min easy bike warm-up first, 3 min cooldown at the end.
 4. Light DB step-ups (~15s), alternating legs
 5. Skater bounds (bodyweight)
 
-**Weeks 3–8: strength first (~10–12 min), then stations (~19 min).**
-- Strength: hip thrust 3 × 8–10 (start 80–100) ⇄ leg press 3 × 10 @ 220–230
+**Weeks 3–7: strength first (~10–12 min), then stations (~19 min).**
+- Strength: **45° back extension** (glute bias, its own key) ⇄ leg press 3 × 10 @ 220–230. Back extension: wk 3–4 3 × 12 · bodyweight · wk 5 3 × 10 · hold 10 lb at chest · wk 6–7 3 × 10 · hold 25 lb at chest. Cue: glute bias · toes out · hips just over the pad · slight upper-back round · squeeze glutes at top, no low-back arch · weight hugged to chest, arms crossed. Alt if the bench is taken: cable pull-through 3 × 12.
 - Stations: 5 stations × **3 rounds** each, 40/20. Stations change weekly:
 
 | Week | Stations |
@@ -127,7 +136,9 @@ Every Saturday: 5 min easy bike warm-up first, 3 min cooldown at the end.
 | 5 | Assault bike · Sled push · Treadmill jog (1–2%) · Reverse lunge · Low squat jumps |
 | 6 | Upright bike · Box step-ups · Incline treadmill · Sled push · Carioca |
 | 7 | Assault bike · Walking lunge · Incline treadmill · Light KB deadlift · Skater bounds |
-| 8 | Assault bike · Sled push · Incline treadmill · Box step-ups · Lateral shuffle |
+| 8 | **Retest (Sat Feb 20):** week 1's five stations, 5 rounds each, 40/20, no strength block · same machine settings as week 1 |
+
+**Week 4 (Sat Jan 23): BFT class day.** Go to a class, wear WHOOP. The normal week 4 session stays in the app as the fallback.
 
 ## Tuesday & Thursday — Easy Days
 
@@ -147,7 +158,7 @@ WHOOP gate: **green or yellow → Zone 2 stations · red → treadmill walk**. C
 - Main lifts: 2 × 5 at ~85% of the week 8 weight
 - Goal lifts (bench, decline, row): 2 sets at the week 8 weight, 2 reps short of usual
 - Pull-ups: 2 × half of the new max
-- Saturday: 5 stations × 3 rounds at RPE 6, no strength piece
+- Saturday: week 1's five stations × 3 rounds, 40/20, at RPE 6, no strength piece
 - Tue/Thu: walk or easy stations
 
 ## Timing Estimates (after HEP)
@@ -174,6 +185,18 @@ WHOOP gate: **green or yellow → Zone 2 stations · red → treadmill walk**. C
 - **Saturday HR.** If 40/20 never holds Z4, go to 45 s on / 15 s off.
 
 ---
+
+## Changes, Dec 27 (before week 1)
+
+1. Saturday strength piece (weeks 3–7): 45° back extension replaces hip thrust, paired with leg press.
+2. Volume weeks 3–5: DB bench 4 × 8–10, decline DB press 4 × 10–12.
+3. Friday Block C, weeks 3–8: optional pull-up practice.
+4. R vs L rep note on the last set of DB bench, decline press, SA row.
+5. Checkpoint Mon Feb 15; week 1 Saturday logs machine settings.
+6. Week 4 Saturday (Jan 23) is a BFT class day.
+7. Week 8 Saturday (Feb 20) is the conditioning retest.
+8. Deload Saturday (week 9) runs week 1's five stations, 3 rounds each, RPE 6.
+9. Wednesday's pull-up "Last time" and progression read Wednesday sessions only, so Friday's practice sets don't count toward them.
 
 ## Claude Code handoff #1: add Meso 04
 
