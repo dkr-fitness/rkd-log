@@ -501,15 +501,15 @@ body.st-live #dock:has(> .dock-idle){display:none} /* "press ▶ on that block" 
 .stn-play b{display:block; font-family:var(--disp); font-size:24px; letter-spacing:.04em; text-transform:uppercase}
 .stn-play small{display:block; font-size:13px; color:var(--muted); margin-top:2px}
 .stn-card{position:sticky; z-index:5; margin:0 0 14px; padding:12px 14px; border-radius:14px; background:var(--surface); border:2px solid var(--line); display:flex; flex-direction:column; gap:6px}
-.stn-card.work{border-color:var(--green)} .stn-card.rest{border-color:var(--red)} .stn-card.warm,.stn-card.switch,.stn-card.cool,.stn-card.resume{border-color:var(--amber)} .stn-card.done{border-color:var(--green)}
+.stn-card.work{border-color:var(--green)} .stn-card.rest{border-color:var(--red)} .stn-card.warm,.stn-card.switch,.stn-card.move,.stn-card.cool,.stn-card.resume{border-color:var(--amber)} .stn-card.done{border-color:var(--green)}
 .stn-card.paused .stn-t{opacity:.45}
 .stn-top{display:flex; align-items:center; gap:10px}
 .stn-chip{font-family:var(--disp); font-weight:700; font-size:15px; letter-spacing:.1em; text-transform:uppercase; padding:3px 10px; border-radius:999px; background:var(--raised); color:var(--muted); white-space:nowrap}
 .stn-card.work .stn-chip,.stn-card.done .stn-chip{background:var(--green); color:var(--bg)} .stn-card.rest .stn-chip{background:var(--red); color:#fff}
-.stn-card.warm .stn-chip,.stn-card.switch .stn-chip,.stn-card.cool .stn-chip,.stn-card.resume .stn-chip{background:var(--amber); color:var(--bg)}
+.stn-card.warm .stn-chip,.stn-card.switch .stn-chip,.stn-card.move .stn-chip,.stn-card.cool .stn-chip,.stn-card.resume .stn-chip{background:var(--amber); color:var(--bg)}
 .stn-where{flex:1; min-width:0; text-align:right; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .stn-t{font-family:var(--disp); font-weight:700; font-size:80px; line-height:.9; text-align:center; font-variant-numeric:tabular-nums}
-.stn-card.work .stn-t{color:var(--green)} .stn-card.rest .stn-t{color:var(--pain)} .stn-card.warm .stn-t,.stn-card.switch .stn-t,.stn-card.cool .stn-t{color:var(--amber)}
+.stn-card.work .stn-t{color:var(--green)} .stn-card.rest .stn-t{color:var(--pain)} .stn-card.warm .stn-t,.stn-card.switch .stn-t,.stn-card.move .stn-t,.stn-card.cool .stn-t{color:var(--amber)}
 .stn-name{font-family:var(--disp); font-weight:700; font-size:22px; line-height:1.1; text-transform:uppercase; letter-spacing:.03em; text-align:center}
 .stn-dots{display:flex; justify-content:center; gap:8px}
 .stn-dots i{width:14px; height:14px; border-radius:50%; border:2px solid var(--input)}
@@ -886,9 +886,19 @@ const RIG_HANDLES="C = center angles (bases 10½″ apart, bending out — hands
 const PULLUP_CUE="C handles (center angles) · hands ~14–18″ · forearms vertical at top, elbows to ribs · stop at first ugly rep or any tingling · step down, never drop";
 const SCAP_PULLUP_CUE="C handles · quick reps, no long hang · shoulder blades down and back, elbows straight";
 /* Tuesday reuses Meso 03's station cards in order (its weeks 2–7, then round again); the Deload
-   week takes the three-station card. Thursday runs the first three of that week's Tuesday. */
+   week takes the three-station card. Thursday runs the first three of that week's Tuesday.
+   At most one lunge-pattern station per card (2026-12-30; step-ups count): card 2 had three
+   (rocket lunge, side lunge, step-ups) → lateral shuffle and light farmer carry; card 6 had two
+   (skater lunge, box step-ups) → carioca. From week 2 on, so week 1 (Dec 29, already run) keeps
+   the card it was trained on. Meso 03's own table is untouched. */
 const meso04TueCard=()=>{ const w=meso04Week(); return w>=9?8:((Math.max(1,w)-1)%6)+2; };
-const meso04TueStations=()=>MESO03_TUE_STATIONS[meso04TueCard()];
+const MESO04_TUE_SWAPS={
+ 2:{3:["Lateral shuffle","a hallway or clear floor"],4:["Light farmer carry","light DBs, or two light bags"]},
+ 6:{3:["Carioca","side shuffle if space is tight"]}};
+const meso04TueStations=()=>{
+  const c=meso04TueCard(), card=MESO03_TUE_STATIONS[c], sw=meso04Week()>1&&MESO04_TUE_SWAPS[c];
+  return sw?card.map((st,i)=>sw[i]||st):card;
+};
 const meso04ThuStations=()=>meso04TueStations().slice(0,3);
 const MESO04_TUE_INFO="Steady effort, not all-out: HR in WHOOP Z2 (132–144 bpm as of Dec 19), peak low Z3. Red recovery → walk 25–35 min instead. No rower, SkiErg, battle ropes, wall balls, ball slams, forearm planks or hand-loaded crawls (elbows). Carries light.";
 const MESO04_THU_RULE="Check WHOOP recovery first: green or yellow → 3 of this week's Tuesday stations, 20 s / 10 s × 8 (~14 min) · red → easy 15-min walk instead. Mobility either way (~15 min). Cap 25–35 min — Saturday is the only hard day.";
@@ -2266,7 +2276,7 @@ function getSession(w,day){
     }
     if(day==="meso04Tue"){
       return {name:"ZONE 2 STATIONS — Optional", type:"stations", info:MESO04_TUE_INFO, blocks:[
-        {letter:"W",t:"Warm-up",mins:5,bells:1,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building into Z2",sets:0}]}]
+        {letter:"W",t:"Warm-up",mins:5,bells:1,stMove:true,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building into Z2 · then 1:00 to move to station 1",sets:0}]}]
         .concat(meso04TueStations().map((st,i)=>station(String.fromCharCode(65+i),"Station "+(i+1),st[0],Z2STN,"Hotel: "+st[1])))};
     }
     if(day==="meso04Thu"){
@@ -2282,7 +2292,7 @@ function getSession(w,day){
     }
     if(day==="meso04Sat"){
       const retest=wk===8, strength=wk>=3&&!retest&&!DL4, rounds=wk<=2||retest?5:3, o={work:40,rest:20,rounds};
-      const blocks=[{letter:"W",t:"Warm-up",mins:5,bells:1,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building up",sets:0}]}];
+      const blocks=[{letter:"W",t:"Warm-up",mins:5,bells:1,stMove:true,ex:[{n:"Easy bike",rx:"one 5:00 countdown · easy, building up · then 1:00 to move to station 1",sets:0}]}];
       // Strength first (~10–12 min): 45° back extension ⇄ leg press, one bell per pair.
       if(strength) blocks.push(m3blk("A","Strength · Back Extension + Leg Press",210,3,[
         {key:"45° Back Extension",n:"45° Back Extension",rx:meso04BackExtRx(wk)+SS("Back extension","Leg press"),sets:3,note:BACKEXT_CUE},
@@ -3483,7 +3493,7 @@ function highlightSet(bi,setNo){
    Clock-based: the position is read off the wall clock (start, minus paused time, plus skips)
    and mapped onto a flat script of phases, so a throttled or briefly backgrounded tab catches up
    instead of drifting, and a reload can pick the run up again from a few numbers in the draft. */
-const STN_WORK=20, STN_REST=10, STN_ROUNDS=8, STN_SWITCH=60;
+const STN_WORK=20, STN_REST=10, STN_ROUNDS=8, STN_SWITCH=60, STN_MOVE=60;
 /* Coming back to a live run more than this long past its end asks instead of finishing (stTick). */
 const STN_LATE_SECS=600;
 /* The flat script, from the day's blocks — so the Deload week's 3 stations come with it. The last
@@ -3491,7 +3501,10 @@ const STN_LATE_SECS=600;
    stn ({work, rest, rounds}) sets its timing; without one it's Tuesday's 20/10 × 8. The warm-up is
    the set-less block right before station 1 (Tuesday's easy bike) — a lift block there (Meso 04
    Saturday's strength piece) means the warm-up ran on its own ▶ earlier. A block flagged stCool
-   right after the last station (Saturday's cooldown) runs as the last phase. */
+   right after the last station (Saturday's cooldown) runs as the last phase. A warm-up flagged
+   stMove (Meso 04's) is followed by a STN_MOVE-second "Move to <station 1>" phase, to get off the
+   warm-up bike; Meso 03's Tuesday has none, so its script stays 28:10. `after` names what follows
+   the last station: cooldown, mobility (Thursday's rows) or nothing. */
 const stnTiming=b=>Object.assign({work:STN_WORK,rest:STN_REST,rounds:STN_ROUNDS},b&&b.stn||{});
 function stationScript(blocks){
   const segs=[], stations=[]; let t=0;
@@ -3501,13 +3514,14 @@ function stationScript(blocks){
   const f=stations.length?stations[0].bi:-1, l=stations.length?stations[stations.length-1].bi:-1;
   const wb=f>0?blocks[f-1]:null, w=wb&&!(wb.ex||[]).some(ex=>ex.sets>0)?wb:null;
   const cb=l>=0?blocks[l+1]:null, c=cb&&cb.stCool?cb:null;
-  if(w&&w.mins) add("warm",w.mins*60,0,0);
+  if(w&&w.mins){ add("warm",w.mins*60,0,0); if(w.stMove&&stations.length) add("move",STN_MOVE,0,0); }
   stations.forEach((st,si)=>{
     if(si) add("switch",STN_SWITCH,si,0);
     for(let r=1;r<=st.rounds;r++){ add("work",st.work,si,r); if(r<st.rounds) add("rest",st.rest,si,r); }
   });
   if(c&&c.mins&&stations.length) add("cool",c.mins*60,stations.length-1,0);
-  return {segs,stations,total:t,warmName:w?(w.ex[0]&&w.ex[0].n)||"Warm-up":"",warmBi:w&&w.mins?f-1:-1,
+  const nb=l>=0?blocks[l+1]:null, after=c&&c.mins?"cooldown":nb&&/^Mobility/.test(nb.t||"")?"mobility":"";
+  return {segs,stations,total:t,after,warmName:w?(w.ex[0]&&w.ex[0].n)||"Warm-up":"",warmBi:w&&w.mins?f-1:-1,
           coolName:c?(c.ex[0]&&c.ex[0].n)||"Cooldown":"",coolBi:c&&c.mins&&stations.length?l+1:-1};
 }
 /* The block the runner's card sits above: the warm-up it plays, else station 1. */
@@ -3597,8 +3611,9 @@ function stTick(){
 function stCue(sc,g){
   const name=g.kind==="warm"?sc.warmName:g.kind==="cool"?sc.coolName:sc.stations[g.si].n;
   if(g.kind==="work"||g.kind==="warm"){ bell(); flashAlert("go"); }
-  else { ac(); if(AC){ tone(440,0,.3,.45); if(g.kind==="switch") tone(440,.35,.3,.45); } flashAlert("rest"); }
+  else { ac(); if(AC){ tone(440,0,.3,.45); if(g.kind==="switch"||g.kind==="move") tone(440,.35,.3,.45); } flashAlert("rest"); }
   say(g.kind==="warm"?"Warm-up. "+name
+    :g.kind==="move"?"Move to "+name
     :g.kind==="cool"?"Cooldown. "+name
     :g.kind==="work"?(g.round===1?"Station "+(g.si+1)+". "+name+". Work":"Work")
     :g.kind==="rest"?"Rest":"Switch. Next: "+name);
@@ -3656,21 +3671,29 @@ function stHalt(){
 }
 /* Finish: the session is saved, so the run has nothing left to fill. */
 function stClear(){ if(!stRun&&!stPending) return; if(stLive()){ clearInterval(stRun.int); if(stRun.awake) releaseAwake(); } stRun=null; stPending=null; document.body.classList.remove("st-live"); syncNav(); }
-const stPhaseLabel={warm:"Warm-up",work:"Work",rest:"Rest",switch:"Switch",cool:"Cooldown"};
+const stPhaseLabel={warm:"Warm-up",move:"Move",work:"Work",rest:"Rest",switch:"Switch",cool:"Cooldown"};
 function stWhere(sc,g){
   const n=sc.stations.length;
   return g.kind==="warm"?"Station 1 of "+n+" up next"
-    :g.kind==="switch"?"Station "+(g.si+1)+" of "+n+" up next"
+    :g.kind==="switch"||g.kind==="move"?"Station "+(g.si+1)+" of "+n+" up next"
     :g.kind==="cool"?"All "+n+" stations done"
     :"Station "+(g.si+1)+" of "+n+" · round "+g.round+" of "+sc.stations[g.si].rounds;
 }
+/* The line under the dots names the next exercise, not the next round (the dots show that):
+   the warm-up points at station 1, every other phase at the station after its own; past the last
+   station, what follows it. */
 function stNextText(sc,i){
-  const nx=sc.segs[i+1]; if(!nx) return "Next: done";
-  return nx.kind==="rest"?"Next: rest "+fmt(nx.secs)
-    :nx.kind==="switch"?"Next: switch → "+sc.stations[nx.si].n
-    :nx.kind==="cool"?"Next: cooldown "+fmt(nx.secs)
-    :sc.segs[i].kind==="warm"?"Next: "+sc.stations[nx.si].n+" · work"
-    :"Next: work · round "+nx.round+" of "+sc.stations[nx.si].rounds;
+  const g=sc.segs[i]; if(!g||g.kind==="cool") return "Next: done";
+  const ns=g.kind==="warm"?0:g.si+1;
+  if(ns<sc.stations.length) return "Next: "+sc.stations[ns].n;
+  return sc.after?"Next: "+sc.after:"Last station";
+}
+/* One class per round dot. Filled (d) = finished, or the round working now (d n); open ring (n) =
+   the round coming up — in a rest, a switch or the move to station 1 — so the dots never sit a
+   round behind. done = rounds finished at this station (a skipped round stays empty). */
+function stDotClasses(sc,g,done){
+  const up=g.kind==="rest"?g.round:g.kind==="switch"||g.kind==="move"?0:-1;
+  return Array.from({length:sc.stations[g.si].rounds},(x,r)=>r<done?"d":g.kind==="work"&&r===g.round-1?"d n":r===up?"n":"");
 }
 /* The card is rebuilt only when the phase or its state changes; ticks just move the numbers, so
    a tap on Pause never lands on a button that was swapped out under the finger. */
@@ -3684,10 +3707,10 @@ function stPaint(sc,p,el){
     c.dataset.k=key;
     c.className="stn-card "+g.kind+(paused?" paused":"");
     const flat=g.kind==="warm"||g.kind==="cool", done=flat?0:stRoundsDone(sc,g.si,el,stRun.skipped);
-    const dots=flat?"":Array.from({length:sc.stations[g.si].rounds},(x,r)=>`<i class="${r<done?"d":g.kind==="work"&&r===g.round-1?"n":""}"></i>`).join("");
+    const dots=flat?"":stDotClasses(sc,g,done).map(k=>`<i class="${k}"></i>`).join("");
     c.innerHTML=`<div class="stn-top"><span class="stn-chip">${paused?"Paused · ":""}${stPhaseLabel[g.kind]}</span><span class="stn-where">${escAttr(stWhere(sc,g))}</span></div>
       <div class="stn-t" id="stT"></div>
-      <div class="stn-name">${escAttr(g.kind==="warm"?sc.warmName:g.kind==="cool"?sc.coolName:sc.stations[g.si].n)}</div>
+      <div class="stn-name">${escAttr(g.kind==="warm"?sc.warmName:g.kind==="cool"?sc.coolName:g.kind==="move"?"Move to "+sc.stations[0].n:sc.stations[g.si].n)}</div>
       ${dots?`<div class="stn-dots">${dots}</div>`:""}
       <div class="stn-next">${escAttr(stNextText(sc,p.i))}</div>
       <div class="stn-bar"><div id="stBar"></div></div>
@@ -3738,7 +3761,7 @@ function stWrapHtml(){
   }
   const s0=sc.stations[0]||stnTiming(null);
   return `<button class="stn-play" onclick="stPlay()"><span class="pb">▶</span><span><b>Play stations</b>
-    <small>${sc.stations.length} stations · ${fmt(sc.total)} · ${sc.warmName?"warm-up, then ":""}${s0.rounds} × ${s0.work}/${s0.rest} each, ${fmt(STN_SWITCH)} to switch${sc.coolName?", then cooldown":""}</small></span></button>`;
+    <small>${sc.stations.length} stations · ${fmt(sc.total)} · ${sc.warmName?"warm-up, "+(sc.segs.some(g=>g.kind==="move")?fmt(STN_MOVE)+" to move, ":"")+"then ":""}${s0.rounds} × ${s0.work}/${s0.rest} each, ${fmt(STN_SWITCH)} to switch${sc.coolName?", then cooldown":""}</small></span></button>`;
 }
 /* ================= ALERTS =================
    Cues that reach you with music in your headphones. flashAlert() always runs; spoken cues are
